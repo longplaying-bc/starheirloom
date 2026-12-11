@@ -1,0 +1,6 @@
+{
+  "name": "herdeiros-das-estrelas",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test \"testes/**/*.test.js\"" }
+}
