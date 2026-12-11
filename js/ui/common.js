@@ -16,7 +16,9 @@ export function statusBar(state) {
   const clues = state.world.clues.map((c) => (c.found ? '●' : '○')).join('');
   return el('header', { class: 'status' },
     el('span', {}, `Year ${state.date.year}, month ${state.date.month}, day ${dayOfMonth(state.date)}`),
-    el('span', {}, `Credits ${r.credits} · Fuel ${r.fuel} · Supplies ${r.supplies} · Spares ${r.spares} · Cargo ${r.cargo} · ${ship}`),
+    state.captivity
+      ? el('span', { class: 'prison-banner' }, `Imprisoned by ${state.captivity.captor.replace(/_/g, ' ')} · week ${state.captivity.weeks}`)
+      : el('span', {}, `Credits ${r.credits} · Fuel ${r.fuel} · Supplies ${r.supplies} · Spares ${r.spares} · Cargo ${r.cargo} · ${ship}`),
     el('span', { title: `${found} of ${state.world.clues.length} clues found` }, `Clues ${clues}`));
 }
 

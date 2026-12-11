@@ -69,3 +69,5 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .starmap text { fill: #05070d; font-size: 3.2px; font-weight: bold; pointer-events: none; }
 .traits li[title] { cursor: help; }
 .pronouns { color: var(--dim); font-weight: normal; }
+.prison-banner { color: #e0a060; font-weight: bold; }
+.prison .story { font-size: 1.05em; }

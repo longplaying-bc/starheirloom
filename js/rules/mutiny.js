@@ -9,6 +9,10 @@ import { activeSides } from './sides.js';
 import { rollCheck } from './checks.js';
 import { imprison } from './captivity.js';
 import { precariousShip } from './inheritance.js';
+import { pickEvent } from './events.js';
+
+// "the Mule", but "The Long Way Round" as it is.
+export const theShip = (name, cap = false) => (/^the\s/i.test(name) ? name : `${cap ? 'The' : 'the'} ${name}`);
 
 export const MUTINY = { perDislike: 0.01, perHate: 0.03, max: 0.12, minPeople: 2, minShare: 0.5, cooldownMonths: 12 };
 
@@ -113,7 +117,7 @@ export function abandonShip(random, state, content) {
   for (const id of state.crew.filter((x) => !keep.includes(x))) leaveCrew(state, id, `${state.characters[id].name} stayed with the mutineers.`);
   for (const id of keep) state.characters[id].whereabouts = 'ship';
   const leader = state.characters[m.leaderId];
-  if (state.ship) log(state, `Lost the ${state.ship.name} to a mutiny led by ${leader ? leader.name : 'the crew'}.`, 'chronicle');
+  if (state.ship) log(state, `Lost ${theShip(state.ship.name)} to a mutiny led by ${leader ? leader.name : 'the crew'}.`, 'chronicle');
   state.ship = precariousShip(random, content);
   Object.assign(state.resources, { fuel: 2, supplies: 4, credits: 0, cargo: 0, spares: 0 });
   endMutiny(state);
@@ -122,7 +126,7 @@ export function abandonShip(random, state, content) {
 export function loseShip(random, state, content) {
   if (!state.mutiny) return null;
   abandonShip(random, state, content);
-  return `You flee in the ${state.ship.name}, a ship held together by hope`;
+  return `You flee in ${theShip(state.ship.name)}, a ship held together by hope`;
 }
 
 export function retakeShip(state) {
@@ -139,5 +143,13 @@ export function retakeFallback(random, state, content) {
     return 'You come up through the deck plates swinging. By the end of the watch the ship is yours again, and the mutineers are on the dock.';
   }
   loseShip(random, state, content);
-  return `The bridge holds against you. You reach the shuttle bay and steal the only thing that flies: the ${state.ship.name}.`;
+  return `The bridge holds against you. You reach the shuttle bay and steal the only thing that flies: ${theShip(state.ship.name)}.`;
+}
+
+// The captain is out of the hold: a retake event (with {crew} as the leader), or the fallback.
+export function startRetake(random, state, content) {
+  if (!state.mutiny) return { text: 'The ship is quiet. Whatever happened, it is over.' };
+  state.mutiny.retakePending = false;
+  const event = pickEvent(random, state, content, 'retake', { crew: state.mutiny.leaderId });
+  return event ? { event } : { text: retakeFallback(random, state, content) };
 }

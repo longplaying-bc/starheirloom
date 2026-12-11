@@ -92,6 +92,31 @@ try {
   await page.click('button.primary');
   await page.waitForSelector('.crewline');
 
+  // Prison: a week only passes on a click, never on a redraw.
+  await page.evaluate(() => {
+    const st = JSON.parse(localStorage.getItem('heirs.save.v1'));
+    st.captivity = { captor: 'police', since: { ...st.date }, weeks: 0, stopId: st.location, news: [] };
+    st.characters[st.pilotId].whereabouts = 'prison';
+    st.screen = { type: 'place', data: null };
+    localStorage.setItem('heirs.save.v1', JSON.stringify(st));
+  });
+  await page.reload();
+  await page.waitForSelector('text=Another week');
+  assert.match(await page.textContent('.status'), /Imprisoned by police · week 0/, 'the prison banner is shown');
+  await page.reload();
+  await page.waitForSelector('text=Another week');
+  assert.match(await page.textContent('.status'), /week 0/, 'a reload does not pass a week');
+  await page.click('text=Another week');
+  await page.waitForSelector('text=week 1');
+  await page.evaluate(() => {
+    const st = JSON.parse(localStorage.getItem('heirs.save.v1'));
+    st.captivity = null; st.characters[st.pilotId].whereabouts = 'ship';
+    st.screen = { type: 'place', data: null };
+    localStorage.setItem('heirs.save.v1', JSON.stringify(st));
+  });
+  await page.reload();
+  await page.waitForSelector('.crewline');
+
   await page.goto(base + '?author');
   await page.waitForSelector('.event-list li');
   const count = await page.$$eval('.event-list li', (l) => l.length);

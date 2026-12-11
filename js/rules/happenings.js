@@ -107,6 +107,8 @@ export function nextHappening(random, state, content) {
 export function screenAfter(state, type) {
   if (['title', 'end-of-life', 'dynasty'].includes(type)) return type;
   if (!alive(state.characters[state.pilotId]) && !state.dynasty.ended) return 'end-of-life';
+  if (state.captivity && ['place', 'happening', 'travel'].includes(type)) return 'prison';
+  if (type === 'place' && state.mutiny?.retakePending) return 'retake';
   if (type === 'place' && state.queue?.length) return 'happening';
   return type;
 }

@@ -7,6 +7,9 @@ import { newDynasty } from '../rules/world.js';
 import { evaluate } from '../content/conditions.js';
 import { eligible } from '../rules/events.js';
 import { createRandom } from '../core/random.js';
+import { createCharacter } from '../rules/characters.js';
+import { adjustRelation } from '../rules/relations.js';
+import { imprison } from '../rules/captivity.js';
 import './screen-place.js';
 import './screen-travel.js';
 import './screen-event.js';
@@ -16,6 +19,8 @@ import './screen-ship.js';
 import './screen-end-of-life.js';
 import './screen-dynasty.js';
 import './screen-happening.js';
+import './screen-prison.js';
+import './screen-retake.js';
 
 function memoryStorage() {
   const m = new Map();
@@ -25,13 +30,29 @@ function memoryStorage() {
 const settings = { traits: new Set(), age: 30, credits: 300, memories: '', place: '' };
 let selected = null;
 
-function sandbox(content) {
+// Mutiny, retake and prison events need a mutiny or a prison to happen in.
+function stage(st, content, event) {
+  const places = event?.place ?? [];
+  if (!places.some((p) => ['mutiny', 'retake', 'prison'].includes(p))) return;
+  const rnd = createRandom(7);
+  const ids = [0, 1].map(() => { const c = createCharacter(rnd, content, { age: 30 }, st.date); st.characters[c.id] = c; st.crew.push(c.id); return c.id; });
+  for (const id of ids) adjustRelation(st, id, st.pilotId, -8);
+  adjustRelation(st, st.crew[0], st.pilotId, 5);
+  const captorCond = event.conditions.find((c) => c.type === 'captor' && !c.negate);
+  const captor = places.includes('prison') ? (captorCond?.captor ?? (event.conditions.some((c) => c.type === 'captor') ? 'police' : 'mutineers')) : null;
+  st.mutiny = (places.includes('prison') && captor !== 'mutineers') ? null
+    : { leaderId: ids[0], mutineers: ids, loyal: [st.crew[0]], neutral: [], retakePending: false };
+  if (captor) imprison(st, content, captor);
+}
+
+function sandbox(content, event = null) {
   const st = newDynasty(12345, content, 'Sandbox', { crew: 1 });
   const mate = st.characters[st.crew[0]];
   mate.traits = [...settings.traits];
   st.characters[st.pilotId].born.year = st.date.year - Number(settings.age);
   st.resources.credits = Number(settings.credits);
   for (const k of settings.memories.split(',').map((s) => s.trim()).filter(Boolean)) st.memories[k] = { since: { ...st.date } };
+  stage(st, content, event);
   return st;
 }
 
@@ -45,7 +66,7 @@ function conditionReport(content, event, st) {
 }
 
 function runEvent(content, event) {
-  const st = sandbox(content);
+  const st = sandbox(content, event);
   const bindings = eligible(createRandom(1), st, content, event, event.place[0] === 'any' ? st.world.stops[st.location].type : event.place[0])
     ?? { crew: st.crew[0], target: st.crew[0] };
   app.storage = memoryStorage();
@@ -66,7 +87,7 @@ function authorScreen() {
     return el('div', { class: 'box' },
       el('h3', {}, ev.title), el('p', { class: 'hint' }, `place: ${ev.place.join(', ')} · weight ${ev.weight}${ev.unique ? ' · unique' : ''}`),
       el('p', {}, ev.text),
-      el('ul', { class: 'conditions' }, conditionReport(content, ev, sandbox(content))),
+      el('ul', { class: 'conditions' }, conditionReport(content, ev, sandbox(content, ev))),
       button('Run this event', () => runEvent(content, ev), { class: 'primary' }));
   })() : null;
   return el('section', { class: 'author' },
@@ -103,7 +124,7 @@ export function startAuthor(content) {
   app.content = content;
   app.storage = memoryStorage();
   app.state = null;
-  for (const t of ['place', 'travel', 'event', 'combat', 'crew', 'ship', 'end-of-life', 'dynasty', 'trade', 'recruit', 'repair', 'happening']) wrap(t);
+  for (const t of ['place', 'travel', 'event', 'combat', 'crew', 'ship', 'end-of-life', 'dynasty', 'trade', 'recruit', 'repair', 'happening', 'prison', 'retake']) wrap(t);
   const root = document.getElementById('screen');
   root.replaceChildren(authorScreen());
   // render() draws the author screen whenever there is no sandbox game running

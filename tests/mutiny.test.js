@@ -236,3 +236,9 @@ test('the captain dies held by police: the waiting ship passes on as usual', () 
   assert.equal(st.captivity, null);
   assert.equal(st.characters.a.whereabouts, 'ship');
 });
+test('ship names that start with "The" are not doubled', () => {
+  const st = withFamily();
+  st.ship.name = 'The Long Way Round';
+  loseShip(fixedRandom(0), st, none);
+  assert.ok(st.lifeLog.some((l) => l.text.startsWith('Lost The Long Way Round to a mutiny')));
+});

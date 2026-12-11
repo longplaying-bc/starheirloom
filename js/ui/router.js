@@ -32,7 +32,7 @@ export function show(type, data = null) {
   render();
 }
 
-const MUSIC = { place: 'place', travel: 'travel', event: 'place', combat: 'combat', 'end-of-life': 'death', dynasty: 'death', trade: 'place', recruit: 'place', repair: 'place', crew: 'place', ship: 'place', happening: 'place', title: 'travel' };
+const MUSIC = { place: 'place', travel: 'travel', event: 'place', combat: 'combat', 'end-of-life': 'death', dynasty: 'death', trade: 'place', recruit: 'place', repair: 'place', crew: 'place', ship: 'place', happening: 'place', prison: 'death', retake: 'combat', title: 'travel' };
 
 export function render() {
   const root = document.getElementById('screen');
