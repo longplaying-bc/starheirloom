@@ -1,7 +1,0 @@
-# Torreta Gêmea
-encaixe: arma
-efeito: dano 2
-bônus: Combate +1 em atirar
-preço: 180
-
-Dois canos, o dobro de barulho.

@@ -1,7 +1,0 @@
-# Motor de Dobra Ilegal
-encaixe: motor
-efeito: motor +2
-bônus: Pilotagem +1 em fugir
-preço: 300
-
-Proibido em quatro sistemas. Por bons motivos.

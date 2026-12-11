@@ -1,6 +1,0 @@
-# Motor de Segunda Mão
-encaixe: motor
-efeito: motor +1
-preço: 120
-
-O antigo dono jurou que nunca pegou fogo.

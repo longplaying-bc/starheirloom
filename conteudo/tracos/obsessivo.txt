@@ -1,5 +1,0 @@
-# Obsessivo
-bônus: Técnica +2 em reparar
-opõe: Imprudente
-
-Não dorme até o último parafuso estar no lugar. Nem depois.

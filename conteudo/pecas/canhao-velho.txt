@@ -1,6 +1,0 @@
-# Canhão Velho
-encaixe: arma
-efeito: dano 2
-preço: 60
-
-Tem mais solda que metal original.

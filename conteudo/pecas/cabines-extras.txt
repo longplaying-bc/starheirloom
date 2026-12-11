@@ -1,6 +1,0 @@
-# Cabines Extras
-encaixe: util
-efeito: vagas +2
-preço: 140
-
-Beliches apertados para quem não se importa com o ronco alheio.

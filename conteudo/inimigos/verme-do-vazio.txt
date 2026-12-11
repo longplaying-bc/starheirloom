@@ -1,8 +1,0 @@
-# Verme do Vazio
-casco: 12
-dano: 2
-escudo: 0
-intenções: atirar, abordar, defender
-recompensa: carga +5
-
-Comprido como uma estação, faminto como um adolescente.

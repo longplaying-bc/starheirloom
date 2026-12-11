@@ -1,6 +1,0 @@
-# Lua
-tipo: lua
-ações: descansar, explorar
-nomes: Lua de Cal, Pálida, Selene Menor, Gêmea Norte, Gêmea Sul
-
-Uma rocha fria girando em volta de algo mais importante.

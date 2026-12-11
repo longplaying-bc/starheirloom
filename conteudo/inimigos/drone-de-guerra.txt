@@ -1,8 +1,0 @@
-# Drone de Guerra
-casco: 6
-dano: 3
-escudo: 0
-intenções: carregar, atirar, defender
-recompensa: reposição +2
-
-Uma máquina de uma guerra que acabou há cem anos. Ninguém avisou a ela.

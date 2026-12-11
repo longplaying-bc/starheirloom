@@ -1,9 +1,0 @@
-# Capanga
-casco: 5
-dano: 2
-escudo: 0
-intenções: atirar, atirar, carregar
-recompensa: créditos +80
-negociável: sim
-
-Um sujeito com uma nave pior que a sua e uma dívida para cobrar.

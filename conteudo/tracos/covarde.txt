@@ -1,6 +1,0 @@
-# Covarde
-bônus: Pilotagem +1 em fugir
-bônus: Combate -1
-opõe: Imprudente
-
-Ainda está vivo. Isso diz alguma coisa.

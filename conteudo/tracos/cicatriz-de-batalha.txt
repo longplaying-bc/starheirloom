@@ -1,5 +1,0 @@
-# Cicatriz de Batalha
-bônus: Combate +1
-herdável: não
-
-Sobreviveu a algo que não gosta de contar.

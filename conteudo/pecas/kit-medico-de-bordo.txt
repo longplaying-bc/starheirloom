@@ -1,7 +1,0 @@
-# Kit Médico de Bordo
-encaixe: util
-bônus: Ciência +1 em eventos
-bônus: Vigor +1 em eventos
-preço: 100
-
-Bandagens, antídotos e um manual com metade das páginas.

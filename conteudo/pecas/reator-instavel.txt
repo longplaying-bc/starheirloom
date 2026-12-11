@@ -1,8 +1,0 @@
-# Reator Instável
-encaixe: util
-efeito: motor +1
-bônus: Técnica +2 em reparar
-risco: 15% dano interno ao reparar
-preço: 150
-
-Ronrona como um gato. Um gato radioativo.

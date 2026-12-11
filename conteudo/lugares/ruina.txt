@@ -1,6 +1,0 @@
-# Ruína
-tipo: ruína
-ações: explorar
-nomes: Torre Afogada, Os Ossos de Haldis, Farol Morto, Cidade Sem Nome
-
-Alguém viveu aqui. Alguém saiu às pressas.

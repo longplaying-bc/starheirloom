@@ -1,6 +1,0 @@
-# Porão Expandido
-encaixe: util
-efeito: carga +10
-preço: 80
-
-Um buraco maior para guardar coisas.

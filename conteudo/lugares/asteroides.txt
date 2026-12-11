@@ -1,6 +1,0 @@
-# Campo de Asteroides
-tipo: asteroides
-ações: explorar
-nomes: O Moedor, Cinturão de Pell, Cascalho de Yr
-
-Pedras do tamanho de cidades, girando devagar.

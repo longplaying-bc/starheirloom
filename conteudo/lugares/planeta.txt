@@ -1,6 +1,0 @@
-# Planeta
-tipo: planeta
-ações: recrutar, descansar, explorar
-nomes: Varda, Kessaro, Talim Verde, Orrin Baixo, Mirassol, Poeira de Ulm
-
-Céu de verdade, gravidade de verdade, problemas de verdade.

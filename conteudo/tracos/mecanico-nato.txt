@@ -1,4 +1,0 @@
-# Mecânico Nato
-bônus: Técnica +1
-
-Cresceu dentro de uma casa de máquinas. Fala com os motores.
