@@ -40,13 +40,13 @@ export function parseSheet(text, file, kind) {
     return { sheet: null, errors };
   }
   const name = lines[i++].content.replace(/^#+\s*/, '');
+  const id = key(name); // events refer to sheets by name, e.g. "Unstable Reactor" -> unstable_reactor
   const defaults = {
     trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 10 },
     part: { slot: null, effects: [], bonuses: [], risk: null, price: 100 },
     place: { type: id, actions: [], names: [] },
     enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false },
   }[kind];
-  const id = key(name); // events refer to sheets by name, e.g. "Unstable Reactor" -> unstable_reactor
   const sheet = { id, name, description: '', ...structuredClone(defaults) };
 
   while (i < lines.length && lines[i].content) {
