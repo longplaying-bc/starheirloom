@@ -7,7 +7,7 @@ export function novoEstado(semente) {
   return {
     versao: 1,
     rng: semente >>> 0,
-    data: { ano: 3100, mes: 1 },
+    data: { ano: 3100, mes: 1, semana: 0 },
     dinastia: { nome: '', geracao: 1, cronicas: [], terminada: false, tesouroEncontrado: false },
     pilotoId: null,
     personagens: {},
