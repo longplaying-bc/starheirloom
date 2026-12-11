@@ -40,3 +40,13 @@ export function testContent(overrides = {}) {
     errors: [], warnings: [], ...overrides,
   };
 }
+
+// A small but complete content set for world, travel and inheritance tests.
+const place = (type, names) => ({ id: type, name: type, type, actions: ['trade', 'explore'], names });
+export const worldContent = testContent({
+  places: { station: place('station', ['Kessa Port', 'Glass Ring']), planet: place('planet', ['Vorn', 'Ilis', 'Tamb']), ruin: place('ruin', ['The Hollow']) },
+  traits: { gambler: { id: 'gambler', name: 'Gambler', bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 10 } },
+  parts: { old_cannon: { id: 'old_cannon', name: 'Old Cannon', slot: 'weapon', effects: [{ field: 'damage', value: 1 }], bonuses: [], price: 80 },
+           patch_kit: { id: 'patch_kit', name: 'Patch Kit', slot: 'utility', effects: [], bonuses: [], price: 60 } },
+});
+
