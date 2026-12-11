@@ -22,7 +22,8 @@ test('embaralhar não altera a lista original', () => {
   assert.deepEqual(l, [1, 2, 3, 4]); assert.deepEqual([...e].sort(), [1, 2, 3, 4]);
 });
 test('chave normaliza', () => {
-  assert.equal(chave('Ex-Contrabandista'), 'ex-contrabandista');
+  assert.equal(chave('Ex-Contrabandista'), 'ex_contrabandista');
+  assert.equal(chave('cicatriz-de-batalha'), chave('Cicatriz de Batalha'));
   assert.equal(chave('  Cicatriz de Batalha '), 'cicatriz_de_batalha');
   assert.equal(chave('Lábia'), 'labia');
 });

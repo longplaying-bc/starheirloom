@@ -11,7 +11,7 @@ const divida = readFileSync(new URL('./exemplos/divida-antiga.txt', import.meta.
 async function conteudo(extra = {}) {
   return carregarConteudo(arquivosFalsos({
     'lugares/estacao.txt': '# Estação\ntipo: estação\nações: comerciar, explorar\nnomes: Porto Kessa\n',
-    'tracos/ex-contrabandista.txt': '# Ex-Contrabandista\n', 'tracos/apostador.txt': '# Apostador\n', 'tracos/ressentido.txt': '# Ressentido\n',
+    'tracos/ex_contrabandista.txt': '# Ex-Contrabandista\n', 'tracos/apostador.txt': '# Apostador\n', 'tracos/ressentido.txt': '# Ressentido\n',
     'inimigos/capanga.txt': '# Capanga\ncasco: 4\n',
     'eventos/divida-antiga.txt': divida.replace('- lembrar: divida_paga', '- lembrar: divida_paga\n  - crônica: Pagou a dívida de {tripulante}.'),
     'eventos/raro.txt': '# Raro\nlugar: estação\nprecisa: x\n\nT.\n\n* Ok\n  - créditos +1\n',
@@ -38,7 +38,7 @@ test('Dívida Antiga só aparece com Ex-Contrabandista ou Apostador a bordo', as
   const c = await conteudo();
   assert.equal(escolherEvento(criarAleatorio(1), estado({ tracosKara: [] }), c, 'estacao'), null);
   const r = escolherEvento(criarAleatorio(1), estado(), c, 'estacao');
-  assert.equal(r.evento.id, 'divida-antiga');
+  assert.equal(r.evento.id, 'divida_antiga');
 });
 test('evento de estação não aparece em viagem', async () => {
   assert.equal(escolherEvento(criarAleatorio(1), estado(), await conteudo(), 'viagem'), null);

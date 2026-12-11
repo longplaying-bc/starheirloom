@@ -14,7 +14,7 @@ export function criarPersonagem(rng, conteudo, { idade: anos, tracos, pais = [],
   for (const a of ATRIBUTOS) atributos[a] = rng.inteiro(1, 5);
   let lista = tracos;
   if (!lista) {
-    const todos = rng.embaralhar(Object.keys(conteudo.tracos).filter((t) => conteudo.tracos[t].chanceNascer !== -1));
+    const todos = rng.embaralhar(Object.keys(conteudo.tracos).filter((t) => conteudo.tracos[t].herdavel) /* traços não herdáveis são adquiridos na vida */);
     lista = todos.slice(0, rng.inteiro(2, 3));
   }
   return {

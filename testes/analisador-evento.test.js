@@ -8,10 +8,10 @@ const lerExemplo = (n) => readFileSync(new URL(`./exemplos/${n}`, import.meta.ur
 test('analisa Dívida Antiga', () => {
   const { evento, erros } = analisarEvento(lerExemplo('divida-antiga.txt'), 'divida-antiga.txt');
   assert.deepEqual(erros, []);
-  assert.equal(evento.id, 'divida-antiga');
+  assert.equal(evento.id, 'divida_antiga');
   assert.equal(evento.titulo, 'Dívida Antiga');
   assert.deepEqual(evento.lugar, ['estacao']);
-  assert.deepEqual(evento.condicoes, [{ tipo: 'tripulanteTraco', tracos: ['ex-contrabandista', 'apostador'] }]);
+  assert.deepEqual(evento.condicoes, [{ tipo: 'tripulanteTraco', tracos: ['ex_contrabandista', 'apostador'] }]);
   assert.equal(evento.peso, 10);
   assert.equal(evento.unico, false);
   assert.match(evento.texto, /^Um homem de olho biônico bloqueia a rampa\.\n"\{tripulante\}/);

@@ -17,7 +17,7 @@
 - Todo conteúdo de jogo (eventos, traços, peças, lugares, inimigos, nomes) vem de `conteudo/`; o código não contém texto de evento.
 - Morte definitiva: um único save por dinastia (`localStorage`, chave `herdeiros.save.v1`), gravado automaticamente após cada ação; sem carregar estado anterior. Exportar/importar arquivo `.json` existe só para trocar de computador.
 - Toda aleatoriedade passa pelo RNG com semente guardado no estado (nunca `Math.random` na lógica).
-- Identificadores de conteúdo (traços, peças, memórias, eventos) comparados por **chave normalizada**: minúsculas, sem acentos, espaços → `_` (`"Ex-Contrabandista"` → `ex-contrabandista`, `"Ressentido"` → `ressentido`).
+- Identificadores de conteúdo (traços, peças, memórias, eventos) comparados por **chave normalizada**: minúsculas, sem acentos, espaços e hífens → `_` (`"Ex-Contrabandista"` → `ex-contrabandista`, `"Ressentido"` → `ressentido`).
 - Escala de tempo: viagem = 1–3 meses; ação em lugar = 1 semana; idade inicial do piloto 20–25; adulto aos 16.
 - Marco 1: 1 galáxia de ~15 paradas, 3 pistas, ~15 traços, ~12 peças, 3–4 inimigos, ~20 eventos.
 - Herança: nave (se sobreviveu), todas as pistas, memórias e mapa explorado ficam; 25% dos créditos e 50% da carga passam; tripulante com lealdade < 3 ao herdeiro vai embora.

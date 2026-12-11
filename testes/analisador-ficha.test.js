@@ -16,7 +16,7 @@ test('traço com padrões', () => {
 test('peça', () => {
   const { ficha, erros } = analisarFicha('# Reator Instável\nencaixe: util\nefeito: motor +1\nbônus: Técnica +2 em reparar\nrisco: 15% dano interno ao reparar\npreço: 200\n\nRonrona como um gato. Um gato radioativo.\n', 'pecas/reator-instavel.txt', 'peca');
   assert.deepEqual(erros, []);
-  assert.deepEqual(ficha, { id: 'reator-instavel', nome: 'Reator Instável', descricao: 'Ronrona como um gato. Um gato radioativo.',
+  assert.deepEqual(ficha, { id: 'reator_instavel', nome: 'Reator Instável', descricao: 'Ronrona como um gato. Um gato radioativo.',
     encaixe: 'util', efeitos: [{ campo: 'motor', valor: 1 }], bonus: [{ atributo: 'tecnica', valor: 2, acao: 'reparar' }],
     risco: { chance: 0.15, resultado: 'dano interno', quando: 'reparar' }, preco: 200 });
 });

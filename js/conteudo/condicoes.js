@@ -16,6 +16,7 @@ const REGRAS = [
   [new RegExp(`^pistas ${OP} (\\d+)$`), (m) => ({ tipo: 'pistas', op: m[1], valor: Number(m[2]) })],
   [/^tem peca (.+)$/, (m) => ({ tipo: 'peca', peca: chave(m[1]) })],
   [/^piloto em romance$/, () => ({ tipo: 'romance' })],
+  [/^tripulante em romance$/, () => ({ tipo: 'tripulanteRomance' })],
 ];
 
 export function lerCondicao(frase) {
@@ -69,6 +70,7 @@ export function avaliar(cond, ctx) {
     case 'memoria': return r(cond.negar ? !estado.memorias[cond.chave] : !!estado.memorias[cond.chave]);
     case 'pistas': return r(comparar(estado.mundo.pistas.filter((p) => p.encontrada).length, cond.op, cond.valor));
     case 'peca': return r(estado.nave && Object.values(estado.nave.encaixes).some((e) => e && e.peca === cond.peca && !e.quebrada));
+    case 'tripulanteRomance': return ligarTripulante(ctx, (p) => p.estados[estado.pilotoId] === 'romance');
     case 'romance': return r(piloto && Object.values(piloto.estados).some((s) => s === 'romance' || s === 'casados'));
     default: return r(false);
   }

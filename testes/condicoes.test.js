@@ -5,7 +5,7 @@ import { novoEstado } from '../js/nucleo/estado.js';
 import { personagemTeste } from './ajuda.js';
 
 const casos = [
-  ['tripulante com traço Ex-Contrabandista ou Apostador', { tipo: 'tripulanteTraco', tracos: ['ex-contrabandista', 'apostador'] }],
+  ['tripulante com traço Ex-Contrabandista ou Apostador', { tipo: 'tripulanteTraco', tracos: ['ex_contrabandista', 'apostador'] }],
   ['piloto com traço Imprudente', { tipo: 'pilotoTraco', tracos: ['imprudente'] }],
   ['piloto idade > 50', { tipo: 'idade', quem: 'piloto', op: '>', valor: 50 }],
   ['tripulante idade <= 30', { tipo: 'idade', quem: 'tripulante', op: '<=', valor: 30 }],
@@ -17,6 +17,7 @@ const casos = [
   ['pistas >= 2', { tipo: 'pistas', op: '>=', valor: 2 }],
   ['tem peça Reator Instável', { tipo: 'peca', peca: 'reator_instavel' }],
   ['piloto em romance', { tipo: 'romance' }],
+  ['tripulante em romance', { tipo: 'tripulanteRomance' }],
 ];
 for (const [frase, esperado] of casos) {
   test(`condição: ${frase}`, () => assert.deepEqual(lerCondicao(frase), esperado));
@@ -51,4 +52,10 @@ test('créditos >= 100 compara recursos', () => {
 test('idade do piloto usa a data atual', () => {
   const e = estadoCom({ piloto: personagemTeste({ id: 'pil', nascimento: { ano: 3040, mes: 1 } }) });
   assert.equal(avaliar(lerCondicao('piloto idade > 50'), { estado: e, ligacoes: {} }).ok, true);
+});
+
+test('tripulante em romance liga o par do piloto', () => {
+  const estado = estadoCom({ piloto: personagemTeste({ id: 'pil', estados: { k: 'romance' } }),
+    tripulacao: [personagemTeste({ id: 'b' }), personagemTeste({ id: 'k', estados: { pil: 'romance' } })] });
+  assert.deepEqual(avaliar(lerCondicao('tripulante em romance'), { estado, ligacoes: {} }), { ok: true, ligacoes: { tripulante: 'k' } });
 });
