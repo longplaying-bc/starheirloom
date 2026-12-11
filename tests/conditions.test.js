@@ -78,3 +78,12 @@ test('lover and spouse conditions bind the partner', () => {
   assert.equal(evaluate(parseCondition('crew is spouse'), { state, bindings: {} }).ok, false);
   assert.equal(evaluate(parseCondition('pilot not in romance'), { state, bindings: {} }).ok, false);
 });
+test('crew is loyal binds someone with a loyal trait', () => {
+  assert.deepEqual(parseCondition('crew is loyal'), { type: 'loyal' });
+  const content = { traits: { loyal: { id: 'loyal', loyal: true }, gambler: { id: 'gambler' } } };
+  const st = newState(1);
+  const pilot = testCharacter({ id: 'p' }), bo = testCharacter({ id: 'bo', traits: ['gambler'] }), kara = testCharacter({ id: 'kara', traits: ['loyal'] });
+  Object.assign(st.characters, { p: pilot, bo, kara }); st.pilotId = 'p'; st.crew = ['bo', 'kara'];
+  assert.deepEqual(evaluate({ type: 'loyal' }, { state: st, content }), { ok: true, bindings: { crew: 'kara' } });
+  assert.equal(evaluate({ type: 'loyal' }, { state: st, content, bindings: { crew: 'bo' } }).ok, false);
+});

@@ -11,7 +11,7 @@ export const INTENTS = ['shoot', 'charge', 'repair', 'board'];
 const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
 
 const KEYS = {
-  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance'],
+  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal'],
   part: ['slot', 'effect', 'bonus', 'risk', 'price'],
   place: ['type', 'actions', 'names'],
   enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable'],
@@ -42,7 +42,7 @@ export function parseSheet(text, file, kind) {
   const name = lines[i++].content.replace(/^#+\s*/, '');
   const id = key(name); // events refer to sheets by name, e.g. "Unstable Reactor" -> unstable_reactor
   const defaults = {
-    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 10 },
+    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 10, loyal: false },
     part: { slot: null, effects: [], bonuses: [], risk: null, price: 100 },
     place: { type: id, actions: [], names: [] },
     enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false },
@@ -64,6 +64,7 @@ export function parseSheet(text, file, kind) {
       case 'trait.likes': sheet.likes.push(...list(v).map(key)); break;
       case 'trait.inheritable': sheet.inheritable = yes(v); break;
       case 'trait.birth_chance': sheet.birthChance = num(); break;
+      case 'trait.loyal': sheet.loyal = yes(v); break;
       case 'part.slot': {
         const s = key(v);
         if (!SLOTS.includes(s)) err(l.number, `unknown slot: ${v} (use weapon, engine, shield or utility)`); else sheet.slot = s;

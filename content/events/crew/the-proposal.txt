@@ -6,7 +6,7 @@ condition: crew is lover
 
 * Say yes
   - marry {pilot} {crew}
-  - {crew} loyalty +3
+  - relation {crew} {pilot} +3
   success: The whole crew gets drunk. Even the ship seems happier.
 
 * Say not yet

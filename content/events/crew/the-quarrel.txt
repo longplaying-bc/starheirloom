@@ -20,5 +20,5 @@ It is no longer about the recycler.
   success: Somewhere in the muck, they start laughing.
     - relation {crew} {target} +3
   failure: Now the recycler is clean and they hate you both.
-    - {crew} loyalty -1
-    - {target} loyalty -1
+    - relation {crew} {pilot} -1
+    - relation {target} {pilot} -1

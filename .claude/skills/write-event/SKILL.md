@@ -26,7 +26,7 @@ Portuguese), but **everything you write into the game is in English**.
    - "ativa quando um tripulante tem o traço A ou B" → `condition: crew has trait A or B`
    - "Tripulante com o traço tal" in the text → `{crew}`; the captain → `{pilot}`
    - each "Opção:" → `* Option text`, with its effects as `- effect` lines
-   - "fica mais leal" → `{crew} loyalty +N`; "pontos de amizade" → `relation {pilot} {crew} +N`
+   - "fica mais leal" / "pontos de amizade" → `relation {crew} {pilot} +N` (there is no loyalty: one relation number)
    - "ele lembra que você pagou" → `remember: some_key` (short, lowercase, underscores)
    - "se der certo / se der errado" with a skill → `[test: Attribute N]` + `success:` / `failure:`
    Translate the prose into natural English that keeps the author's tone (a mix of

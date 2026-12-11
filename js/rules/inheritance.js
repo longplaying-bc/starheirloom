@@ -2,7 +2,7 @@
 import { ageOf } from '../core/time.js';
 import { alive } from '../content/conditions.js';
 import { newShip } from './ship.js';
-import { relationOf } from './relations.js';
+import { relationOf, isLoyal } from './relations.js';
 
 export const lifeOver = (state) => !alive(state.characters[state.pilotId]);
 
@@ -35,7 +35,7 @@ export function possibleHeirs(state) {
   }
   for (const id of state.crew) {
     const c = state.characters[id];
-    if (alive(c) && c.loyalty >= 5 && !heirs.some((h) => h.id === id)) heirs.push({ id, kind: 'crew', minor: ageOf(c, state.date) < 16 });
+    if (alive(c) && relationOf(state, id, state.pilotId) >= 3 && !heirs.some((h) => h.id === id)) heirs.push({ id, kind: 'crew', minor: ageOf(c, state.date) < 16 });
   }
   return heirs;
 }
@@ -51,7 +51,6 @@ export function passInheritance(random, state, content, heirId) {
   state.pilotId = heirId;
   state.crew = state.crew.filter((id) => id !== heirId && alive(state.characters[id]));
   heir.whereabouts = 'ship';
-  heir.loyalty = 10;
   state.resources.credits = Math.floor(state.resources.credits * 0.25);
   state.resources.cargo = Math.floor(state.resources.cargo * 0.5);
   if (!state.ship) {
@@ -61,15 +60,15 @@ export function passInheritance(random, state, content, heirId) {
     if (part) state.ship.slots.weapon1 = { part: part.id, broken: false };
   }
   state.ship.history.push(`Passed to ${heir.name} in ${state.date.year}.`);
-  // Crew who never cared, or who resent the new captain, leave at this stop.
+  // Crew who dislike the new captain leave at this stop, unless they are Loyal.
   state.crew = state.crew.filter((id) => {
     const c = state.characters[id];
-    const stays = c.loyalty >= 3 && relationOf(state, id, heirId) > -3;
+    const stays = relationOf(state, id, heirId) > -3 || isLoyal(content, c);
     if (!stays) c.whereabouts = state.location;
     return stays;
   });
   if (ageOf(heir, state.date) < 16) {
-    const regent = state.crew.map((id) => state.characters[id]).filter((c) => ageOf(c, state.date) >= 16).sort((a, b) => b.loyalty - a.loyalty)[0];
+    const regent = state.crew.map((id) => state.characters[id]).filter((c) => ageOf(c, state.date) >= 16).sort((a, b) => relationOf(state, b.id, heirId) - relationOf(state, a.id, heirId))[0];
     if (regent) state.memories.regency = { since: { year: state.date.year, month: state.date.month }, about: regent.id };
   }
   state.dynasty.generation += 1;

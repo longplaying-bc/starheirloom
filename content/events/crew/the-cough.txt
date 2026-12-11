@@ -16,5 +16,5 @@ condition: pilot age > 45
 
 * Let {crew} take more of the work
   - relation {pilot} {crew} +2
-  - {crew} loyalty +1
+  - relation {crew} {pilot} +1
   success: {crew} doesn't say anything. They just start doing it.

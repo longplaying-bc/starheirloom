@@ -10,11 +10,12 @@ export function attributeError(word) {
   const now = OLD_ATTRIBUTES[key(word)];
   return now ? `unknown attribute "${word}" — use ${now}` : `unknown attribute "${word}" (use ${ATTRIBUTES.join(', ')})`;
 }
-const STATS = ['loyalty', 'mood', ...ATTRIBUTES];
+const STATS = ['mood', ...ATTRIBUTES];
 const WHO = '\\{(pilot|crew|target)\\}';
 const N = '([+-]\\d+)';
 
 const rules = [
+  [new RegExp(`^${WHO}\\s+loyalty\\s+${N}$`, 'i'), (m) => ({ error: `loyalty is gone — write relation {${m[1].toLowerCase()}} {pilot} ${m[2]}` })],
   [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]) })],
   [new RegExp(`^${WHO}\\s+(${STATS.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'stat', who: m[1].toLowerCase(), field: m[2].toLowerCase(), delta: Number(m[3]) })],
   [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+"?([^"]+)"?$`, 'i'), (m) => ({ type: 'trait', who: m[1].toLowerCase(), trait: key(m[3]), gain: m[2].toLowerCase() === 'gains' })],

@@ -27,7 +27,7 @@ export function createCharacter(random, content, { age, traits, parents = [], na
     id: newId(random),
     name: name ?? (content.names.people.length ? random.pick(content.names.people) : 'Nobody'),
     born: { year: bornYear, month: bornMonth }, died: null,
-    attributes, traits: [...chosen], mood: 5, loyalty: 5, wounded: false,
+    attributes, traits: [...chosen], mood: 5, wounded: false,
     relations: {}, bonds: {}, parents: [...parents], children: [], whereabouts: 'ship',
   };
 }
@@ -48,7 +48,7 @@ export function makeChild(random, content, a, b, date) {
   return {
     id: newId(random), name: family ? `${first} ${family}` : first,
     born: { year: date.year, month: date.month }, died: null,
-    attributes, traits: [...traits], mood: 5, loyalty: 8, wounded: false,
+    attributes, traits: [...traits], mood: 5, wounded: false,
     relations: { [a.id]: 8, [b.id]: 8 }, bonds: {}, parents: [a.id, b.id], children: [], whereabouts: 'ship',
   };
 }

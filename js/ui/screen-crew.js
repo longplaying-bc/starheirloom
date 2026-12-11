@@ -16,7 +16,7 @@ register('crew', () => {
     const kids = p.children.map((id) => st.characters[id]).filter((k) => k && !k.died).map(firstName);
     return el('div', { class: 'box person' },
       el('h3', {}, p.name, p.id === st.pilotId ? ' — captain' : '', p.wounded ? ' (wounded)' : ''),
-      el('p', {}, `Age ${ageOf(p, st.date)} · loyalty ${p.loyalty} · mood ${p.mood}${p.whereabouts !== 'ship' ? ` · staying at ${st.world.stops[p.whereabouts]?.name}` : ''}`),
+      el('p', {}, `Age ${ageOf(p, st.date)} · mood ${p.mood}${p.whereabouts !== 'ship' ? ` · staying at ${st.world.stops[p.whereabouts]?.name}` : ''}`),
       el('p', { class: 'mono' }, Object.entries(p.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')),
       el('ul', { class: 'traits' }, p.traits.map((t) => el('li', { title: c.traits[t]?.description ?? '' }, c.traits[t]?.name ?? t,
         c.traits[t]?.bonuses.length ? el('small', {}, ' ', c.traits[t].bonuses.map((b) => `${b.attribute} ${b.value > 0 ? '+' : ''}${b.value}${b.action !== 'any' ? ` on ${b.action}` : ''}`).join(', ')) : null))),

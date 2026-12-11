@@ -12,6 +12,11 @@ export function adjustRelation(state, a, b, delta) {
   cb.relations[a] = v;
 }
 
+// Someone with a trait marked "loyal: yes" never steals, deserts or abandons the family.
+export function isLoyal(content, character) {
+  return !!character && character.traits.some((t) => content?.traits?.[t]?.loyal);
+}
+
 export function setBond(state, a, b, bond) {
   const ca = state.characters[a], cb = state.characters[b];
   if (!ca || !cb || a === b) return;

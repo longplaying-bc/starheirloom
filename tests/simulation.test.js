@@ -17,7 +17,7 @@ const content = await loadContent((p) => readFile(join(contentRoot, p), 'utf8'),
 
 function playEvent(r, st, picked, depth = 0) {
   if (!picked || depth > 5 || lifeOver(st)) return;
-  const opts = visibleOptions(picked.event, st, picked.bindings);
+  const opts = visibleOptions(picked.event, st, picked.bindings, content);
   if (!opts.length) return;
   const res = chooseOption(r, st, content, picked, r.pick(opts));
   if (res.next?.type === 'combat' && st.ship) fight(r, st, res.next.id);

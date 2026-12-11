@@ -104,7 +104,6 @@ export function newDynasty(seed, content, name) {
   state.dynasty.name = name;
   const pilot = createCharacter(random, content, { age: random.int(20, 25) }, state.date);
   pilot.name = `${pilot.name.split(' ')[0]} ${name}`;
-  pilot.loyalty = 10;
   const mate = createCharacter(random, content, { age: random.int(20, 40) }, state.date);
   state.characters[pilot.id] = pilot;
   state.characters[mate.id] = mate;

@@ -28,7 +28,7 @@ test('paying the debt removes 300 credits and stores the memory', () => {
   const r = chooseOption(createRandom(1), st, content, picked, 0);
   assert.equal(st.resources.credits, 100);
   assert.ok(r.applied.includes('−300 credits'));
-  assert.ok(r.applied.includes('Kara: loyalty +2'));
+  assert.ok(r.applied.some((a) => /^Kara & \w+: relation \+2$/.test(a)));
   assert.ok('debt_paid' in st.memories);
   assert.equal(r.next, null);
 });

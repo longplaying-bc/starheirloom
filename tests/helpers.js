@@ -16,7 +16,7 @@ export function testCharacter(overrides = {}) {
   return {
     id: overrides.id ?? `c${++nextId}`, name: 'Test', born: { year: 3070, month: 1 }, died: null,
     attributes: { piloting: 3, toughness: 3, tech: 3, charm: 3 },
-    traits: [], mood: 5, loyalty: 5, wounded: false, relations: {}, bonds: {}, parents: [], children: [],
+    traits: [], mood: 5, wounded: false, relations: {}, bonds: {}, parents: [], children: [],
     whereabouts: 'ship', ...overrides,
   };
 }

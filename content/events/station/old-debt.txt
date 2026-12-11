@@ -7,7 +7,7 @@ A man with a bionic eye blocks the ramp.
 
 * Pay the debt
   - credits -300
-  - {crew} loyalty +2
+  - relation {crew} {pilot} +2
   - remember: debt_paid
 
 * Pretend not to know him  [test: Charm 4]

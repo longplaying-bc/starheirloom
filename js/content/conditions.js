@@ -1,6 +1,7 @@
 // The condition language used by events ("crew has trait Gambler", "credits >= 100", ...).
 import { key } from '../core/key.js';
 import { ageOf } from '../core/time.js';
+import { isLoyal } from '../rules/relations.js';
 
 export const RESOURCES = ['credits', 'fuel', 'supplies', 'spares', 'cargo', 'hull'];
 const OP = '(>=|<=|>|<|=)';
@@ -18,6 +19,7 @@ const rules = [
   [/^has part (.+)$/i, (m) => ({ type: 'part', part: key(m[1]) })],
   [/^pilot in romance$/i, () => ({ type: 'romance' })],
   [/^pilot not in romance$/i, () => ({ type: 'romance', negate: true })],
+  [/^crew is loyal$/i, () => ({ type: 'loyal' })],
   [/^crew is (lover|spouse)$/i, (m) => ({ type: 'partner', bond: m[1].toLowerCase() === 'lover' ? 'romance' : 'married' })],
 ];
 
@@ -48,7 +50,7 @@ export function resourceValue(state, resource) {
   return state.resources[resource] ?? 0;
 }
 
-export function evaluate(cond, { state, bindings = {}, random } = {}) {
+export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
   const pilot = state.characters[state.pilotId];
   const yes = (b = bindings) => ({ ok: true, bindings: b });
   const no = { ok: false, bindings };
@@ -59,6 +61,12 @@ export function evaluate(cond, { state, bindings = {}, random } = {}) {
         return alive(c) && c.traits.some((t) => cond.traits.includes(t)) ? yes() : no;
       }
       let candidates = aboardCrew(state).filter((c) => c.traits.some((t) => cond.traits.includes(t)));
+      if (random) candidates = random.shuffle(candidates);
+      return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
+    }
+    case 'loyal': {
+      if (bindings.crew) return isLoyal(content, state.characters[bindings.crew]) ? yes() : no;
+      let candidates = aboardCrew(state).filter((c) => isLoyal(content, c));
       if (random) candidates = random.shuffle(candidates);
       return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
     }

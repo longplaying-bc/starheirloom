@@ -6,7 +6,7 @@ const cases = [
   ['credits -300', { type: 'resource', resource: 'credits', delta: -300 }],
   ['fuel +2', { type: 'resource', resource: 'fuel', delta: 2 }],
   ['hull -1', { type: 'resource', resource: 'hull', delta: -1 }],
-  ['{crew} loyalty +2', { type: 'stat', who: 'crew', field: 'loyalty', delta: 2 }],
+  ['{crew} mood +2', { type: 'stat', who: 'crew', field: 'mood', delta: 2 }],
   ['{pilot} mood -1', { type: 'stat', who: 'pilot', field: 'mood', delta: -1 }],
   ['{crew} charm +1', { type: 'stat', who: 'crew', field: 'charm', delta: 1 }],
   ['{crew} gains trait "Resentful"', { type: 'trait', who: 'crew', trait: 'resentful', gain: true }],
@@ -36,3 +36,7 @@ test('unknown phrase returns a readable error', () =>
   assert.match(parseEffect('dance a lot').error, /didn't understand/i));
 test('chronicle keeps original capitalization', () =>
   assert.equal(parseEffect('Chronicle: Lost an arm at Kessa.').text, 'Lost an arm at Kessa.'));
+test('loyalty is gone and the error says what to write instead', () => {
+  assert.match(parseEffect('{crew} loyalty +2').error, /loyalty is gone — write relation \{crew\} \{pilot\} \+2/);
+  assert.match(parseEffect('{target} loyalty -1').error, /relation \{target\} \{pilot\} -1/);
+});

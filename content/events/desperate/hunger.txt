@@ -12,6 +12,6 @@ The last ration bar is split {pilot}-ways and {crew}-ways and it's still just on
 * {crew} knows how to fish in an ice field  [test: Tech 3]
   success: Space fish. Don't ask.
     - supplies +5
-    - {crew} loyalty +1
+    - relation {crew} {pilot} +1
   failure: There are no space fish.
     - supplies +1

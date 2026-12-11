@@ -33,7 +33,7 @@ export function eligible(random, state, content, event, context) {
   if (event.unique && state.eventsSeen[event.id]) return null;
   let bindings = {};
   for (const c of event.conditions) {
-    const r = evaluate(c, { state, bindings, random });
+    const r = evaluate(c, { state, bindings, random, content });
     if (!r.ok) return null;
     bindings = r.bindings;
   }
@@ -72,8 +72,8 @@ export function fillText(text, state, bindings) {
     .replace(/\{place\}/g, state.world.stops[state.location]?.name ?? 'here');
 }
 
-export function visibleOptions(event, state, bindings) {
-  return event.options.map((o, i) => i).filter((i) => event.options[i].showIf.every((c) => evaluate(c, { state, bindings }).ok));
+export function visibleOptions(event, state, bindings, content) {
+  return event.options.map((o, i) => i).filter((i) => event.options[i].showIf.every((c) => evaluate(c, { state, bindings, content }).ok));
 }
 
 // Who is best at a test: the pilot or an adult aboard with the highest chance.

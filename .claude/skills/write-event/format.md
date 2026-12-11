@@ -75,7 +75,7 @@ reaches the difficulty. The player chooses who does it.
 | Write | Meaning |
 |---|---|
 | `credits -300` | also `fuel`, `supplies`, `spares`, `cargo`, `hull` (hull 0 destroys the ship!) |
-| `{crew} loyalty +2` | also `mood`, or an attribute (`{pilot} charm +1`) |
+| `{crew} mood +2` | also an attribute (`{pilot} charm +1`) |
 | `{crew} gains trait "Resentful"` / `{crew} loses trait "Resentful"` | |
 | `{crew} wounded` / `{crew} dies` | |
 | `relation {pilot} {crew} +2` | friendship (−10..+10) |

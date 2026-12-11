@@ -64,3 +64,17 @@ test('migrateState merges six attributes into four, keeping the best', () => {
   migrateState(st);
   assert.deepEqual(p.attributes, { piloting: 2, toughness: 4, tech: 5, charm: 2 });
 });
+test('migrateState turns loyalty into relation with the captain and deletes it', () => {
+  const st = testState();
+  const pilot = st.pilotId, kara = st.crew[0];
+  st.characters[pilot].loyalty = 10;
+  st.characters[kara].loyalty = 9;
+  st.characters.bo = { ...st.characters[kara], id: 'bo', loyalty: 2, relations: { [pilot]: 3 } };
+  st.characters[pilot].relations.bo = 3;
+  st.crew.push('bo');
+  migrateState(st);
+  assert.equal(st.characters[kara].relations[pilot], 4);
+  assert.equal(st.characters[pilot].relations[kara], 4);
+  assert.equal(st.characters.bo.relations[pilot], 3);
+  assert.ok(Object.values(st.characters).every((c) => !('loyalty' in c)));
+});

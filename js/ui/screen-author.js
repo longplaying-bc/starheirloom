@@ -37,7 +37,7 @@ function sandbox(content) {
 function conditionReport(content, event, st) {
   let bindings = {};
   return event.conditions.map((c, i) => {
-    const r = evaluate(c, { state: st, bindings });
+    const r = evaluate(c, { state: st, bindings, content: app.content });
     bindings = r.bindings;
     return el('li', { class: r.ok ? 'ok' : 'bad' }, `${r.ok ? '✓' : '✗'} condition ${i + 1}: ${JSON.stringify(c)}`);
   });

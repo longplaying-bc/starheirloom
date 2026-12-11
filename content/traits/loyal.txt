@@ -1,0 +1,5 @@
+# Loyal
+loyal: yes
+birth chance: 8
+
+Gave their word once. Still keeping it, through gritted teeth if need be.

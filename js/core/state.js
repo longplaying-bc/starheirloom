@@ -32,6 +32,16 @@ export function migrateState(state) {
     a.tech = Math.max(a.tech ?? 1, a.science ?? 1);
     delete a.combat; delete a.vigor; delete a.science;
   }
+  // Loyalty became part of the relation with the captain.
+  const captain = state.characters?.[state.pilotId];
+  for (const c of people) {
+    if (!('loyalty' in c)) continue;
+    if (captain && c !== captain && state.characters[c.id] === c) {
+      const v = Math.max(c.relations[captain.id] ?? 0, c.loyalty - 5);
+      c.relations[captain.id] = v; captain.relations[c.id] = v;
+    }
+    delete c.loyalty;
+  }
   return state;
 }
 

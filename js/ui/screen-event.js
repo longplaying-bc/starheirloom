@@ -35,7 +35,7 @@ register('event', (data) => {
       button(r.next?.type === 'combat' ? 'To battle!' : 'Continue', next, { class: 'primary' }));
   }
 
-  const choices = visibleOptions(event, st, bindings).map((i) => {
+  const choices = visibleOptions(event, st, bindings, c).map((i) => {
     const o = event.options[i];
     const text = fillText(o.text, st, bindings);
     if (!o.test) {
