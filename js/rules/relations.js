@@ -1,0 +1,20 @@
+// Relations between two characters go from -10 (hatred) to +10 (devotion), always symmetric.
+export function relationOf(state, a, b) {
+  return state.characters[a]?.relations[b] ?? 0;
+}
+
+export function adjustRelation(state, a, b, delta) {
+  if (a === b) return;
+  const ca = state.characters[a], cb = state.characters[b];
+  if (!ca || !cb) return;
+  const v = Math.max(-10, Math.min(10, relationOf(state, a, b) + delta));
+  ca.relations[b] = v;
+  cb.relations[a] = v;
+}
+
+export function setBond(state, a, b, bond) {
+  const ca = state.characters[a], cb = state.characters[b];
+  if (!ca || !cb || a === b) return;
+  ca.bonds[b] = bond;
+  cb.bonds[a] = bond;
+}

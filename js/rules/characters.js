@@ -1,0 +1,126 @@
+// People: creation, aging, death, children and how traits pass to them.
+import { ageOf } from '../core/time.js';
+import { ATTRIBUTES } from '../content/effects.js';
+import { adjustRelation } from './relations.js';
+
+export { ageOf };
+let counter = 0;
+const newId = (random) => `ch${random.int(0, 2 ** 30).toString(36)}${(++counter).toString(36)}`;
+const clamp = (v) => Math.max(1, Math.min(5, v));
+const surname = (name) => (name.includes(' ') ? name.split(' ').slice(1).join(' ') : '');
+
+export const alive = (c) => c && !c.died;
+export const aboard = (state) =>
+  [state.pilotId, ...state.crew].map((id) => state.characters[id]).filter((c) => alive(c) && c.whereabouts === 'ship');
+
+export function createCharacter(random, content, { age, traits, parents = [], name } = {}, date) {
+  const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, random.int(1, 5)]));
+  let chosen = traits;
+  if (!chosen) {
+    const pool = random.shuffle(Object.keys(content.traits));
+    chosen = pool.slice(0, random.int(2, 3));
+  }
+  const bornMonth = random.int(1, 12);
+  let bornYear = date.year - age;
+  if (bornMonth > date.month) bornYear -= 1;
+  return {
+    id: newId(random),
+    name: name ?? (content.names.people.length ? random.pick(content.names.people) : 'Nobody'),
+    born: { year: bornYear, month: bornMonth }, died: null,
+    attributes, traits: [...chosen], mood: 5, loyalty: 5, wounded: false,
+    relations: {}, bonds: {}, parents: [...parents], children: [], whereabouts: 'ship',
+  };
+}
+
+export function makeChild(random, content, a, b, date) {
+  const traits = new Set();
+  for (const parent of [a, b]) {
+    for (const t of parent.traits) {
+      const sheet = content.traits[t];
+      if (sheet && sheet.inheritable !== false && random.chance(0.5)) traits.add(t);
+    }
+  }
+  const fresh = random.shuffle(Object.values(content.traits)).find((t) => !traits.has(t.id) && t.inheritable !== false);
+  if (fresh && random.chance((fresh.birthChance ?? 10) / 100)) traits.add(fresh.id);
+  const first = content.names.people.length ? random.pick(content.names.people).split(' ')[0] : 'Baby';
+  const family = surname(a.name) || surname(b.name);
+  const attributes = Object.fromEntries(ATTRIBUTES.map((k) => [k, clamp(Math.round((a.attributes[k] + b.attributes[k]) / 2) + random.int(-1, 1))]));
+  return {
+    id: newId(random), name: family ? `${first} ${family}` : first,
+    born: { year: date.year, month: date.month }, died: null,
+    attributes, traits: [...traits], mood: 5, loyalty: 8, wounded: false,
+    relations: { [a.id]: 8, [b.id]: 8 }, bonds: {}, parents: [a.id, b.id], children: [], whereabouts: 'ship',
+  };
+}
+
+export function log(state, text, kind = 'other') {
+  state.lifeLog.push({ date: { year: state.date.year, month: state.date.month }, text, kind });
+}
+
+export function kill(state, id, cause) {
+  const c = state.characters[id];
+  if (!alive(c)) return;
+  c.died = { year: state.date.year, month: state.date.month, cause };
+  log(state, `${c.name} ${cause}.`, 'death');
+}
+
+function monthTick(random, state, content, messages) {
+  const people = aboard(state);
+  // Traits that clash or get along change relations a little every month.
+  for (let i = 0; i < people.length; i++) {
+    for (let j = i + 1; j < people.length; j++) {
+      const a = people[i], b = people[j];
+      const sheet = (t) => content.traits[t] ?? { clashes: [], likes: [] };
+      const links = (x, y) => x.traits.flatMap((t) => [
+        ...sheet(t).clashes.filter((c) => y.traits.includes(c)).map(() => -1),
+        ...sheet(t).likes.filter((c) => y.traits.includes(c)).map(() => 1),
+      ]);
+      const all = [...links(a, b), ...links(b, a)];
+      const delta = (all.some((v) => v > 0) ? 1 : 0) + (all.some((v) => v < 0) ? -1 : 0);
+      if (delta) adjustRelation(state, a.id, b.id, delta);
+    }
+  }
+  // Married couples aboard may have a child.
+  for (let i = 0; i < people.length; i++) {
+    for (let j = i + 1; j < people.length; j++) {
+      const a = people[i], b = people[j];
+      if (a.bonds[b.id] !== 'married') continue;
+      const ok = (c) => { const age = ageOf(c, state.date); return age >= 16 && age <= 45; };
+      if (ok(a) && ok(b) && random.chance(0.015)) {
+        const kid = makeChild(random, content, a, b, state.date);
+        state.characters[kid.id] = kid;
+        state.crew.push(kid.id);
+        a.children.push(kid.id); b.children.push(kid.id);
+        log(state, `${kid.name} was born to ${a.name} and ${b.name}.`, 'birth');
+        messages.push(`${kid.name} was born!`);
+      }
+    }
+  }
+  // Aging: vigor fades after 50, and the old may die.
+  for (const id of [state.pilotId, ...state.crew]) {
+    const c = state.characters[id];
+    if (!alive(c)) continue;
+    const age = ageOf(c, state.date);
+    if (age > 50 && c.born.month === state.date.month && age % 10 === 0) c.attributes.vigor = clamp(c.attributes.vigor - 1);
+    if (age >= 50 && random.chance((age - 50) * 0.0015)) {
+      kill(state, id, 'died of old age');
+      messages.push(`${c.name} died of old age.`);
+    }
+  }
+}
+
+// Advances the calendar week by week; once per month people age, bond, are born and die.
+export function passTime(random, state, content, weeks) {
+  const messages = [];
+  state.date.week ??= 0;
+  for (let w = 0; w < weeks; w++) {
+    state.date.week += 1;
+    if (state.date.week < 4) continue;
+    state.date.week = 0;
+    state.date.month += 1;
+    if (state.date.month > 12) { state.date.month = 1; state.date.year += 1; }
+    monthTick(random, state, content, messages);
+    if (!alive(state.characters[state.pilotId])) break;
+  }
+  return messages;
+}

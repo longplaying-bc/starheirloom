@@ -6,7 +6,7 @@ export function newState(seed) {
   return {
     version: 1,
     rng: seed >>> 0,
-    date: { year: 3100, month: 1 },
+    date: { year: 3100, month: 1, week: 0 },
     dynasty: { name: '', generation: 1, chronicles: [], ended: false, treasureFound: false },
     pilotId: null,
     characters: {},
