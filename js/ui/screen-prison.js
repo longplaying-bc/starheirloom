@@ -21,5 +21,6 @@ register('prison', (data) => {
       el('p', { class: 'story' }, r?.text ?? `${where} Time passes slowly here.`)),
     st.captivity
       ? button('Another week', nextWeek, { class: 'primary' })
-      : button('Continue', () => show('place'), { class: 'primary' }));
+      : button('Continue', () => show('place'), { class: 'primary' }),
+    button('Crew', () => show('crew')));
 });

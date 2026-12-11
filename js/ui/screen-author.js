@@ -41,7 +41,7 @@ function stage(st, content, event) {
   const captorCond = event.conditions.find((c) => c.type === 'captor' && !c.negate);
   const captor = places.includes('prison') ? (captorCond?.captor ?? (event.conditions.some((c) => c.type === 'captor') ? 'police' : 'mutineers')) : null;
   st.mutiny = (places.includes('prison') && captor !== 'mutineers') ? null
-    : { leaderId: ids[0], mutineers: ids, loyal: [st.crew[0]], neutral: [], retakePending: false };
+    : { leaderId: ids[0], mutineers: ids, loyal: [st.crew[0]], neutral: [], retakePending: false, ...(places.includes('retake') ? { phase: 'retake' } : {}) };
   if (captor) imprison(st, content, captor);
 }
 

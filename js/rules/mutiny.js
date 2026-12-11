@@ -92,7 +92,7 @@ export function forgiveMutineers(state) {
 
 // Used when no mutiny event is written: the captain faces them alone (Charm 3).
 export function mutinyFallback(random, state, content) {
-  const leader = state.characters[state.mutiny?.leaderId];
+  const leader = state.characters[currentLeader(state)];
   const name = leader ? leader.name.split(' ')[0] : 'Someone';
   const others = activeSides(state).mutineers.length - 1;
   const opening = `${name}${others > 0 ? ` and ${others} other${others === 1 ? '' : 's'}` : ''} seize the bridge.`;
@@ -136,7 +136,7 @@ export function retakeShip(state) {
 
 // Used when no retake event is written: the captain fights for the ship (Toughness 3).
 export function retakeFallback(random, state, content) {
-  if (state.mutiny) state.mutiny.retakePending = false;
+  if (state.mutiny) Object.assign(state.mutiny, { retakePending: false, phase: 'retake' });
   const check = rollCheck(random, state, content, { whoId: state.pilotId, attribute: 'toughness', difficulty: 3, action: 'any' });
   if (check.success) {
     mutineersLeave(state);
@@ -149,7 +149,18 @@ export function retakeFallback(random, state, content) {
 // The captain is out of the hold: a retake event (with {crew} as the leader), or the fallback.
 export function startRetake(random, state, content) {
   if (!state.mutiny) return { text: 'The ship is quiet. Whatever happened, it is over.' };
-  state.mutiny.retakePending = false;
-  const event = pickEvent(random, state, content, 'retake', { crew: state.mutiny.leaderId });
+  Object.assign(state.mutiny, { retakePending: false, phase: 'retake' });
+  const leader = currentLeader(state);
+  if (!leader) { mutineersLeave(state); return { text: 'The ship is strangely quiet. The mutineers are gone; the bridge is yours.' }; }
+  const event = pickEvent(random, state, content, 'retake', { crew: leader });
   return event ? { event } : { text: retakeFallback(random, state, content) };
+}
+
+// The leader, if still aboard and alive; otherwise whoever among the mutineers hates the captain most.
+export function currentLeader(state) {
+  const m = state.mutiny;
+  if (!m) return null;
+  const { mutineers } = activeSides(state);
+  if (!mutineers.includes(m.leaderId)) m.leaderId = [...mutineers].sort((a, b) => relationOf(state, a, state.pilotId) - relationOf(state, b, state.pilotId))[0] ?? null;
+  return m.leaderId;
 }

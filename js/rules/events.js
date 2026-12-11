@@ -62,6 +62,8 @@ export function pickEvent(random, state, content, context, initial = {}, accept 
   for (const event of Object.values(content.events)) {
     if (!accept(event)) continue;
     const bindings = eligible(random, state, content, event, context, initial);
+    // A mutiny or retake with no option to show would leave the mutiny hanging.
+    if (bindings && ['mutiny', 'retake'].includes(context) && !visibleOptions(event, state, bindings, content).length) continue;
     if (bindings) options.push({ event, bindings, weight: event.weight / (1 + (state.eventsSeen[event.id] ?? 0)) });
   }
   if (!options.length) return null;
@@ -222,9 +224,12 @@ export function chooseOption(random, state, content, { event, bindings }, index,
   run(option.effects);
   const result = check ? (check.success ? option.success : option.failure) : (option.success ?? null);
   if (result) { text = fillText(result.text, state, bindings); run(result.effects); }
-  // A mutiny event that forgot to say how it ends: the moment passes.
-  if (event.place.includes('mutiny') && state.mutiny && !state.captivity) endMutiny(state);
-  // A retake that doesn't say what happens to the mutineers: they are thrown off.
-  if (event.place.includes('retake') && state.mutiny) { const line = mutineersLeave(state); if (line) applied.push(line); }
+  // A mutiny or retake that ended without saying what happens to the mutineers: a mutiny just
+  // fizzles out; after a retake they are thrown off. Not if the story goes on in another event,
+  // if the captain is (back) in the hold, or dead (then the mutineers keep the ship).
+  const m = state.mutiny;
+  if (m && !state.captivity && !m.retakePending && alive(state.characters[state.pilotId]) && next?.type !== 'event') {
+    if (m.phase === 'retake') { const line = mutineersLeave(state); if (line) applied.push(line); } else endMutiny(state);
+  }
   return { text, check, applied, next };
 }

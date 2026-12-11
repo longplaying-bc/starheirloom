@@ -167,7 +167,7 @@ test('{target} in a mutiny event is one of the loyal', () => {
 });
 
 // ---- Task 4: retake, the precarious ship, death in captivity ----
-import { loseShip, retakeFallback } from '../js/rules/mutiny.js';
+import { loseShip, retakeFallback, startRetake } from '../js/rules/mutiny.js';
 import { imprison } from '../js/rules/captivity.js';
 import { possibleHeirs, passInheritance } from '../js/rules/inheritance.js';
 import { parseEffect as pe } from '../js/content/effects.js';
@@ -200,6 +200,7 @@ test('losing the ship: a small one, the loyal and the family come along', () => 
 test('a retake event with no verdict throws the mutineers off', () => {
   const st = withFamily();
   const content = { ...contentWithEvents({ 'events/retake/r.txt': '# R\nplace: retake\n\nNow.\n\n* Go\n  - retake ship\n' }), traits };
+  st.mutiny.retakePending = false; st.mutiny.phase = 'retake';
   chooseOption(fixedRandom(0), st, content, { event: content.events.r, bindings: { crew: 'a' } }, 0);
   assert.ok(!st.crew.includes('a'));
   assert.equal(st.mutiny, null);
@@ -241,4 +242,59 @@ test('ship names that start with "The" are not doubled', () => {
   st.ship.name = 'The Long Way Round';
   loseShip(fixedRandom(0), st, none);
   assert.ok(st.lifeLog.some((l) => l.text.startsWith('Lost The Long Way Round to a mutiny')));
+});
+
+// ---- Final review fixes ----
+const ev1 = (place, body) => ({ ...contentWithEvents({ [`events/${place}/z.txt`]: `# Z\nplace: ${place}\n\nNow.\n\n${body}\n` }), traits });
+test('review: a retake that throws the captain back in the hold keeps the mutiny', () => {
+  const st = withFamily();
+  const content = ev1('retake', '* Go\n  - {pilot} imprisoned by mutineers');
+  st.mutiny.retakePending = false; st.mutiny.phase = 'retake';
+  chooseOption(fixedRandom(0), st, content, { event: content.events.z, bindings: { crew: 'a' } }, 0);
+  assert.ok(st.crew.includes('a'));
+  assert.ok(st.mutiny && st.captivity);
+});
+test('review: a retake that kills the captain leaves the ship to the mutineers', () => {
+  const st = withFamily();
+  const content = ev1('retake', '* Go\n  - {pilot} dies');
+  st.mutiny.retakePending = false; st.mutiny.phase = 'retake';
+  chooseOption(fixedRandom(0), st, content, { event: content.events.z, bindings: { crew: 'a' } }, 0);
+  passInheritance(fixedRandom(0), st, none, 'c');
+  assert.equal(st.ship.hull, 5); assert.ok(!st.crew.includes('a'));
+});
+test('review: a captain killed in the mutiny leaves the heir in the small ship', () => {
+  const st = withFamily();
+  st.mutiny.retakePending = false;
+  const content = ev1('mutiny', '* Go\n  - {pilot} dies');
+  chooseOption(fixedRandom(0), st, content, { event: content.events.z, bindings: { crew: 'a' } }, 0);
+  passInheritance(fixedRandom(0), st, none, 'c');
+  assert.equal(st.ship.hull, 5); assert.ok(!st.crew.includes('a'));
+});
+test('review: a mutiny event with no option to show is never picked', () => {
+  const st = midMutiny();
+  const content = ev1('mutiny', '* Go\n  if: credits >= 99999\n  - mutineers leave');
+  st.queue = [{ kind: 'mutiny' }]; st.mutiny = null;
+  set(st, 'b', st.pilotId, -8);
+  const res = nextHappening(fixedRandom(0, false), st, content);
+  assert.ok(res.text && !res.event, 'the fallback runs instead');
+});
+test('review: a jump to another event keeps the mutiny going until that one ends', () => {
+  const st = midMutiny();
+  const content = { ...contentWithEvents({
+    'events/mutiny/z.txt': '# Z\nplace: mutiny\n\nNow.\n\n* Go\n  - → event: after\n',
+    'events/mutiny/after.txt': '# After\nplace: station\n\nThen.\n\n* Out\n  - mutineers leave\n' }), traits };
+  const res = chooseOption(fixedRandom(0), st, content, { event: content.events.z, bindings: { crew: 'a' } }, 0);
+  assert.equal(res.next.type, 'event');
+  assert.ok(st.mutiny);
+  chooseOption(fixedRandom(0), st, content, { event: content.events.after, bindings: { crew: 'a' } }, 0);
+  assert.deepEqual(st.crew, ['c']);
+  assert.equal(st.mutiny, null);
+});
+test('review: the retake picks a living leader', () => {
+  const st = withFamily();
+  const content = ev1('retake', '* Go\n  - retake ship');
+  st.mutiny.mutineers.push('b'); set(st, 'b', st.pilotId, -9);
+  kill(st, 'a', 'old age');
+  const res = startRetake(fixedRandom(0), st, content);
+  assert.equal(res.event.bindings.crew, 'b');
 });
