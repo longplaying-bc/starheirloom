@@ -8,6 +8,7 @@ import { leaveCrew, kill, log } from './characters.js';
 import { activeSides } from './sides.js';
 import { rollCheck } from './checks.js';
 import { imprison } from './captivity.js';
+import { precariousShip } from './inheritance.js';
 
 export const MUTINY = { perDislike: 0.01, perHate: 0.03, max: 0.12, minPeople: 2, minShare: 0.5, cooldownMonths: 12 };
 
@@ -98,4 +99,45 @@ export function mutinyFallback(random, state, content) {
   }
   imprison(state, content, 'mutineers');
   return `${opening} You end up in the hold, the hatch bolted behind you.`;
+}
+
+// The loyal and the captain's family (children included) leave the old ship to the mutineers.
+export function abandonShip(random, state, content) {
+  const m = state.mutiny;
+  const pilot = state.characters[state.pilotId];
+  const family = (c) => areRelatives(c, pilot) || ['romance', 'married'].includes(pilot.bonds?.[c.id]);
+  const keep = state.crew.filter((id) => {
+    const c = state.characters[id];
+    return alive(c) && !m.mutineers.includes(id) && (m.loyal.includes(id) || family(c));
+  });
+  for (const id of state.crew.filter((x) => !keep.includes(x))) leaveCrew(state, id, `${state.characters[id].name} stayed with the mutineers.`);
+  for (const id of keep) state.characters[id].whereabouts = 'ship';
+  const leader = state.characters[m.leaderId];
+  if (state.ship) log(state, `Lost the ${state.ship.name} to a mutiny led by ${leader ? leader.name : 'the crew'}.`, 'chronicle');
+  state.ship = precariousShip(random, content);
+  Object.assign(state.resources, { fuel: 2, supplies: 4, credits: 0, cargo: 0, spares: 0 });
+  endMutiny(state);
+}
+
+export function loseShip(random, state, content) {
+  if (!state.mutiny) return null;
+  abandonShip(random, state, content);
+  return `You flee in the ${state.ship.name}, a ship held together by hope`;
+}
+
+export function retakeShip(state) {
+  if (state.mutiny) state.mutiny.retaken = true;
+  return state.mutiny ? 'The ship is yours again' : null;
+}
+
+// Used when no retake event is written: the captain fights for the ship (Toughness 3).
+export function retakeFallback(random, state, content) {
+  if (state.mutiny) state.mutiny.retakePending = false;
+  const check = rollCheck(random, state, content, { whoId: state.pilotId, attribute: 'toughness', difficulty: 3, action: 'any' });
+  if (check.success) {
+    mutineersLeave(state);
+    return 'You come up through the deck plates swinging. By the end of the watch the ship is yours again, and the mutineers are on the dock.';
+  }
+  loseShip(random, state, content);
+  return `The bridge holds against you. You reach the shuttle bay and steal the only thing that flies: the ${state.ship.name}.`;
 }

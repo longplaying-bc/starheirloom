@@ -3,6 +3,7 @@ import { ageOf } from '../core/time.js';
 import { alive } from '../content/conditions.js';
 import { newShip } from './ship.js';
 import { relationOf, isLoyal } from './relations.js';
+import { abandonShip } from './mutiny.js';
 
 export const lifeOver = (state) => !alive(state.characters[state.pilotId]);
 
@@ -29,13 +30,14 @@ export function writeChronicle(state) {
 export function possibleHeirs(state) {
   const pilot = state.characters[state.pilotId];
   const heirs = [];
+  const mutineers = state.mutiny?.mutineers ?? [];
   for (const id of pilot.children) {
     const c = state.characters[id];
-    if (alive(c)) heirs.push({ id, kind: 'child', minor: ageOf(c, state.date) < 16 });
+    if (alive(c) && !mutineers.includes(id)) heirs.push({ id, kind: 'child', minor: ageOf(c, state.date) < 16 });
   }
   for (const id of state.crew) {
     const c = state.characters[id];
-    if (alive(c) && relationOf(state, id, state.pilotId) >= 3 && !heirs.some((h) => h.id === id)) heirs.push({ id, kind: 'crew', minor: ageOf(c, state.date) < 16 });
+    if (alive(c) && !mutineers.includes(id) && relationOf(state, id, state.pilotId) >= 3 && !heirs.some((h) => h.id === id)) heirs.push({ id, kind: 'crew', minor: ageOf(c, state.date) < 16 });
   }
   return heirs;
 }
@@ -45,20 +47,27 @@ function recordChronicle(state) {
   state.dynasty.chronicles.push({ characterId: p.id, text: writeChronicle(state), born: p.born, died: p.died, generation: state.dynasty.generation });
 }
 
+// A small, battered ship: what an heir gets with no ship, or a captain who flees a mutiny.
+export function precariousShip(random, content) {
+  const ship = newShip(content.names.ships.length ? random.pick(content.names.ships) : 'Old Mule', 8);
+  ship.hull = 5;
+  const part = Object.values(content.parts).filter((p) => p.slot === 'weapon').sort((a, b) => a.price - b.price)[0];
+  if (part) ship.slots.weapon1 = { part: part.id, broken: false };
+  return ship;
+}
+
 export function passInheritance(random, state, content, heirId) {
   recordChronicle(state);
+  // Died while the mutineers held the ship: they keep it; the rest go on in a small one.
+  if (state.mutiny) abandonShip(random, state, content);
+  state.captivity = null;
   const heir = state.characters[heirId];
   state.pilotId = heirId;
   state.crew = state.crew.filter((id) => id !== heirId && alive(state.characters[id]));
   heir.whereabouts = 'ship';
   state.resources.credits = Math.floor(state.resources.credits * 0.25);
   state.resources.cargo = Math.floor(state.resources.cargo * 0.5);
-  if (!state.ship) {
-    state.ship = newShip(content.names.ships.length ? random.pick(content.names.ships) : 'Old Mule', 8);
-    state.ship.hull = 5;
-    const part = Object.values(content.parts).filter((p) => p.slot === 'weapon').sort((a, b) => a.price - b.price)[0];
-    if (part) state.ship.slots.weapon1 = { part: part.id, broken: false };
-  }
+  if (!state.ship) state.ship = precariousShip(random, content);
   state.ship.history.push(`Passed to ${heir.name} in ${state.date.year}.`);
   // Crew who dislike the new captain leave at this stop, unless they are Loyal.
   state.crew = state.crew.filter((id) => {

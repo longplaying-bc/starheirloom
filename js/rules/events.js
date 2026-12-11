@@ -10,7 +10,7 @@ import { revealClue } from './world.js';
 import { makePromise, keepPromise } from './promises.js';
 import { pronoun } from './gender.js';
 import { imprison, free } from './captivity.js';
-import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers } from './mutiny.js';
+import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
 const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance', 'mutiny', 'prison', 'retake']);
@@ -176,6 +176,8 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     case 'keepPromise': return keepPromise(state, bindings.crew, e.key);
     case 'imprison': return imprison(state, content, e.captor);
     case 'freed': return free(state);
+    case 'retakeShip': return retakeShip(state);
+    case 'loseShip': return loseShip(random, state, content);
     case 'mutineersLeave': return mutineersLeave(state);
     case 'mutineersDie': return mutineersDie(state);
     case 'forgiveMutineers': return forgiveMutineers(state);
@@ -222,5 +224,7 @@ export function chooseOption(random, state, content, { event, bindings }, index,
   if (result) { text = fillText(result.text, state, bindings); run(result.effects); }
   // A mutiny event that forgot to say how it ends: the moment passes.
   if (event.place.includes('mutiny') && state.mutiny && !state.captivity) endMutiny(state);
+  // A retake that doesn't say what happens to the mutineers: they are thrown off.
+  if (event.place.includes('retake') && state.mutiny) { const line = mutineersLeave(state); if (line) applied.push(line); }
   return { text, check, applied, next };
 }

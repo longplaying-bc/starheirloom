@@ -31,6 +31,8 @@ const rules = [
   [/^(remember|forget):\s*(.+)$/i, (m) => ({ type: 'memory', key: key(m[2]), remember: m[1].toLowerCase() === 'remember' })],
   [/^\{pilot\}\s+imprisoned by\s+(.+)$/i, (m) => ({ type: 'imprison', captor: key(m[1]) })],
   [/^\{pilot\}\s+freed$/i, () => ({ type: 'freed' })],
+  [/^retake ship$/i, () => ({ type: 'retakeShip' })],
+  [/^lose ship$/i, () => ({ type: 'loseShip' })],
   [/^mutineers leave$/i, () => ({ type: 'mutineersLeave' })],
   [/^mutineers die$/i, () => ({ type: 'mutineersDie' })],
   [/^forgive mutineers$/i, () => ({ type: 'forgiveMutineers' })],

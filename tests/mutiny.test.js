@@ -165,3 +165,74 @@ test('{target} in a mutiny event is one of the loyal', () => {
   st.mutiny.loyal = [];
   assert.equal(eligible(fixedRandom(0), st, content, content.events.t, 'mutiny', { crew: 'a' }), null);
 });
+
+// ---- Task 4: retake, the precarious ship, death in captivity ----
+import { loseShip, retakeFallback } from '../js/rules/mutiny.js';
+import { imprison } from '../js/rules/captivity.js';
+import { possibleHeirs, passInheritance } from '../js/rules/inheritance.js';
+import { parseEffect as pe } from '../js/content/effects.js';
+
+// Captain, mutineer a, neutral b, loyal c, and a 10-year-old child d.
+function withFamily() {
+  const st = crewOf(4);
+  set(st, 'a', st.pilotId, -8); set(st, 'b', st.pilotId, 0); set(st, 'c', st.pilotId, 5);
+  const kid = st.characters.d; kid.parents = [st.pilotId]; kid.born = { year: st.date.year - 10, month: 1 };
+  st.characters[st.pilotId].children.push('d');
+  st.mutiny = { leaderId: 'a', mutineers: ['a'], loyal: ['c'], neutral: ['b'], retakePending: true };
+  return st;
+}
+
+test('retake effects parse', () => {
+  assert.deepEqual(pe('retake ship'), { type: 'retakeShip' });
+  assert.deepEqual(pe('lose ship'), { type: 'loseShip' });
+});
+test('losing the ship: a small one, the loyal and the family come along', () => {
+  const st = withFamily();
+  st.resources.credits = 500; st.resources.fuel = 9;
+  const old = st.ship.name;
+  loseShip(fixedRandom(0), st, none);
+  assert.equal(st.ship.hull, 5);
+  assert.equal(st.resources.fuel, 2); assert.equal(st.resources.supplies, 4); assert.equal(st.resources.credits, 0);
+  assert.deepEqual(st.crew.sort(), ['c', 'd']);
+  assert.equal(st.mutiny, null);
+  assert.ok(st.lifeLog.some((l) => l.text.includes(`Lost the ${old}`)));
+});
+test('a retake event with no verdict throws the mutineers off', () => {
+  const st = withFamily();
+  const content = { ...contentWithEvents({ 'events/retake/r.txt': '# R\nplace: retake\n\nNow.\n\n* Go\n  - retake ship\n' }), traits };
+  chooseOption(fixedRandom(0), st, content, { event: content.events.r, bindings: { crew: 'a' } }, 0);
+  assert.ok(!st.crew.includes('a'));
+  assert.equal(st.mutiny, null);
+});
+test('with no retake event, a Toughness test decides', () => {
+  let st = withFamily();
+  retakeFallback(fixedRandom(2), st, none);
+  assert.ok(!st.crew.includes('a')); assert.equal(st.ship.hull, st.ship.hullMax);
+  st = withFamily(); st.characters[st.pilotId].attributes.toughness = 1;
+  const old = st.ship.name;
+  retakeFallback(fixedRandom(-2), st, none);
+  assert.ok(!st.crew.includes('a')); assert.ok(st.lifeLog.some((l) => l.text.includes(`Lost the ${old}`)));
+});
+test('the captain dies held by mutineers: the heir gets the small ship', () => {
+  const st = withFamily();
+  st.mutiny.retakePending = false;
+  const grown = st.characters.b; grown.parents = [st.pilotId]; st.characters[st.pilotId].children.push('b');
+  st.mutiny.mutineers.push('b'); st.mutiny.neutral = [];
+  imprison(st, none, 'mutineers');
+  kill(st, st.pilotId, 'died in the hold');
+  assert.ok(!possibleHeirs(st).some((h) => h.id === 'b'));
+  passInheritance(fixedRandom(0), st, none, 'c');
+  assert.equal(st.ship.hull, 5);
+  assert.deepEqual(st.crew, ['d']);
+  assert.equal(st.mutiny, null); assert.equal(st.captivity, null);
+});
+test('the captain dies held by police: the waiting ship passes on as usual', () => {
+  const st = crewOf(1); set(st, 'a', st.pilotId, 5);
+  const ship = st.ship;
+  imprison(st, none, 'police');
+  kill(st, st.pilotId, 'died in a cell');
+  passInheritance(fixedRandom(0), st, none, 'a');
+  assert.equal(st.ship, ship);
+  assert.equal(st.captivity, null);
+  assert.equal(st.characters.a.whereabouts, 'ship');
+});
