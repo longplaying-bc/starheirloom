@@ -4,6 +4,7 @@ import { statusBar, crewLine, nav, messages, traitItem } from './common.js';
 import { placeActions, doAction, inTrouble, defaultRescue, PRICES, shopStock } from '../rules/travel.js';
 import { pickEvent } from '../rules/events.js';
 import { talk } from '../rules/interactions.js';
+import { PRONOUN_LABEL } from '../rules/gender.js';
 import { endDynasty } from '../rules/inheritance.js';
 import { SLOT_NAMES } from '../rules/ship.js';
 
@@ -82,7 +83,7 @@ register('recruit', (data) => {
   const offer = act((r, s, cc) => doAction(r, s, cc, 'recruit'));
   return el('section', {}, statusBar(st), el('h2', {}, 'Looking for crew'), messages(data?.messages),
     offer.candidates.length ? offer.candidates.map((p, i) => el('div', { class: 'box' },
-      el('h3', {}, p.name),
+      el('h3', {}, p.name, PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : ''),
       el('p', {}, Object.entries(p.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')),
       p.traits.length ? el('ul', { class: 'traits' }, p.traits.map((t) => traitItem(c, t))) : el('p', {}, 'No traits.'),
       button(`Hire for ${offer.price} credits`, () => {

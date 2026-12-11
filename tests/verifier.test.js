@@ -57,7 +57,7 @@ test('sheets and names are loaded', async () => {
     'names/people.txt': 'Ada\nBo\n', 'names/ships.txt': 'Mule\n' }));
   assert.deepEqual(c.errors, []);
   assert.ok(c.traits.gambler && c.parts.old_cannon && c.places.station && c.enemies.thug);
-  assert.deepEqual(c.names, { people: ['Ada', 'Bo'], ships: ['Mule'] });
+  assert.deepEqual(c.names, { men: [], women: [], neutral: ['Ada', 'Bo'], people: ['Ada', 'Bo'], ships: ['Mule'] });
 });
 test('a trait in a sheet clash list that does not exist is an error', async () => {
   const c = await loadContent(...fakeFiles({ 'traits/a.txt': '# A\nclashes: Cowerd\n', 'traits/coward.txt': '# Coward\n' }));

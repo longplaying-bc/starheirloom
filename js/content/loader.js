@@ -7,7 +7,7 @@ import { checkReferences } from './verifier.js';
 const KINDS = { traits: 'trait', parts: 'part', places: 'place', enemies: 'enemy' };
 
 export async function loadContent(readFile, index) {
-  const content = { events: {}, traits: {}, parts: {}, places: {}, enemies: {}, names: { people: [], ships: [] }, errors: [], warnings: [] };
+  const content = { events: {}, traits: {}, parts: {}, places: {}, enemies: {}, names: { men: [], women: [], neutral: [], people: [], ships: [] }, errors: [], warnings: [] };
   const parsedEvents = [];
   for (const path of index.events ?? []) {
     const { event, errors } = parseEvent(await readFile(path), path);
@@ -27,8 +27,12 @@ export async function loadContent(readFile, index) {
     }
   }
   for (const path of index.names ?? []) {
-    const which = path.includes('ship') ? 'ships' : 'people';
-    content.names[which].push(...parseNames(await readFile(path)));
+    // ships.txt, women.txt, men.txt; anything else (e.g. an old people.txt) counts as neutral names.
+    const file = path.split('/').pop();
+    const which = file.includes('ship') ? 'ships' : file.includes('women') ? 'women' : file.includes('men') ? 'men' : 'neutral';
+    const list = parseNames(await readFile(path));
+    content.names[which].push(...list);
+    if (which !== 'ships') content.names.people.push(...list);
   }
   const allEventIds = new Set(parsedEvents.map((p) => p.event.id));
   const { errors, warnings, badEvents } = checkReferences(content, parsedEvents, allEventIds);

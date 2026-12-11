@@ -25,6 +25,9 @@ Portuguese), but **everything you write into the game is in English**.
      → `place: station | planet | moon | ruin | asteroids | merchant_ship | travel | any | desperate | clue`
    - "ativa quando um tripulante tem o traço A ou B" → `condition: crew has trait A or B`
    - "Tripulante com o traço tal" in the text → `{crew}`; the captain → `{pilot}`
+   - "ele/ela" for a person → `{crew:he}`, "dele/dela" → `{crew:his}`, "o/a (objeto)" → `{crew:him}`;
+     after a pronoun use `{crew:is}`/`{crew:was}`/`{crew:has}` so "they are" stays correct
+   - "se for mulher/homem/não binário" → `condition: crew is a woman` / `crew is a man` / `crew is nonbinary`
    - each "Opção:" → `* Option text`, with its effects as `- effect` lines
    - "fica mais leal" / "pontos de amizade" → `relation {crew} {pilot} +N` (there is no loyalty: one relation number)
    - "ele lembra que você pagou" → `remember: some_key` (short, lowercase, underscores)

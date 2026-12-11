@@ -16,6 +16,7 @@ try {
 
   await page.goto(base);
   await page.fill('input[aria-label="First name"]', 'Ana');
+  await page.selectOption('select[aria-label="Captain"]', 'man');
   await page.fill('input[aria-label="Family name"]', 'Smoke');
   await page.click('text=Begin');
   await page.waitForSelector('.scene h2');
@@ -46,6 +47,7 @@ try {
   // Traits show only their name; the numbers are in the hover text.
   await page.click('nav >> text=Crew');
   await page.waitForSelector('.traits li');
+  assert.match(await page.textContent('.person h3'), /Ana Smoke \(he\/him\)/, 'the captain shows the chosen pronouns');
   const traitText = await page.$$eval('.traits li', (l) => l.map((x) => x.textContent).join(' | '));
   assert.ok(!/[+−-]\d/.test(traitText), `trait bonuses are hidden: ${traitText}`);
   assert.match(await page.getAttribute('.person:nth-of-type(2) .traits li', 'title'), /charm \+2 on negotiate/, 'bonuses show on hover');

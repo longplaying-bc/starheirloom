@@ -26,6 +26,7 @@ const rules = [
   [/^pilot not in romance$/i, () => ({ type: 'romance', negate: true })],
   [/^crew broke promise (.+)$/i, (m) => ({ type: 'brokePromise', key: key(m[1]) })],
   [/^promised (.+)$/i, (m) => ({ type: 'promised', key: key(m[1]) })],
+  [/^(pilot|crew|target) is (not )?(a man|a woman|nonbinary)$/i, (m) => ({ type: 'gender', who: m[1].toLowerCase(), gender: m[3].toLowerCase().replace(/^a /, ''), negate: !!m[2] })],
   [/^crew is (not )?family$/i, (m) => ({ type: 'family', negate: !!m[1] })],
   [/^crew is loyal$/i, () => ({ type: 'loyal' })],
   [/^crew is (lover|spouse)$/i, (m) => ({ type: 'partner', bond: m[1].toLowerCase() === 'lover' ? 'romance' : 'married' })],
@@ -93,6 +94,10 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
     case 'promised': case 'brokePromise': return withRoles(['crew'], { state, bindings, random }, (id) => {
       const c = state.characters[id('crew')];
       return alive(c) && (cond.type === 'promised' ? !!c.promises?.[cond.key] : (c.brokenPromises ?? []).includes(cond.key));
+    });
+    case 'gender': return withRoles([cond.who], { state, bindings, random }, (id) => {
+      const c = state.characters[id(cond.who)];
+      return alive(c) && (c.gender === cond.gender) !== cond.negate;
     });
     case 'family': return withRoles(['crew'], { state, bindings, random }, (id) => {
       const c = state.characters[id('crew')];

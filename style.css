@@ -68,3 +68,4 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .starmap .stop.here circle { fill: #fff; stroke: var(--accent); stroke-width: .8; }
 .starmap text { fill: #05070d; font-size: 3.2px; font-weight: bold; pointer-events: none; }
 .traits li[title] { cursor: help; }
+.pronouns { color: var(--dim); font-weight: normal; }

@@ -3,6 +3,7 @@ import { ageOf } from '../core/time.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation } from './relations.js';
 import { checkPromises } from './promises.js';
+import { rollGender, pickName } from './gender.js';
 import { rollHappenings } from './happenings.js';
 
 export { ageOf };
@@ -15,19 +16,20 @@ export const alive = (c) => c && !c.died;
 export const aboard = (state) =>
   [state.pilotId, ...state.crew].map((id) => state.characters[id]).filter((c) => alive(c) && c.whereabouts === 'ship');
 
-export function createCharacter(random, content, { age, traits, parents = [], name } = {}, date) {
+export function createCharacter(random, content, { age, traits, parents = [], name, gender } = {}, date) {
   const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, random.int(1, 5)]));
   let chosen = traits;
   if (!chosen) {
     const pool = random.shuffle(Object.keys(content.traits));
     chosen = pool.slice(0, random.int(2, 3));
   }
+  const g = gender ?? rollGender(random);
   const bornMonth = random.int(1, 12);
   let bornYear = date.year - age;
   if (bornMonth > date.month) bornYear -= 1;
   return {
     id: newId(random),
-    name: name ?? (content.names.people.length ? random.pick(content.names.people) : 'Nobody'),
+    name: name ?? pickName(random, content.names, g), gender: g,
     born: { year: bornYear, month: bornMonth }, died: null,
     attributes, traits: [...chosen], mood: 5, wounded: false,
     relations: {}, bonds: {}, parents: [...parents], children: [], whereabouts: 'ship',
@@ -44,11 +46,12 @@ export function makeChild(random, content, a, b, date) {
   }
   const fresh = random.shuffle(Object.values(content.traits)).find((t) => !traits.has(t.id) && t.inheritable !== false);
   if (fresh && random.chance((fresh.birthChance ?? 10) / 100)) traits.add(fresh.id);
-  const first = content.names.people.length ? random.pick(content.names.people).split(' ')[0] : 'Baby';
+  const gender = rollGender(random);
+  const first = pickName(random, content.names, gender).split(' ')[0];
   const family = surname(a.name) || surname(b.name);
   const attributes = Object.fromEntries(ATTRIBUTES.map((k) => [k, clamp(Math.round((a.attributes[k] + b.attributes[k]) / 2) + random.int(-1, 1))]));
   return {
-    id: newId(random), name: family ? `${first} ${family}` : first,
+    id: newId(random), name: family ? `${first} ${family}` : first, gender,
     born: { year: date.year, month: date.month }, died: null,
     attributes, traits: [...traits], mood: 5, wounded: false,
     relations: { [a.id]: 8, [b.id]: 8 }, bonds: {}, parents: [a.id, b.id], children: [], whereabouts: 'ship',

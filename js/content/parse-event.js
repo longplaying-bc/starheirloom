@@ -3,6 +3,7 @@ import { toLines } from './lines.js';
 import { parseCondition } from './conditions.js';
 import { parseEffect, ATTRIBUTES, attributeError } from './effects.js';
 import { key } from '../core/key.js';
+import { PRONOUN_FORMS } from '../rules/gender.js';
 
 const HEADERS = ['place', 'condition', 'weight', 'unique'];
 // Records what an event refers to (traits, parts, enemies, events, memories) and on which line,
@@ -34,6 +35,16 @@ export function parseEvent(text, file) {
   let i = 0;
   const skipBlank = () => { while (i < lines.length && !lines[i].content) i++; };
 
+  // Pronouns like {crew:he}: catch typos anywhere in the file.
+  for (const l of lines) {
+    for (const m of l.content.matchAll(/\{(\w+):([^}]*)\}/g)) {
+      const who = m[1].toLowerCase();
+      if (!['pilot', 'crew', 'target'].includes(who) || !PRONOUN_FORMS.includes(m[2].toLowerCase())) {
+        const w = ['pilot', 'crew', 'target'].includes(who) ? who : 'crew';
+        err(l.number, `didn't understand ${m[0]} — use ${PRONOUN_FORMS.map((f) => `{${w}:${f}}`).join(', ')} (capitalize for the start of a sentence: {${w}:He})`);
+      }
+    }
+  }
   skipBlank();
   if (i >= lines.length || !lines[i].content.startsWith('#')) {
     err(lines[i]?.number ?? 1, 'missing title (a line starting with #)');

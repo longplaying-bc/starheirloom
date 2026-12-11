@@ -98,12 +98,12 @@ export function revealClue(state, stopId = null) {
 }
 
 // The captain starts alone unless `crew` asks for mates (used by tests and the author sandbox).
-export function newDynasty(seed, content, name, { firstName = '', crew = 0 } = {}) {
+export function newDynasty(seed, content, name, { firstName = '', crew = 0, gender } = {}) {
   const random = createRandom(seed);
   const state = newState(seed);
   state.world = { seed, ...generateWorld(random, content) };
   state.dynasty.name = name;
-  const pilot = createCharacter(random, content, { age: random.int(20, 25) }, state.date);
+  const pilot = createCharacter(random, content, { age: random.int(20, 25), gender }, state.date);
   pilot.name = `${firstName.trim() || pilot.name.split(' ')[0]} ${name}`;
   state.characters[pilot.id] = pilot;
   state.pilotId = pilot.id;

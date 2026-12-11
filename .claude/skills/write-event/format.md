@@ -68,6 +68,17 @@ interactions for adults `condition: crew age >= 16`.
 `{pilot}` the captain · `{crew}` a crew member (the one who matched the condition, or a
 random adult aboard) · `{target}` another crew member · `{place}` the current stop.
 
+**Pronouns.** Everyone is a man, a woman or nonbinary. Write pronouns with the person's role:
+| Write | man | woman | nonbinary |
+|---|---|---|---|
+| `{crew:he}` | he | she | they |
+| `{crew:him}` | him | her | them |
+| `{crew:his}` | his | her | their |
+| `{crew:is}` / `{crew:was}` / `{crew:has}` | is / was / has | is / was / has | are / were / have |
+Capitalize to start a sentence: `{crew:He} {crew:is} gone.` → "She is gone." / "They are gone."
+Same with `{pilot:…}` and `{target:…}`. Verbs right after a pronoun need `{crew:is}` etc. so
+"they" reads right; for other verbs, prefer the name (`{crew} laughs`).
+
 ### Attributes (for tests and effects)
 `piloting` (flying, fleeing), `toughness` (fighting, shooting, enduring), `tech` (fixing, science, decoding), `charm` (talking, bargaining) — values 1 to 5.
 A test adds the attribute, trait/part bonuses and a roll from −2 to +2; success if the total
@@ -94,6 +105,7 @@ reaches the difficulty. The player chooses who does it.
 | `promised see_homeworld` | someone the captain made that promise to (becomes `{crew}`) |
 | `crew broke promise see_homeworld` | the captain broke that promise to them |
 | `crew is family` / `crew is not family` | the captain's parent, child or sibling |
+| `crew is a woman` / `crew is a man` / `crew is nonbinary` | also `pilot`, `target`, and `is not a …` |
 | `has part X` | installed or in the hold |
 
 A condition that names `{crew}` or `{target}` before anyone is chosen picks someone aboard who

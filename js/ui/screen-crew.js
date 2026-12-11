@@ -4,6 +4,7 @@ import { statusBar, traitItem } from './common.js';
 import { ageOf } from '../core/time.js';
 import { relationOf } from '../rules/relations.js';
 import { bandOf, BAND_SYMBOL } from '../rules/bands.js';
+import { PRONOUN_LABEL } from '../rules/gender.js';
 
 const WORDS = { devoted: 'devoted to', close: 'close to', friends: 'friends with', dislikes: 'dislikes', hates: 'hates' };
 const feeling = (v) => { const b = bandOf(v); return WORDS[b] ? `${BAND_SYMBOL[b]} ${WORDS[b]}` : null; };
@@ -17,7 +18,7 @@ register('crew', () => {
     const bonds = Object.entries(p.bonds).filter(([id]) => st.characters[id] && !st.characters[id].died).map(([id, b]) => `${b === 'married' ? 'married to' : b === 'romance' ? 'in love with' : b} ${firstName(st.characters[id])}`);
     const kids = p.children.map((id) => st.characters[id]).filter((k) => k && !k.died).map(firstName);
     return el('div', { class: 'box person' },
-      el('h3', {}, p.name, p.id === st.pilotId ? ' — captain' : '', p.wounded ? ' (wounded)' : ''),
+      el('h3', {}, p.name, PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : '', p.id === st.pilotId ? ' — captain' : '', p.wounded ? ' (wounded)' : ''),
       el('p', {}, `Age ${ageOf(p, st.date)} · mood ${p.mood}${p.whereabouts !== 'ship' ? ` · staying at ${st.world.stops[p.whereabouts]?.name}` : ''}`),
       el('p', { class: 'mono' }, Object.entries(p.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')),
       el('ul', { class: 'traits' }, p.traits.map((t) => traitItem(c, t))),

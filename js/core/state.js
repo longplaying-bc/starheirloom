@@ -1,3 +1,4 @@
+import { genderFromName } from '../rules/gender.js';
 // The whole game lives in one plain object (see the plan, Task 2, for its shape).
 // It is saved to the browser after every action: there is only one save per dynasty.
 export const SAVE_KEY = 'heirs.save.v1';
@@ -25,7 +26,7 @@ export function newState(seed) {
 }
 
 // Brings a save from an older version of the game up to date. Safe to run twice.
-export function migrateState(state) {
+export function migrateState(state, content = null) {
   const people = [...Object.values(state.characters ?? {}), ...Object.values(state.world?.stops ?? {}).flatMap((s) => s.recruits ?? [])];
   for (const c of people) {
     const a = c.attributes;
@@ -34,6 +35,7 @@ export function migrateState(state) {
     a.tech = Math.max(a.tech ?? 1, a.science ?? 1);
     delete a.combat; delete a.vigor; delete a.science;
   }
+  for (const c of people) if (!c.gender) c.gender = genderFromName(content?.names, c.name ?? '');
   if (state.date) state.date.day ??= 0;
   state.talked ??= [];
   state.queue ??= [];
@@ -74,7 +76,7 @@ export function importSave(text, content) {
   if (!state || state.version !== 1 || typeof state.characters !== 'object' || !state.dynasty) {
     throw new Error('Invalid save file: it does not look like a Heirs of the Stars save.');
   }
-  migrateState(state);
+  migrateState(state, content);
   pruneReferences(state, content);
   return state;
 }

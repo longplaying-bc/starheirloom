@@ -18,7 +18,7 @@ export function startGame(content, storage) {
   app.content = content;
   app.storage = storage;
   app.state = load(storage);
-  if (app.state) { migrateState(app.state); pruneReferences(app.state, content); } // drop traits/parts/events deleted since the last session
+  if (app.state) { migrateState(app.state, content); pruneReferences(app.state, content); } // drop traits/parts/events deleted since the last session
   render();
 }
 

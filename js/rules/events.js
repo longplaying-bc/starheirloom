@@ -8,6 +8,7 @@ import { breakPart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
 import { makePromise, keepPromise } from './promises.js';
+import { pronoun } from './gender.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
 const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance']);
@@ -77,7 +78,9 @@ export function startEvent(random, state, content, id, bindings = {}) {
 
 export function fillText(text, state, bindings) {
   const name = (id) => (id && state.characters[id] ? first(state.characters[id].name) : 'someone');
+  const ids = { pilot: state.pilotId, crew: bindings.crew, target: bindings.target };
   return text
+    .replace(/\{(pilot|crew|target):(\w+)\}/gi, (m, who, form) => pronoun(state.characters[ids[who.toLowerCase()]]?.gender, form) ?? m)
     .replace(/\{pilot\}/g, name(state.pilotId))
     .replace(/\{crew\}/g, name(bindings.crew))
     .replace(/\{target\}/g, name(bindings.target))
