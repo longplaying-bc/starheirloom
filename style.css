@@ -49,3 +49,9 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .error { color: var(--bad); }
 .tagline { color: var(--dim); }
 @media (max-width: 600px) { .scene { flex-direction: column; } }
+.sandbox-banner { background: #3b2a00; color: var(--accent); padding: 6px 10px; margin-bottom: 10px; font-size: 13px; }
+.sandbox-banner a, .author a { color: var(--accent); }
+.trait-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 2px 12px; }
+.event-list { list-style: none; padding: 0; }
+.conditions .ok { color: var(--good); }
+.conditions .bad { color: var(--bad); }

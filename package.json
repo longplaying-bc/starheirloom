@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
     "start": "node tools/server.js",
-    "verify": "node tools/verify.js"
+    "verify": "node tools/verify.js",
+    "smoke": "node tests/smoke.mjs"
   }
 }
