@@ -28,3 +28,29 @@ test('part removed from content is dropped from slots and hold', () => {
   assert.equal(st.ship.slots.weapon1, null);
   assert.deepEqual(st.ship.hold, ['cannon']);
 });
+
+test('review C1: renamed shop parts and recruit traits are cleaned', () => {
+  const st = newState(1);
+  st.world.stops = { s0: { id: 's0', stock: ['gone', 'cannon'], recruits: [testCharacter({ traits: ['gone_trait', 'gunner'] })] } };
+  pruneReferences(st, testContent({ parts: { cannon: {} }, traits: { gunner: {} } }));
+  assert.deepEqual(st.world.stops.s0.stock, ['cannon']);
+  assert.deepEqual(st.world.stops.s0.recruits[0].traits, ['gunner']);
+});
+test('review C1: a saved combat against a deleted enemy falls back to the place screen', () => {
+  const st = newState(1);
+  st.screen = { type: 'combat', data: { combat: { enemyId: 'ghost' } } };
+  pruneReferences(st, testContent());
+  assert.equal(st.screen.type, 'place');
+});
+test('review C1: a saved event result whose option was removed falls back to the place screen', () => {
+  const st = newState(1);
+  st.screen = { type: 'event', data: { eventId: 'x', result: { index: 5 } } };
+  pruneReferences(st, testContent({ events: { x: { options: [{}] } } }));
+  assert.equal(st.screen.type, 'place');
+});
+test('review C1: a saved event that still exists is kept', () => {
+  const st = newState(1);
+  st.screen = { type: 'event', data: { eventId: 'x', result: { index: 0 } } };
+  pruneReferences(st, testContent({ events: { x: { options: [{}] } } }));
+  assert.equal(st.screen.type, 'event');
+});

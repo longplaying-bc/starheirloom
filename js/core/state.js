@@ -73,6 +73,19 @@ export function pruneReferences(state, content) {
       return false;
     });
   }
+  for (const stop of Object.values(state.world?.stops ?? {})) {
+    if (stop.stock) stop.stock = stop.stock.filter((p) => content.parts[p]);
+    for (const r of stop.recruits ?? []) r.traits = r.traits.filter((t) => content.traits[t]);
+  }
+  // A screen that points at deleted content can't be shown again: go back to the stop.
+  const sc = state.screen;
+  const event = sc?.type === 'event' ? content.events[sc.data?.eventId] : null;
+  const broken = (sc?.type === 'combat' && !content.enemies[sc.data?.combat?.enemyId])
+    || (sc?.type === 'event' && (!event || (sc.data?.result && !event.options?.[sc.data.result.index])));
+  if (broken) {
+    warnings.push(`The saved ${sc.type} refers to content that no longer exists; returning to the current stop.`);
+    state.screen = { type: 'place', data: null };
+  }
   for (const id of Object.keys(state.eventsSeen)) {
     if (!content.events[id]) delete state.eventsSeen[id];
   }

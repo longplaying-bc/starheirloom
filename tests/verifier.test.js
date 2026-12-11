@@ -75,3 +75,12 @@ test('buildIndex lists .txt files by folder', () => {
   assert.deepEqual(idx.traits, ['traits/b.txt']);
   assert.deepEqual(idx.parts, []);
 });
+
+test('review M1: two events with the same file name are an error', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/station/ambush.txt': OK_EVENT(), 'events/travel/ambush.txt': OK_EVENT() }));
+  assert.match(c.errors[0].message, /another event file is also called "ambush"/);
+});
+test('review M4: {crew} in an enemy reward is an error', async () => {
+  const c = await loadContent(...fakeFiles({ 'enemies/thug.txt': '# Thug\nreward: credits +5, relation {pilot} {crew} +1\n' }));
+  assert.match(c.errors[0].message, /rewards can't use \{crew\}/);
+});

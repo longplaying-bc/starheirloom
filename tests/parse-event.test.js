@@ -66,7 +66,7 @@ test('headers: several places, weight, unique, if', () => {
 });
 
 test('effects nested under success belong to success', () => {
-  const src = '# X\nplace: any\n\nT.\n\n* Try  [test: Combat 3]\n  success: Won.\n    - credits +50\n  failure: Lost.\n    - {pilot} wounded\n  - time +1 weeks\n';
+  const src = '# X\nplace: any\n\nT.\n\n* Try  [test: Combat 3]\n  - time +1 weeks\n  success: Won.\n    - credits +50\n  failure: Lost.\n    - {pilot} wounded\n';
   const { event, errors } = parseEvent(src, 'x.txt');
   assert.deepEqual(errors, []);
   assert.deepEqual(event.options[0].success.effects, [{ type: 'resource', resource: 'credits', delta: 50 }]);
@@ -82,4 +82,18 @@ test('comments are ignored', () => {
 test('unknown attribute in a test is an error', () => {
   const { errors } = parseEvent('# X\nplace: any\n\nT.\n\n* Try  [test: Luck 3]\n  success: a\n  failure: b\n', 'x.txt');
   assert.match(errors[0].message, /unknown attribute "Luck"/);
+});
+
+test('review I1: an effect at the same indent as success:/failure: is an error', () => {
+  const src = '# X\nplace: any\n\nT.\n\n* Bluff [test: Charm 4]\n  success: He leaves.\n  - remember: x\n  failure: He shoots.\n  - credits -50\n';
+  const { errors } = parseEvent(src, 'x.txt');
+  assert.equal(errors.length, 2);
+  assert.equal(errors[0].line, 8);
+  assert.match(errors[0].message, /indent it under success:\/failure:/);
+});
+test('review I2: a malformed test tag is an error', () => {
+  for (const tag of ['[test: charm]', '[test charm 5]']) {
+    const { errors } = parseEvent(`# X\nplace: any\n\nT.\n\n* Try ${tag}\n  success: a\n  failure: b\n`, 'x.txt');
+    assert.match(errors[0]?.message ?? '', /write it like \[test: Charm 4\]/, tag);
+  }
 });

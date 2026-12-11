@@ -69,6 +69,7 @@ export function parseEvent(text, file) {
     const o = option;
     if (o.test && (!o.success || !o.failure)) err(o.line, "an option with a test needs both 'success:' and 'failure:'");
     else if (!o.test && !o.effects.length && !o.success && !o.failure) err(o.line, `option "${o.text}" doesn't say what happens`);
+    delete o.resultIndent;
     event.options.push(o);
   };
   const addEffect = (l, phrase, target) => {
@@ -96,7 +97,8 @@ export function parseEvent(text, file) {
         if (!ATTRIBUTES.includes(attribute)) err(l.number, `unknown attribute "${tm[1]}" (use ${ATTRIBUTES.join(', ')})`);
         else test = { attribute, difficulty: Number(tm[2]) };
       }
-      option = { text: '', line: l.number, showIf: [], test, effects: [], success: null, failure: null };
+      if (!tm && /\[\s*test/i.test(t)) err(l.number, 'didn\'t understand the test: write it like [test: Charm 4]');
+      option = { text: '', line: l.number, showIf: [], test, effects: [], success: null, failure: null, resultIndent: null };
       option.text = splitArrow(l, t, option.effects);
       result = null;
       continue;
@@ -108,6 +110,7 @@ export function parseEvent(text, file) {
       const block = { text: '', effects: [] };
       block.text = splitArrow(l, rm[2], block.effects);
       option[rm[1].toLowerCase()] = block;
+      option.resultIndent = l.indent;
       result = { block, indent: l.indent };
       continue;
     }
@@ -115,6 +118,10 @@ export function parseEvent(text, file) {
     if (im) {
       const c = parseCondition(im[1]);
       if (c.error) err(l.number, c.error); else { option.showIf.push(c); ref(c, l.number); }
+      continue;
+    }
+    if (l.content.startsWith('-') && !l.content.startsWith('->') && !result && option.resultIndent !== null && l.indent <= option.resultIndent) {
+      err(l.number, 'this effect is level with success:/failure:, so it would happen either way — indent it under success:/failure:, or move it above them');
       continue;
     }
     if (l.content.startsWith('-') && !l.content.startsWith('->')) {

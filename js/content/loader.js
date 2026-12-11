@@ -12,7 +12,9 @@ export async function loadContent(readFile, index) {
   for (const path of index.events ?? []) {
     const { event, errors } = parseEvent(await readFile(path), path);
     content.errors.push(...errors);
-    if (event) parsedEvents.push({ event, path, hadErrors: errors.length > 0 });
+    const twin = event && parsedEvents.find((p) => p.event.id === event.id);
+    if (twin) content.errors.push({ file: path, line: 1, message: `another event file is also called "${event.id}" (${twin.path}); rename one of them` });
+    else if (event) parsedEvents.push({ event, path, hadErrors: errors.length > 0 });
   }
   for (const [folder, kind] of Object.entries(KINDS)) {
     for (const path of index[folder] ?? []) {

@@ -99,7 +99,10 @@ export function parseSheet(text, file, kind) {
         break;
       }
       case 'enemy.reward':
-        for (const phrase of list(v)) { const e = parseEffect(phrase); if (e.error) err(l.number, e.error); else sheet.reward.push(e); }
+        for (const phrase of list(v)) {
+          if (/\{(crew|target)\}/i.test(phrase)) { err(l.number, `rewards can't use {crew} or {target}: nobody is chosen after a fight ("${phrase}")`); continue; }
+          const e = parseEffect(phrase); if (e.error) err(l.number, e.error); else sheet.reward.push(e);
+        }
         break;
       case 'enemy.negotiable': sheet.negotiable = yes(v); break;
     }

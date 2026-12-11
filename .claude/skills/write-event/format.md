@@ -31,10 +31,12 @@ A man with a bionic eye blocks the ramp.    ← the story text (any length)
   success: He pockets it and leaves.        ← text shown after an option without a test
 ```
 
-Effects can also go under `success:` / `failure:` — indent them more than that line:
+Effects can also go under `success:` / `failure:` — indent them more than that line.
+Effects that happen either way go **above** `success:` / `failure:`:
 
 ```
 * Fight  [test: Combat 3]
+  - time +1 weeks           ← happens whatever the result
   success: You win.
     - credits +50
   failure: You lose.

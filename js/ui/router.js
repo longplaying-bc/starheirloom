@@ -38,7 +38,18 @@ export function render() {
   const root = document.getElementById('screen');
   const type = app.state?.screen?.type ?? 'title';
   const screen = app.screens[type] ?? app.screens.title;
-  root.replaceChildren(screen(app.state?.screen?.data ?? null));
+  try {
+    root.replaceChildren(screen(app.state?.screen?.data ?? null));
+  } catch (e) {
+    console.error(e);
+    if (!app.state || type === 'place' || type === 'title') {
+      root.replaceChildren(app.screens.title(null));
+    } else {
+      app.state.screen = { type: 'place', data: { messages: ['Something went wrong on that screen, so you are back at your current stop.'] } };
+      persist();
+      return render();
+    }
+  }
   play(MUSIC[type] ?? 'place');
   window.scrollTo?.(0, 0);
 }
