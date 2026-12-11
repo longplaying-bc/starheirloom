@@ -8,6 +8,21 @@
 </head>
 <body>
   <main id="screen"></main>
+  <script>
+    // If the game cannot start (an old browser, a file that failed to load), say so instead of a blank screen.
+    (function () {
+      function problem(msg) {
+        var s = document.getElementById('screen');
+        if (s && !s.textContent.trim()) s.innerHTML = '<p class="startup-problem">' + msg + '</p>';
+      }
+      var hint = ' Try reloading the page, or open it in an up-to-date Chrome, Firefox, Edge or Safari.';
+      window.addEventListener('error', function (e) {
+        if (e.target && e.target !== window && e.target.tagName === 'IMG') return; // missing art is fine
+        problem('Heirs of the Stars could not start: ' + (e.message || 'a file failed to load') + '.' + hint);
+      }, true);
+      setTimeout(function () { problem('Heirs of the Stars is taking too long to start.' + hint); }, 8000);
+    })();
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

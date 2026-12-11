@@ -57,3 +57,4 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .conditions .bad { color: var(--bad); }
 .crewline button.talk { font-size: 13px; padding: 2px 8px; margin: 2px; }
 .happening .story { font-size: 1.05em; }
+.startup-problem { padding: 2em; max-width: 40em; }
