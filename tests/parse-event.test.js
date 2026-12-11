@@ -66,7 +66,7 @@ test('headers: several places, weight, unique, if', () => {
 });
 
 test('effects nested under success belong to success', () => {
-  const src = '# X\nplace: any\n\nT.\n\n* Try  [test: Combat 3]\n  - time +1 weeks\n  success: Won.\n    - credits +50\n  failure: Lost.\n    - {pilot} wounded\n';
+  const src = '# X\nplace: any\n\nT.\n\n* Try  [test: Toughness 3]\n  - time +1 weeks\n  success: Won.\n    - credits +50\n  failure: Lost.\n    - {pilot} wounded\n';
   const { event, errors } = parseEvent(src, 'x.txt');
   assert.deepEqual(errors, []);
   assert.deepEqual(event.options[0].success.effects, [{ type: 'resource', resource: 'credits', delta: 50 }]);
@@ -96,4 +96,8 @@ test('review I2: a malformed test tag is an error', () => {
     const { errors } = parseEvent(`# X\nplace: any\n\nT.\n\n* Try ${tag}\n  success: a\n  failure: b\n`, 'x.txt');
     assert.match(errors[0]?.message ?? '', /write it like \[test: Charm 4\]/, tag);
   }
+});
+test('old attribute names are refused with the new name', () => {
+  const { errors } = parseEvent('# T\n\nx\n\n* Hit him [test: Combat 3]\n  success: ok\n  failure: no\n', 't.txt');
+  assert.match(errors[0].message, /unknown attribute "Combat" — use toughness/);
 });

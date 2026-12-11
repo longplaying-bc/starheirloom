@@ -1,5 +1,5 @@
 # Battle Scar
-bonus: combat +1
+bonus: toughness +1
 inheritable: no
 
 A souvenir from a fight that went badly for everyone else.

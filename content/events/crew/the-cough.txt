@@ -7,11 +7,11 @@ condition: pilot age > 45
 
 * See a doctor at the next station
   - credits -80
-  - {pilot} vigor +1
+  - {pilot} toughness +1
   success: Pills, rest, and a lecture. It helps.
 
 * Ignore it
-  - {pilot} vigor -1
+  - {pilot} toughness -1
   success: You've survived worse. Probably.
 
 * Let {crew} take more of the work

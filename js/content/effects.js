@@ -2,7 +2,14 @@
 import { key } from '../core/key.js';
 import { RESOURCES } from './conditions.js';
 
-export const ATTRIBUTES = ['piloting', 'combat', 'tech', 'charm', 'science', 'vigor'];
+export const ATTRIBUTES = ['piloting', 'toughness', 'tech', 'charm'];
+// Names from the first version, and what they became.
+export const OLD_ATTRIBUTES = { combat: 'toughness', vigor: 'toughness', science: 'tech' };
+
+export function attributeError(word) {
+  const now = OLD_ATTRIBUTES[key(word)];
+  return now ? `unknown attribute "${word}" — use ${now}` : `unknown attribute "${word}" (use ${ATTRIBUTES.join(', ')})`;
+}
 const STATS = ['loyalty', 'mood', ...ATTRIBUTES];
 const WHO = '\\{(pilot|crew|target)\\}';
 const N = '([+-]\\d+)';

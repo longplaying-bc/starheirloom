@@ -9,7 +9,7 @@ A drunk miner decides {crew} looked at him funny.
   - {crew} mood +1
   success: He cries on {crew}'s shoulder about his ex-wife. You make a friend.
 
-* Let {crew} handle it  [test: Combat 3]
+* Let {crew} handle it  [test: Toughness 3]
   success: One punch. The bar applauds. Free drinks all night.
     - {crew} mood +2
     - credits +30

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newState, save, load, exportSave, importSave, pruneReferences } from '../js/core/state.js';
+import { newState, save, load, exportSave, importSave, pruneReferences, migrateState } from '../js/core/state.js';
+import { testState } from './helpers.js';
 import { memoryStorage, testCharacter, testContent } from './helpers.js';
 
 test('save then load returns the same state', () => {
@@ -53,4 +54,13 @@ test('review C1: a saved event that still exists is kept', () => {
   st.screen = { type: 'event', data: { eventId: 'x', result: { index: 0 } } };
   pruneReferences(st, testContent({ events: { x: { options: [{}] } } }));
   assert.equal(st.screen.type, 'event');
+});
+test('migrateState merges six attributes into four, keeping the best', () => {
+  const st = testState();
+  const p = st.characters[st.pilotId];
+  p.attributes = { piloting: 2, combat: 1, vigor: 4, tech: 3, science: 5, charm: 2 };
+  migrateState(st);
+  assert.deepEqual(p.attributes, { piloting: 2, toughness: 4, tech: 5, charm: 2 });
+  migrateState(st);
+  assert.deepEqual(p.attributes, { piloting: 2, toughness: 4, tech: 5, charm: 2 });
 });

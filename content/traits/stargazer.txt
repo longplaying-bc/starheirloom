@@ -1,5 +1,5 @@
 # Stargazer
-bonus: science +1
+bonus: tech +1
 bonus: piloting +1
 likes: Gentle
 

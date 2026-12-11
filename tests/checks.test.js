@@ -6,7 +6,7 @@ import { newState } from '../js/core/state.js';
 import { fixedRandom, testCharacter, testContent } from './helpers.js';
 
 const content = testContent({
-  traits: { gunner: { id: 'gunner', name: 'Gunner', bonuses: [{ attribute: 'combat', value: 1, action: 'shoot' }], clashes: [], likes: [] } },
+  traits: { gunner: { id: 'gunner', name: 'Gunner', bonuses: [{ attribute: 'toughness', value: 1, action: 'shoot' }], clashes: [], likes: [] } },
   parts: { reactor: { id: 'reactor', name: 'Unstable Reactor', slot: 'utility', effects: [], bonuses: [{ attribute: 'tech', value: 2, action: 'repair' }] } },
 });
 function stateWithKaraGunner(extra = {}) {
@@ -19,13 +19,13 @@ function stateWithKaraGunner(extra = {}) {
 }
 
 test('modifiers are named', () => {
-  const r = rollCheck(fixedRandom(0), stateWithKaraGunner(), content, { whoId: 'kara', attribute: 'combat', difficulty: 4, action: 'shoot' });
+  const r = rollCheck(fixedRandom(0), stateWithKaraGunner(), content, { whoId: 'kara', attribute: 'toughness', difficulty: 4, action: 'shoot' });
   assert.deepEqual(r.modifiers, [{ source: 'Kara (Gunner)', value: 1 }]);
   assert.equal(r.total, 4);
   assert.equal(r.success, true);
 });
 test('trait bonus does not apply to other actions', () => {
-  const r = rollCheck(fixedRandom(0), stateWithKaraGunner(), content, { whoId: 'kara', attribute: 'combat', difficulty: 4, action: 'flee' });
+  const r = rollCheck(fixedRandom(0), stateWithKaraGunner(), content, { whoId: 'kara', attribute: 'toughness', difficulty: 4, action: 'flee' });
   assert.deepEqual(r.modifiers, []);
   assert.equal(r.success, false);
 });

@@ -1,6 +1,6 @@
 # Coward
 bonus: piloting +2 on flee
-bonus: combat -1 on shoot
+bonus: toughness -1 on shoot
 birth chance: 8
 
 Has survived everything by never being there when it happened.

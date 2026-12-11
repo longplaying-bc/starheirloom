@@ -53,7 +53,7 @@ food), `clue` (when investigating a stop that hides a clue). Several: `place: st
 random adult aboard) · `{target}` another crew member · `{place}` the current stop.
 
 ### Attributes (for tests and effects)
-`piloting`, `combat`, `tech`, `charm`, `science`, `vigor` — values 1 to 5.
+`piloting` (flying, fleeing), `toughness` (fighting, shooting, enduring), `tech` (fixing, science, decoding), `charm` (talking, bargaining) — values 1 to 5.
 A test adds the attribute, trait/part bonuses and a roll from −2 to +2; success if the total
 reaches the difficulty. The player chooses who does it.
 
@@ -91,7 +91,7 @@ reaches the difficulty. The player chooses who does it.
 ## Traits — `content/traits/<name>.txt`
 ```
 # Gunner
-bonus: combat +1 on shoot       ← repeatable; "on" one of: shoot, repair, flee, negotiate (omit = always)
+bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair, flee, negotiate (omit = always)
 clashes: Coward                 ← relations sour while both are aboard
 likes: Gambler                  ← relations improve while both are aboard
 inheritable: yes                ← can children get it? (default yes)

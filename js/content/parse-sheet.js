@@ -2,7 +2,7 @@
 // Format: "# Name", then "key: value" lines, then a free description.
 import { toLines } from './lines.js';
 import { key } from '../core/key.js';
-import { ATTRIBUTES, parseEffect } from './effects.js';
+import { ATTRIBUTES, parseEffect, attributeError } from './effects.js';
 
 export const ACTIONS = ['shoot', 'repair', 'flee', 'negotiate', 'any'];
 export const SLOTS = ['weapon', 'engine', 'shield', 'utility'];
@@ -21,9 +21,9 @@ const yes = (v) => /^(yes|true|sim)$/i.test(v.trim());
 
 function parseBonus(value) {
   const m = value.match(/^(\w+)\s*([+-]\d+)(?:\s+on\s+(\w+))?$/i);
-  if (!m) return { error: `didn't understand the bonus "${value}" (example: combat +1 on shoot)` };
+  if (!m) return { error: `didn't understand the bonus "${value}" (example: toughness +1 on shoot)` };
   const attribute = key(m[1]);
-  if (!ATTRIBUTES.includes(attribute)) return { error: `unknown attribute "${m[1]}" (use ${ATTRIBUTES.join(', ')})` };
+  if (!ATTRIBUTES.includes(attribute)) return { error: attributeError(m[1]) };
   const action = m[3] ? key(m[3]) : 'any';
   if (!ACTIONS.includes(action)) return { error: `unknown action "${m[3]}" (use ${ACTIONS.join(', ')})` };
   return { attribute, value: Number(m[2]), action };

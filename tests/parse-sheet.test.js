@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { parseSheet, parseNames } from '../js/content/parse-sheet.js';
 
 test('trait sheet', () => {
-  const src = '# Gunner\nbonus: combat +1 on shoot\nbonus: tech -1\nclashes: Coward\nlikes: Reckless, Gambler\ninheritable: no\nbirth chance: 5\n\nNever misses twice.\n';
+  const src = '# Gunner\nbonus: toughness +1 on shoot\nbonus: tech -1\nclashes: Coward\nlikes: Reckless, Gambler\ninheritable: no\nbirth chance: 5\n\nNever misses twice.\n';
   const { sheet, errors } = parseSheet(src, 'traits/gunner.txt', 'trait');
   assert.deepEqual(errors, []);
   assert.deepEqual(sheet, {
     id: 'gunner', name: 'Gunner', description: 'Never misses twice.',
-    bonuses: [{ attribute: 'combat', value: 1, action: 'shoot' }, { attribute: 'tech', value: -1, action: 'any' }],
+    bonuses: [{ attribute: 'toughness', value: 1, action: 'shoot' }, { attribute: 'tech', value: -1, action: 'any' }],
     clashes: ['coward'], likes: ['reckless', 'gambler'], inheritable: false, birthChance: 5,
   });
 });
@@ -58,3 +58,7 @@ test('unknown intent is an error', () => {
   assert.match(errors[0].message, /unknown intent: sing/);
 });
 test('names list', () => assert.deepEqual(parseNames('Ada\n\n// c\nBo Rhee\n'), ['Ada', 'Bo Rhee']));
+test('a trait bonus with science suggests tech', () => {
+  const { errors } = parseSheet('# Nerd\nbonus: science +1\n', 'n.txt', 'trait');
+  assert.match(errors[0].message, /use tech/);
+});

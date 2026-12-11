@@ -29,7 +29,7 @@ export function combatActions(state, content, combat) {
   const e = content.enemies[combat.enemyId];
   const talker = aboard(state).some((c) => c.traits.some((t) => content.traits[t]?.bonuses.some((b) => b.action === 'negotiate')));
   return [
-    { id: 'shoot', label: 'Shoot', attribute: 'combat', difficulty: 3, available: true },
+    { id: 'shoot', label: 'Shoot', attribute: 'toughness', difficulty: 3, available: true },
     { id: 'repair', label: 'Repair', attribute: 'tech', difficulty: 3, available: state.ship.hull < state.ship.hullMax, reason: 'The hull is whole.' },
     { id: 'flee', label: 'Flee', attribute: 'piloting', difficulty: 3 + combat.turn, available: true },
     { id: 'negotiate', label: 'Negotiate', attribute: 'charm', difficulty: 5, available: e.negotiable || talker, reason: `The ${e.name} won't talk.` },

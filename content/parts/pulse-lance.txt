@@ -1,7 +1,7 @@
 # Pulse Lance
 slot: weapon
 effect: damage 3
-bonus: combat +1 on shoot
+bonus: toughness +1 on shoot
 price: 420
 
 Military surplus. The serial number has been filed off with great care.

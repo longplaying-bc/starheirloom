@@ -1,7 +1,7 @@
 // Reads one event file (see the reference event "Old Debt" in tests/fixtures/old-debt.txt).
 import { toLines } from './lines.js';
 import { parseCondition } from './conditions.js';
-import { parseEffect, ATTRIBUTES } from './effects.js';
+import { parseEffect, ATTRIBUTES, attributeError } from './effects.js';
 import { key } from '../core/key.js';
 
 const HEADERS = ['place', 'condition', 'weight', 'unique'];
@@ -94,7 +94,7 @@ export function parseEvent(text, file) {
       if (tm) {
         t = (t.slice(0, tm.index) + t.slice(tm.index + tm[0].length)).trim();
         const attribute = key(tm[1]);
-        if (!ATTRIBUTES.includes(attribute)) err(l.number, `unknown attribute "${tm[1]}" (use ${ATTRIBUTES.join(', ')})`);
+        if (!ATTRIBUTES.includes(attribute)) err(l.number, attributeError(tm[1]));
         else test = { attribute, difficulty: Number(tm[2]) };
       }
       if (!tm && /\[\s*test/i.test(t)) err(l.number, 'didn\'t understand the test: write it like [test: Charm 4]');

@@ -1,6 +1,6 @@
 # Reckless
 bonus: piloting +1 on flee
-bonus: combat +1 on shoot
+bonus: toughness +1 on shoot
 clashes: Coward
 birth chance: 12
 

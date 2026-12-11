@@ -1,6 +1,6 @@
 // Entry point: load the content files, then start the game (or the author screen with ?author).
 import { loadContentFromWeb } from './content/loader.js';
-import { load, pruneReferences } from './core/state.js';
+import { load, pruneReferences, migrateState } from './core/state.js';
 import { app, render } from './ui/router.js';
 import { setupAudio } from './ui/audio.js';
 import './ui/screen-title.js';
@@ -17,7 +17,7 @@ export function startGame(content, storage) {
   app.content = content;
   app.storage = storage;
   app.state = load(storage);
-  if (app.state) pruneReferences(app.state, content); // drop traits/parts/events deleted since the last session
+  if (app.state) { migrateState(app.state); pruneReferences(app.state, content); } // drop traits/parts/events deleted since the last session
   render();
 }
 

@@ -1,5 +1,5 @@
 # Hothead
-bonus: combat +1 on shoot
+bonus: toughness +1 on shoot
 bonus: charm -1 on negotiate
 clashes: Gentle, Coward
 

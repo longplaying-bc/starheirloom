@@ -22,6 +22,19 @@ export function newState(seed) {
   };
 }
 
+// Brings a save from an older version of the game up to date. Safe to run twice.
+export function migrateState(state) {
+  const people = [...Object.values(state.characters ?? {}), ...Object.values(state.world?.stops ?? {}).flatMap((s) => s.recruits ?? [])];
+  for (const c of people) {
+    const a = c.attributes;
+    if (!a || !('combat' in a || 'vigor' in a || 'science' in a)) continue;
+    a.toughness = Math.max(a.combat ?? 1, a.vigor ?? 1, a.toughness ?? 1);
+    a.tech = Math.max(a.tech ?? 1, a.science ?? 1);
+    delete a.combat; delete a.vigor; delete a.science;
+  }
+  return state;
+}
+
 export function save(state, storage = globalThis.localStorage) {
   storage.setItem(SAVE_KEY, JSON.stringify(state));
 }
@@ -46,6 +59,7 @@ export function importSave(text, content) {
   if (!state || state.version !== 1 || typeof state.characters !== 'object' || !state.dynasty) {
     throw new Error('Invalid save file: it does not look like a Heirs of the Stars save.');
   }
+  migrateState(state);
   pruneReferences(state, content);
   return state;
 }

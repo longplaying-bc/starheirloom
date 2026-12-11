@@ -1,4 +1,4 @@
 # Gunner
-bonus: combat +1 on shoot
+bonus: toughness +1 on shoot
 
 Talks to the cannons. The cannons seem to listen.

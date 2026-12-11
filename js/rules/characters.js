@@ -96,12 +96,12 @@ function monthTick(random, state, content, messages) {
       }
     }
   }
-  // Aging: vigor fades after 50, and the old may die.
+  // Aging: toughness fades after 50, and the old may die.
   for (const id of [state.pilotId, ...state.crew]) {
     const c = state.characters[id];
     if (!alive(c)) continue;
     const age = ageOf(c, state.date);
-    if (age > 50 && c.born.month === state.date.month && age % 10 === 0) c.attributes.vigor = clamp(c.attributes.vigor - 1);
+    if (age > 50 && c.born.month === state.date.month && age % 10 === 0) c.attributes.toughness = clamp(c.attributes.toughness - 1);
     if (age >= 50 && random.chance((age - 50) * 0.0015)) {
       kill(state, id, 'died of old age');
       messages.push(`${c.name} died of old age.`);

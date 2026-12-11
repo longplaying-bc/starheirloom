@@ -3,7 +3,7 @@ place: travel
 
 A dead freighter drifts across your path, lights off, airlock open.
 
-* Board it  [test: Vigor 3]
+* Board it  [test: Toughness 3]
   success: Supplies, still sealed. And a ship's log that ends mid-sentence.
     - supplies +4
     - spares +1
