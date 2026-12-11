@@ -16,6 +16,7 @@ const ANY_WHO = '\\{?(pilot|crew|target)\\}?';
 const N = '([+-]\\d+)';
 
 const rules = [
+  [new RegExp(`^${WHO}\\s+(${Object.keys(OLD_ATTRIBUTES).join('|')})\\s+${N}$`, 'i'), (m) => ({ error: attributeError(m[2]) })],
   [new RegExp(`^${WHO}\\s+loyalty\\s+${N}$`, 'i'), (m) => ({ error: `loyalty is gone — write relation {${m[1].toLowerCase()}} {pilot} ${m[2]}` })],
   [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]) })],
   [new RegExp(`^${WHO}\\s+(${STATS.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'stat', who: m[1].toLowerCase(), field: m[2].toLowerCase(), delta: Number(m[3]) })],

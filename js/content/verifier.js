@@ -31,13 +31,14 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
   };
   const shown = (id) => id.replace(/_/g, ' ');
   const missing = (kind, id) => `${LABEL[kind]} "${shown(id)}" doesn't exist${suggest(id, tables[kind], (k) => tables[kind][k].name ?? k)}`;
-  const written = new Map(), read = new Map(), promised = new Map(), owed = new Map();
+  const written = new Map(), read = new Map(), promised = new Map(), owed = new Map(), kept = new Set();
 
   for (const { event, path } of parsedEvents) {
     for (const r of event.refs ?? []) {
       if (r.kind === 'memoryWrite') { if (!written.has(r.id)) written.set(r.id, { file: path, line: r.line }); continue; }
       if (r.kind === 'memoryRead') { if (!read.has(r.id)) read.set(r.id, { file: path, line: r.line }); continue; }
-      if (r.kind === 'promiseWrite') { if (!promised.has(r.id)) promised.set(r.id, true); continue; }
+      if (r.kind === 'promiseWrite') { if (!promised.has(r.id)) promised.set(r.id, { file: path, line: r.line }); continue; }
+      if (r.kind === 'promiseKeep') { kept.add(r.id); continue; }
       if (r.kind === 'promiseRead') { if (!owed.has(r.id)) owed.set(r.id, { file: path, line: r.line }); continue; }
       if (!tables[r.kind][r.id]) {
         errors.push({ file: path, line: r.line, message: missing(r.kind, r.id) });
@@ -58,6 +59,9 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
   }
   for (const [id, where] of owed) {
     if (!promised.has(id)) warnings.push({ ...where, message: `promise "${id}" is kept or checked here but no event ever makes it` });
+  }
+  for (const [id, where] of promised) {
+    if (!kept.has(id)) warnings.push({ ...where, message: `promise "${id}" is made here but no event ever keeps it, so it will always break` });
   }
   return { errors, warnings, badEvents };
 }

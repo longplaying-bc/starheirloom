@@ -1,5 +1,6 @@
 # Not Now
 place: busy
+condition: crew age >= 16
 
 {crew} is elbow-deep in the recycler and does not look up. "Whatever it is, Captain, it can wait."
 

@@ -1,0 +1,11 @@
+# The Fish Nebula
+place: travel
+condition: promised show_a_nebula
+
+Off the port bow, a cloud of gas the size of a thousand suns. It looks, unmistakably, like a fish.
+{crew} has not blinked in four minutes.
+
+* Wake the whole ship to see it
+  - keep promise: show_a_nebula
+  success: {crew} names it "Gerald". The name sticks on every chart you ever draw.
+    - chronicle: Showed {crew} the Fish Nebula, as promised.

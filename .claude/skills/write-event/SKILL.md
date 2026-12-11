@@ -39,6 +39,8 @@ Portuguese), but **everything you write into the game is in English**.
    - "promete X em N meses" → `promise: x within N months`; "cumpre a promessa" → `keep promise: x`
      with `condition: promised x`; "se quebrou a promessa" → `condition: crew broke promise x`
    - "leal (nunca trai)" → a trait sheet with `loyal: yes`; `condition: crew is loyal`
+   - anything romantic with the captain → add `condition: crew is not family` and `condition: pilot age >= 16`
+   - every promise needs some event that keeps it (`keep promise:`), or it will always break
    Translate the prose into natural English that keeps the author's tone (a mix of
    absurd humor, pulp adventure and real drama; see `content/events/station/old-debt.txt`).
 

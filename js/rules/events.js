@@ -3,7 +3,7 @@
 import { evaluate, aboardCrew, alive } from '../content/conditions.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { createCharacter, passTime, kill, log, aboard, ageOf, leaveCrew } from './characters.js';
-import { adjustRelation, setBond } from './relations.js';
+import { adjustRelation, setBond, areRelatives } from './relations.js';
 import { breakPart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
@@ -18,7 +18,10 @@ const uses = (event, who) => {
 };
 const first = (name) => name.split(' ')[0];
 
-function bindPeople(random, state, event, bindings) {
+// Option "if:" lines that name {target}: the target is chosen among people who make one true.
+const targetTests = (event) => event.options.flatMap((o) => o.showIf).filter((c) => JSON.stringify(c).includes('"target"'));
+
+function bindPeople(random, state, content, event, bindings) {
   const b = { ...bindings };
   if (!b.crew && uses(event, 'crew')) {
     const adults = aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
@@ -28,7 +31,9 @@ function bindPeople(random, state, event, bindings) {
   if (!b.target && uses(event, 'target')) {
     const others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
     if (!others.length) return null;
-    b.target = random.pick(others).id;
+    const tests = targetTests(event);
+    const fitting = others.filter((c) => tests.some((t) => evaluate(t, { state, bindings: { ...b, target: c.id }, content }).ok));
+    b.target = random.pick(fitting.length ? fitting : others).id;
   }
   return b;
 }
@@ -43,7 +48,7 @@ export function eligible(random, state, content, event, context, initial = {}) {
     if (!r.ok) return null;
     bindings = r.bindings;
   }
-  return bindPeople(random, state, event, bindings);
+  return bindPeople(random, state, content, event, bindings);
 }
 
 export function pickEvent(random, state, content, context, initial = {}, accept = () => true) {
@@ -64,7 +69,7 @@ export function pickEvent(random, state, content, context, initial = {}, accept 
 export function startEvent(random, state, content, id, bindings = {}) {
   const event = content.events[id];
   if (!event) return null;
-  const b = bindPeople(random, state, event, bindings);
+  const b = bindPeople(random, state, content, event, bindings);
   if (!b) return null;
   state.eventsSeen[id] = (state.eventsSeen[id] ?? 0) + 1;
   return { event, bindings: b };
@@ -137,11 +142,14 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     }
     case 'die': { const c = person(e.who); if (!alive(c)) return null; kill(state, c.id, `died (${source})`); return `${first(c.name)} dies`; }
     case 'relation': adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${first(person(e.a).name)} & ${first(person(e.b).name)}: relation ${signed(e.delta)}`;
-    case 'romance': setBond(state, whoId(e.a), whoId(e.b), 'romance'); return `${first(person(e.a).name)} and ${first(person(e.b).name)} fall for each other`;
-    case 'marry': {
-      setBond(state, whoId(e.a), whoId(e.b), 'married');
-      log(state, `${person(e.a).name} married ${person(e.b).name}.`, 'chronicle');
-      return `${first(person(e.a).name)} and ${first(person(e.b).name)} are married`;
+    case 'romance': case 'marry': {
+      // Never between relatives or with a child, whatever an event says.
+      const a = person(e.a), b = person(e.b);
+      if (!alive(a) || !alive(b) || areRelatives(a, b) || ageOf(a, state.date) < 16 || ageOf(b, state.date) < 16) return null;
+      setBond(state, a.id, b.id, e.type === 'romance' ? 'romance' : 'married');
+      if (e.type === 'romance') return `${first(a.name)} and ${first(b.name)} fall for each other`;
+      log(state, `${a.name} married ${b.name}.`, 'chronicle');
+      return `${first(a.name)} and ${first(b.name)} are married`;
     }
     case 'memory':
       if (e.remember) state.memories[e.key] = { since: { year: state.date.year, month: state.date.month }, ...(bindings.crew ? { about: bindings.crew } : {}) };

@@ -17,6 +17,13 @@ export function isLoyal(content, character) {
   return !!character && character.traits.some((t) => content?.traits?.[t]?.loyal);
 }
 
+// Parent and child, or siblings (sharing a parent).
+export function areRelatives(a, b) {
+  if (!a || !b) return false;
+  const pa = a.parents ?? [], pb = b.parents ?? [];
+  return pa.includes(b.id) || pb.includes(a.id) || pa.some((p) => pb.includes(p));
+}
+
 export function setBond(state, a, b, bond) {
   const ca = state.characters[a], cb = state.characters[b];
   if (!ca || !cb || a === b) return;

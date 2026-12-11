@@ -3,7 +3,7 @@
 // With nothing written, a short fallback here does the job.
 import { aboardCrew, alive } from '../content/conditions.js';
 import { ageOf } from '../core/time.js';
-import { relationOf, isLoyal, adjustRelation, setBond } from './relations.js';
+import { relationOf, isLoyal, adjustRelation, setBond, areRelatives } from './relations.js';
 import { inBand } from './bands.js';
 import { pickEvent } from './events.js';
 import { log, leaveCrew } from './characters.js';
@@ -13,7 +13,6 @@ const first = (c) => c.name.split(' ')[0];
 const adultsAboard = (state) => aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
 const pairs = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
 const hasPartner = (state, c) => Object.entries(c.bonds ?? {}).some(([id, b]) => (b === 'romance' || b === 'married') && alive(state.characters[id]));
-const relatives = (a, b) => a.parents.includes(b.id) || b.parents.includes(a.id) || a.parents.some((p) => b.parents.includes(p));
 
 // Is this happening still possible right now? (people may have died, left or made up since)
 function stillFits(state, content, h) {
@@ -24,7 +23,7 @@ function stillFits(state, content, h) {
     case 'theft': return inBand(relationOf(state, c.id, state.pilotId), 'hates') && !isLoyal(content, c);
     case 'desertion': return inBand(relationOf(state, c.id, state.pilotId), 'dislikes') && !isLoyal(content, c);
     case 'fight': return inBand(relationOf(state, c.id, t.id), 'hates');
-    case 'romance': return inBand(relationOf(state, c.id, t.id), 'close') && !hasPartner(state, c) && !hasPartner(state, t) && !relatives(c, t);
+    case 'romance': return inBand(relationOf(state, c.id, t.id), 'close') && !hasPartner(state, c) && !hasPartner(state, t) && !areRelatives(c, t);
     default: return false;
   }
 }

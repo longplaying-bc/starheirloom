@@ -30,7 +30,7 @@ export function talk(random, state, content, id) {
   const accepted = random.chance(availability(state, id));
   const minor = ageOf(c, state.date) < 16;
   if (!accepted) {
-    const event = pickEvent(random, state, content, 'busy', { crew: id });
+    const event = pickEvent(random, state, content, 'busy', { crew: id }, (e) => !minor || asksCrewAge(e));
     return { accepted, event, text: event ? '' : `${first(c)} waves you off. Not now.`, messages };
   }
   const event = pickEvent(random, state, content, 'crew', { crew: id }, (e) => !minor || asksCrewAge(e));

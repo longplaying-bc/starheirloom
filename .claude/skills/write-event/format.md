@@ -93,13 +93,19 @@ reaches the difficulty. The player chooses who does it.
 | `crew is loyal` | someone with a `loyal: yes` trait |
 | `promised see_homeworld` | someone the captain made that promise to (becomes `{crew}`) |
 | `crew broke promise see_homeworld` | the captain broke that promise to them |
+| `crew is family` / `crew is not family` | the captain's parent, child or sibling |
+| `has part X` | installed or in the hold |
 
 A condition that names `{crew}` or `{target}` before anyone is chosen picks someone aboard who
 fits it. **Relation bands:** hates ≤ −7 · dislikes ≤ −3 · neutral −2..+2 · friends ≥ +3 ·
 close ≥ +6 · devoted ≥ +8. "friends" also matches close and devoted; "dislikes" also matches
 hates. On screen: ♥ devoted/close, ☺ friends, · neutral, ☹ dislikes, ✖ hates. Put a
-helping hand on an option with `if: crew is devoted to pilot`.
-| `has part X` | installed or in the hold |
+helping hand on an option with `if: crew is devoted to pilot`. An option `if:` that names
+`{target}` makes the game choose a `{target}` who fits it, when someone does.
+
+`romance` and `marry` never work between relatives or with anyone under 16, whatever the event
+says, but still add `condition: crew is not family` and `condition: pilot age >= 16` to romantic
+interactions, so the option never shows up for them at all.
 
 ### Effects
 | Write | Meaning |
