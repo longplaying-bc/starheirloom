@@ -80,3 +80,18 @@ test('a clue effect reveals a clue', () => {
   assert.equal(st.world.clues.filter((x) => x.found).length, 1);
   assert.match(r.applied.join(' '), /Clue 1 of 3/);
 });
+const crewTalk = contentWithEvents({
+  'cards.txt': '# Cards\nplace: crew\ncondition: crew has trait Gambler\n\n{crew} deals.\n\n* Play\n  - relation pilot crew +1\n',
+  'anywhere.txt': '# Anywhere\nplace: any\n\nSomething.\n\n* Ok\n  - credits +1\n',
+});
+test('pickEvent with an initial crew only offers events that fit that person', () => {
+  const st = testState(crewTalk, { traits: ['gambler'] });
+  const kara = st.crew[0];
+  assert.equal(pickEvent(createRandom(1), st, crewTalk, 'crew', { crew: kara }).event.id, 'cards');
+  st.characters[kara].traits = [];
+  assert.equal(pickEvent(createRandom(1), st, crewTalk, 'crew', { crew: kara }), null);
+});
+test('place: any never appears for the new contexts', () => {
+  const st = testState(crewTalk);
+  for (const ctx of ['crew', 'busy', 'theft', 'desertion', 'fight', 'romance']) assert.equal(pickEvent(createRandom(1), st, crewTalk, ctx, { crew: st.crew[0] }), null, ctx);
+});

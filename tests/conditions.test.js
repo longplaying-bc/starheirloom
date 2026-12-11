@@ -87,3 +87,41 @@ test('crew is loyal binds someone with a loyal trait', () => {
   assert.deepEqual(evaluate({ type: 'loyal' }, { state: st, content }), { ok: true, bindings: { crew: 'kara' } });
   assert.equal(evaluate({ type: 'loyal' }, { state: st, content, bindings: { crew: 'bo' } }).ok, false);
 });
+test('relation phrases parse', () => {
+  assert.deepEqual(parseCondition('crew is devoted to pilot'), { type: 'band', a: 'crew', b: 'pilot', band: 'devoted' });
+  assert.deepEqual(parseCondition('crew is close to pilot'), { type: 'band', a: 'crew', b: 'pilot', band: 'close' });
+  assert.deepEqual(parseCondition('crew is friends with target'), { type: 'band', a: 'crew', b: 'target', band: 'friends' });
+  assert.deepEqual(parseCondition('crew is neutral to pilot'), { type: 'band', a: 'crew', b: 'pilot', band: 'neutral' });
+  assert.deepEqual(parseCondition('crew dislikes pilot'), { type: 'band', a: 'crew', b: 'pilot', band: 'dislikes' });
+  assert.deepEqual(parseCondition('crew hates target'), { type: 'band', a: 'crew', b: 'target', band: 'hates' });
+  assert.deepEqual(parseCondition('relation crew pilot >= 5'), { type: 'relation', a: 'crew', b: 'pilot', op: '>=', value: 5 });
+  assert.deepEqual(parseCondition('crew age < 16'), { type: 'age', who: 'crew', op: '<', value: 16 });
+  assert.deepEqual(parseCondition('pilot age > 50'), { type: 'age', who: 'pilot', op: '>', value: 50 });
+});
+function trio() {
+  const st = newState(1);
+  st.date = { year: 3100, month: 1, week: 0 };
+  const p = testCharacter({ id: 'p' }), kara = testCharacter({ id: 'kara' }), bo = testCharacter({ id: 'bo' });
+  Object.assign(st.characters, { p, kara, bo }); st.pilotId = 'p'; st.crew = ['bo', 'kara'];
+  return st;
+}
+const set = (st, a, b, v) => { st.characters[a].relations[b] = v; st.characters[b].relations[a] = v; };
+test('an unbound crew is chosen among people who satisfy a relation condition', () => {
+  const st = trio(); set(st, 'kara', 'p', 8);
+  assert.deepEqual(evaluate(parseCondition('crew is devoted to pilot'), { state: st, bindings: {} }), { ok: true, bindings: { crew: 'kara' } });
+  assert.equal(evaluate(parseCondition('crew hates pilot'), { state: st, bindings: {} }).ok, false);
+});
+test('a bound crew is only checked; target is chosen among the others', () => {
+  const st = trio();
+  assert.equal(evaluate(parseCondition('crew is friends with target'), { state: st, bindings: { crew: 'kara' } }).ok, false);
+  set(st, 'kara', 'bo', 3);
+  assert.deepEqual(evaluate(parseCondition('crew is friends with target'), { state: st, bindings: { crew: 'kara' } }), { ok: true, bindings: { crew: 'kara', target: 'bo' } });
+  assert.equal(evaluate(parseCondition('crew is devoted to pilot'), { state: st, bindings: { crew: 'bo' } }).ok, false);
+});
+test('numeric relation and crew age conditions', () => {
+  const st = trio(); set(st, 'bo', 'p', 5);
+  assert.deepEqual(evaluate(parseCondition('relation crew pilot >= 5'), { state: st, bindings: {} }), { ok: true, bindings: { crew: 'bo' } });
+  st.characters.kara.born = { year: 3090, month: 1 };
+  assert.deepEqual(evaluate(parseCondition('crew age < 16'), { state: st, bindings: {} }), { ok: true, bindings: { crew: 'kara' } });
+  assert.equal(evaluate(parseCondition('crew age < 16'), { state: st, bindings: { crew: 'bo' } }).ok, false);
+});

@@ -12,6 +12,7 @@ export function attributeError(word) {
 }
 const STATS = ['mood', ...ATTRIBUTES];
 const WHO = '\\{(pilot|crew|target)\\}';
+const ANY_WHO = '\\{?(pilot|crew|target)\\}?';
 const N = '([+-]\\d+)';
 
 const rules = [
@@ -21,8 +22,8 @@ const rules = [
   [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+"?([^"]+)"?$`, 'i'), (m) => ({ type: 'trait', who: m[1].toLowerCase(), trait: key(m[3]), gain: m[2].toLowerCase() === 'gains' })],
   [new RegExp(`^${WHO}\\s+wounded$`, 'i'), (m) => ({ type: 'wound', who: m[1].toLowerCase() })],
   [new RegExp(`^${WHO}\\s+dies$`, 'i'), (m) => ({ type: 'die', who: m[1].toLowerCase() })],
-  [new RegExp(`^relation\\s+${WHO}\\s+${WHO}\\s+${N}$`, 'i'), (m) => ({ type: 'relation', a: m[1].toLowerCase(), b: m[2].toLowerCase(), delta: Number(m[3]) })],
-  [new RegExp(`^(romance|marry)\\s+${WHO}\\s+${WHO}$`, 'i'), (m) => ({ type: m[1].toLowerCase(), a: m[2].toLowerCase(), b: m[3].toLowerCase() })],
+  [new RegExp(`^relation\\s+${ANY_WHO}\\s+${ANY_WHO}\\s+${N}$`, 'i'), (m) => ({ type: 'relation', a: m[1].toLowerCase(), b: m[2].toLowerCase(), delta: Number(m[3]) })],
+  [new RegExp(`^(romance|marry)\\s+${ANY_WHO}\\s+${ANY_WHO}$`, 'i'), (m) => ({ type: m[1].toLowerCase(), a: m[2].toLowerCase(), b: m[3].toLowerCase() })],
   [/^(remember|forget):\s*(.+)$/i, (m) => ({ type: 'memory', key: key(m[2]), remember: m[1].toLowerCase() === 'remember' })],
   [/^clue$/i, () => ({ type: 'clue' })],
   [/^chronicle:\s*(.+)$/i, (m) => ({ type: 'chronicle', text: m[1].trim() })],

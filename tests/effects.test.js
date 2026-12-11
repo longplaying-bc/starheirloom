@@ -40,3 +40,7 @@ test('loyalty is gone and the error says what to write instead', () => {
   assert.match(parseEffect('{crew} loyalty +2').error, /loyalty is gone — write relation \{crew\} \{pilot\} \+2/);
   assert.match(parseEffect('{target} loyalty -1').error, /relation \{target\} \{pilot\} -1/);
 });
+test('relation accepts names without braces', () => {
+  assert.deepEqual(parseEffect('relation pilot crew +2'), { type: 'relation', a: 'pilot', b: 'crew', delta: 2 });
+  assert.deepEqual(parseEffect('romance crew target'), { type: 'romance', a: 'crew', b: 'target' });
+});

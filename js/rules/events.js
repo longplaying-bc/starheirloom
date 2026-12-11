@@ -8,7 +8,8 @@ import { breakPart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
 
-const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue']);
+// Contexts that only get events written for them: "place: any" never shows up there.
+const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance']);
 const uses = (event, who) => JSON.stringify(event).includes(`{${who}}`) || JSON.stringify(event).includes(`"${who}"`);
 const first = (name) => name.split(' ')[0];
 
@@ -27,11 +28,11 @@ function bindPeople(random, state, event, bindings) {
   return b;
 }
 
-export function eligible(random, state, content, event, context) {
+export function eligible(random, state, content, event, context, initial = {}) {
   const placeOk = event.place.includes(context) || (event.place.includes('any') && !STOP_CONTEXTS.has(context)) || (event.place.includes('any') && context === 'travel');
   if (!placeOk) return null;
   if (event.unique && state.eventsSeen[event.id]) return null;
-  let bindings = {};
+  let bindings = { ...initial };
   for (const c of event.conditions) {
     const r = evaluate(c, { state, bindings, random, content });
     if (!r.ok) return null;
@@ -40,10 +41,10 @@ export function eligible(random, state, content, event, context) {
   return bindPeople(random, state, event, bindings);
 }
 
-export function pickEvent(random, state, content, context) {
+export function pickEvent(random, state, content, context, initial = {}) {
   const options = [];
   for (const event of Object.values(content.events)) {
-    const bindings = eligible(random, state, content, event, context);
+    const bindings = eligible(random, state, content, event, context, initial);
     if (bindings) options.push({ event, bindings, weight: event.weight / (1 + (state.eventsSeen[event.id] ?? 0)) });
   }
   if (!options.length) return null;

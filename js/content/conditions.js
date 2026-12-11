@@ -1,16 +1,21 @@
 // The condition language used by events ("crew has trait Gambler", "credits >= 100", ...).
 import { key } from '../core/key.js';
 import { ageOf } from '../core/time.js';
-import { isLoyal } from '../rules/relations.js';
+import { isLoyal, relationOf } from '../rules/relations.js';
+import { inBand } from '../rules/bands.js';
 
 export const RESOURCES = ['credits', 'fuel', 'supplies', 'spares', 'cargo', 'hull'];
 const OP = '(>=|<=|>|<|=)';
 const splitOr = (s) => s.split(/\s+or\s+/i).map((t) => key(t));
+const ROLE = '(pilot|crew|target)';
+const BANDS = { 'is devoted to': 'devoted', 'is close to': 'close', 'is friends with': 'friends', 'is neutral to': 'neutral', dislikes: 'dislikes', hates: 'hates' };
 
 const rules = [
   [/^crew has trait (.+)$/i, (m) => ({ type: 'crewTrait', traits: splitOr(m[1]) })],
   [/^pilot has trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]) })],
-  [new RegExp(`^pilot age\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'age', who: 'pilot', op: m[1], value: Number(m[2]) })],
+  [new RegExp(`^${ROLE} age\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'age', who: m[1].toLowerCase(), op: m[2], value: Number(m[3]) })],
+  [new RegExp(`^${ROLE} (${Object.keys(BANDS).join('|')}) ${ROLE}$`, 'i'), (m) => ({ type: 'band', a: m[1].toLowerCase(), b: m[3].toLowerCase(), band: BANDS[m[2].toLowerCase()] })],
+  [new RegExp(`^relation ${ROLE} ${ROLE}\\s*${OP}\\s*(-?\\d+)$`, 'i'), (m) => ({ type: 'relation', a: m[1].toLowerCase(), b: m[2].toLowerCase(), op: m[3], value: Number(m[4]) })],
   [new RegExp(`^(${RESOURCES.join('|')})\\s*${OP}\\s*(-?\\d+)$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), op: m[2], value: Number(m[3]) })],
   [new RegExp(`^crew size\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'crewSize', op: m[1], value: Number(m[2]) })],
   [/^does not remember (.+)$/i, (m) => ({ type: 'memory', key: key(m[1]), negate: true })],
@@ -50,6 +55,24 @@ export function resourceValue(state, resource) {
   return state.resources[resource] ?? 0;
 }
 
+// Checks a test about people. A role not yet bound ({crew}/{target}) is bound to the first
+// person aboard who passes; one already bound is just checked.
+function withRoles(roles, { state, bindings, random }, check) {
+  const id = (r, b) => (r === 'pilot' ? state.pilotId : b[r]);
+  const open = [...new Set(roles.filter((r) => r !== 'pilot' && !bindings[r]))];
+  if (!open.length) return check((r) => id(r, bindings)) ? { ok: true, bindings } : { ok: false, bindings };
+  const tryRole = (i, b) => {
+    if (i === open.length) return check((r) => id(r, b)) ? b : null;
+    const taken = new Set(Object.values(b));
+    let people = aboardCrew(state).filter((c) => !taken.has(c.id));
+    if (random) people = random.shuffle(people);
+    for (const c of people) { const r = tryRole(i + 1, { ...b, [open[i]]: c.id }); if (r) return r; }
+    return null;
+  };
+  const found = tryRole(0, { ...bindings });
+  return found ? { ok: true, bindings: found } : { ok: false, bindings };
+}
+
 export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
   const pilot = state.characters[state.pilotId];
   const yes = (b = bindings) => ({ ok: true, bindings: b });
@@ -71,7 +94,16 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
     }
     case 'pilotTrait': return pilot && pilot.traits.some((t) => cond.traits.includes(t)) ? yes() : no;
-    case 'age': return pilot && compare(ageOf(pilot, state.date), cond.op, cond.value) ? yes() : no;
+    case 'age': return withRoles([cond.who], { state, bindings, random }, (id) => {
+      const c = state.characters[id(cond.who)];
+      return alive(c) && compare(ageOf(c, state.date), cond.op, cond.value);
+    });
+    case 'band': case 'relation': return withRoles([cond.a, cond.b], { state, bindings, random }, (id) => {
+      const a = id(cond.a), b = id(cond.b);
+      if (!a || !b || a === b || !alive(state.characters[a]) || !alive(state.characters[b])) return false;
+      const v = relationOf(state, a, b);
+      return cond.type === 'band' ? inBand(v, cond.band) : compare(v, cond.op, cond.value);
+    });
     case 'resource': return compare(resourceValue(state, cond.resource), cond.op, cond.value) ? yes() : no;
     case 'crewSize': return compare(aboardCrew(state).length, cond.op, cond.value) ? yes() : no;
     case 'memory': return (cond.key in state.memories) !== cond.negate ? yes() : no;
