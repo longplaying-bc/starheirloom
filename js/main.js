@@ -12,6 +12,7 @@ import './ui/screen-crew.js';
 import './ui/screen-ship.js';
 import './ui/screen-end-of-life.js';
 import './ui/screen-dynasty.js';
+import './ui/screen-happening.js';
 
 export function startGame(content, storage) {
   app.content = content;

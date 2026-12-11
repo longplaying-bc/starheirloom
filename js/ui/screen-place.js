@@ -3,6 +3,7 @@ import { app, register, show, act } from './router.js';
 import { statusBar, crewLine, nav, messages } from './common.js';
 import { placeActions, doAction, inTrouble, defaultRescue, PRICES, shopStock } from '../rules/travel.js';
 import { pickEvent } from '../rules/events.js';
+import { talk } from '../rules/interactions.js';
 import { endDynasty } from '../rules/inheritance.js';
 import { SLOT_NAMES } from '../rules/ship.js';
 
@@ -19,6 +20,12 @@ function runAction(action) {
   }
   if (res.event) return show('event', { eventId: res.event.event.id, bindings: res.event.bindings, before: res.messages });
   show('place', { messages: [res.text, ...(res.messages ?? [])].filter(Boolean) });
+}
+
+function talkTo(id) {
+  const res = act((r, st, c) => talk(r, st, c, id));
+  if (res.event) return show('event', { eventId: res.event.event.id, bindings: res.event.bindings, before: res.messages });
+  show('place', { messages: [res.text, ...res.messages].filter(Boolean) });
 }
 
 register('place', (data) => {
@@ -47,7 +54,8 @@ register('place', (data) => {
     el('div', { class: 'actions' },
       placeActions(st, c).map((a) => button(LABELS[a] ?? a, () => runAction(a))),
       button('Depart', () => show('travel'), { class: 'primary' })),
-    crewLine(st),
+    crewLine(st, talkTo),
+    el('p', { class: 'hint' }, 'Click a crew member to talk (2 days, once per stop).'),
     nav());
 });
 

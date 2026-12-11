@@ -15,6 +15,7 @@ import './screen-crew.js';
 import './screen-ship.js';
 import './screen-end-of-life.js';
 import './screen-dynasty.js';
+import './screen-happening.js';
 
 function memoryStorage() {
   const m = new Map();
@@ -102,7 +103,7 @@ export function startAuthor(content) {
   app.content = content;
   app.storage = memoryStorage();
   app.state = null;
-  for (const t of ['place', 'travel', 'event', 'combat', 'crew', 'ship', 'end-of-life', 'dynasty', 'trade', 'recruit', 'repair']) wrap(t);
+  for (const t of ['place', 'travel', 'event', 'combat', 'crew', 'ship', 'end-of-life', 'dynasty', 'trade', 'recruit', 'repair', 'happening']) wrap(t);
   const root = document.getElementById('screen');
   root.replaceChildren(authorScreen());
   // render() draws the author screen whenever there is no sandbox game running

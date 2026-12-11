@@ -1,7 +1,7 @@
 // Holds the running game, saves after every action, and draws the current screen.
 import { restoreRandom } from '../core/random.js';
 import { save } from '../core/state.js';
-import { lifeOver } from '../rules/inheritance.js';
+import { screenAfter } from '../rules/happenings.js';
 import { play } from './audio.js';
 
 export const app = { content: null, storage: null, state: null, screens: {}, sandbox: false };
@@ -23,19 +23,23 @@ export function persist() {
 
 export function show(type, data = null) {
   if (app.state) {
-    if (type !== 'title' && type !== 'end-of-life' && type !== 'dynasty' && lifeOver(app.state) && !app.state.dynasty.ended) {
-      type = 'end-of-life'; data = null;
-    }
+    const real = screenAfter(app.state, type);
+    if (real === 'end-of-life' && type !== real) data = null;
+    type = real;
     app.state.screen = { type, data };
     persist();
   }
   render();
 }
 
-const MUSIC = { place: 'place', travel: 'travel', event: 'place', combat: 'combat', 'end-of-life': 'death', dynasty: 'death', trade: 'place', recruit: 'place', repair: 'place', crew: 'place', ship: 'place', title: 'travel' };
+const MUSIC = { place: 'place', travel: 'travel', event: 'place', combat: 'combat', 'end-of-life': 'death', dynasty: 'death', trade: 'place', recruit: 'place', repair: 'place', crew: 'place', ship: 'place', happening: 'place', title: 'travel' };
 
 export function render() {
   const root = document.getElementById('screen');
+  if (app.state?.screen) {
+    const real = screenAfter(app.state, app.state.screen.type);
+    if (real !== app.state.screen.type) app.state.screen = { type: real, data: real === 'end-of-life' ? null : app.state.screen.data };
+  }
   const type = app.state?.screen?.type ?? 'title';
   const screen = app.screens[type] ?? app.screens.title;
   try {

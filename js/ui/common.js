@@ -4,6 +4,9 @@ import { app, show } from './router.js';
 import { ageOf } from '../core/time.js';
 import { aboard } from '../rules/characters.js';
 import { predictChance } from '../rules/checks.js';
+import { relationOf } from '../rules/relations.js';
+import { bandOf, BAND_SYMBOL } from '../rules/bands.js';
+import { canTalk } from '../rules/interactions.js';
 
 export function statusBar(state) {
   const r = state.resources;
@@ -16,14 +19,19 @@ export function statusBar(state) {
     el('span', { title: `${found} of ${state.world.clues.length} clues found` }, `Clues ${clues}`));
 }
 
-export function crewLine(state) {
+// "Aboard: Bram (captain) · [Kara ♥ close] · [Lio, 12 · ☺ friends]". With onTalk, crew are buttons.
+export function crewLine(state, onTalk = null) {
   const people = aboard(state).map((c) => {
-    const bits = [`${ageOf(c, state.date)}`];
-    if (c.id === state.pilotId) bits.unshift('captain');
-    if (c.wounded) bits.push('wounded');
-    return `${firstName(c)} (${bits.join(', ')})`;
+    if (c.id === state.pilotId) return `${firstName(c)} (captain${c.wounded ? ', wounded' : ''})`;
+    const age = ageOf(c, state.date);
+    const band = bandOf(relationOf(state, c.id, state.pilotId));
+    const label = `${firstName(c)}${age < 16 ? `, ${age}` : ''} ${BAND_SYMBOL[band]} ${band}${c.wounded ? ' · wounded' : ''}`;
+    if (!onTalk) return label;
+    const free = canTalk(state, c.id);
+    return button(free ? label : `${label} · talked`, () => onTalk(c.id),
+      { class: 'talk', disabled: !free, title: free ? `Talk to ${firstName(c)} (2 days)` : 'Already talked here' });
   });
-  return el('p', { class: 'crewline' }, 'Aboard: ', people.join(' · '));
+  return el('p', { class: 'crewline' }, 'Aboard: ', people.flatMap((p, i) => (i ? [' · ', p] : [p])));
 }
 
 export function nav() {

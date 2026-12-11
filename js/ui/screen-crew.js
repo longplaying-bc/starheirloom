@@ -3,8 +3,10 @@ import { app, register, show } from './router.js';
 import { statusBar } from './common.js';
 import { ageOf } from '../core/time.js';
 import { relationOf } from '../rules/relations.js';
+import { bandOf, BAND_SYMBOL } from '../rules/bands.js';
 
-const feeling = (v) => (v >= 7 ? 'devoted to' : v >= 3 ? 'likes' : v <= -7 ? 'hates' : v <= -3 ? 'dislikes' : null);
+const WORDS = { devoted: 'devoted to', close: 'close to', friends: 'friends with', dislikes: 'dislikes', hates: 'hates' };
+const feeling = (v) => { const b = bandOf(v); return WORDS[b] ? `${BAND_SYMBOL[b]} ${WORDS[b]}` : null; };
 
 register('crew', () => {
   const st = app.state, c = app.content;
@@ -21,7 +23,9 @@ register('crew', () => {
       el('ul', { class: 'traits' }, p.traits.map((t) => el('li', { title: c.traits[t]?.description ?? '' }, c.traits[t]?.name ?? t,
         c.traits[t]?.bonuses.length ? el('small', {}, ' ', c.traits[t].bonuses.map((b) => `${b.attribute} ${b.value > 0 ? '+' : ''}${b.value}${b.action !== 'any' ? ` on ${b.action}` : ''}`).join(', ')) : null))),
       [...bonds, ...rel].length ? el('p', {}, [...bonds, ...rel].join(' · ')) : null,
-      kids.length ? el('p', {}, 'Children: ', kids.join(', ')) : null);
+      kids.length ? el('p', {}, 'Children: ', kids.join(', ')) : null,
+      Object.keys(p.promises ?? {}).length ? el('p', { class: 'promises' }, 'Promised: ',
+        Object.entries(p.promises).map(([k, v]) => `${k.replace(/_/g, ' ')} (by month ${v.due.month}, ${v.due.year})`).join(' · ')) : null);
   };
   return el('section', {}, statusBar(st), el('h2', {}, `The crew of the ${st.ship?.name ?? 'lost ship'}`),
     ids.map((id) => card(st.characters[id])),
