@@ -75,9 +75,9 @@ function direction(world, from, to) {
 }
 
 // Marks the next clue found, rules out stops far from the treasure, and returns a hint.
-export function revealClue(state) {
+export function revealClue(state, stopId = null) {
   const world = state.world;
-  const clue = world.clues.find((c) => !c.found);
+  const clue = world.clues.find((c) => !c.found && c.stopId === stopId) ?? world.clues.find((c) => !c.found);
   if (!clue) return 'There are no more clues to find.';
   clue.found = true;
   const k = world.clues.filter((c) => c.found).length;

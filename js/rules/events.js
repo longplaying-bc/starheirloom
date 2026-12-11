@@ -1,0 +1,181 @@
+// Runs events: picks one that fits, binds {crew}/{target} to real people,
+// and applies the effects of the option the player chose.
+import { evaluate, aboardCrew, alive } from '../content/conditions.js';
+import { ATTRIBUTES } from '../content/effects.js';
+import { createCharacter, passTime, kill, log, aboard, ageOf } from './characters.js';
+import { adjustRelation, setBond } from './relations.js';
+import { breakPart, shipStats } from './ship.js';
+import { predictChance, rollCheck } from './checks.js';
+import { revealClue } from './world.js';
+
+const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue']);
+const uses = (event, who) => JSON.stringify(event).includes(`{${who}}`) || JSON.stringify(event).includes(`"${who}"`);
+const first = (name) => name.split(' ')[0];
+
+function bindPeople(random, state, event, bindings) {
+  const b = { ...bindings };
+  if (!b.crew && uses(event, 'crew')) {
+    const adults = aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
+    if (!adults.length) return null;
+    b.crew = random.pick(adults).id;
+  }
+  if (!b.target && uses(event, 'target')) {
+    const others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
+    if (!others.length) return null;
+    b.target = random.pick(others).id;
+  }
+  return b;
+}
+
+export function eligible(random, state, content, event, context) {
+  const placeOk = event.place.includes(context) || (event.place.includes('any') && !STOP_CONTEXTS.has(context)) || (event.place.includes('any') && context === 'travel');
+  if (!placeOk) return null;
+  if (event.unique && state.eventsSeen[event.id]) return null;
+  let bindings = {};
+  for (const c of event.conditions) {
+    const r = evaluate(c, { state, bindings, random });
+    if (!r.ok) return null;
+    bindings = r.bindings;
+  }
+  return bindPeople(random, state, event, bindings);
+}
+
+export function pickEvent(random, state, content, context) {
+  const options = [];
+  for (const event of Object.values(content.events)) {
+    const bindings = eligible(random, state, content, event, context);
+    if (bindings) options.push({ event, bindings, weight: event.weight / (1 + (state.eventsSeen[event.id] ?? 0)) });
+  }
+  if (!options.length) return null;
+  let roll = random.next() * options.reduce((s, o) => s + o.weight, 0);
+  const chosen = options.find((o) => (roll -= o.weight) < 0) ?? options.at(-1);
+  state.eventsSeen[chosen.event.id] = (state.eventsSeen[chosen.event.id] ?? 0) + 1;
+  return { event: chosen.event, bindings: chosen.bindings };
+}
+
+// Starts a specific event (used by "→ event: x"), or null if it can't happen now.
+export function startEvent(random, state, content, id, bindings = {}) {
+  const event = content.events[id];
+  if (!event) return null;
+  const b = bindPeople(random, state, event, bindings);
+  if (!b) return null;
+  state.eventsSeen[id] = (state.eventsSeen[id] ?? 0) + 1;
+  return { event, bindings: b };
+}
+
+export function fillText(text, state, bindings) {
+  const name = (id) => (id && state.characters[id] ? first(state.characters[id].name) : 'someone');
+  return text
+    .replace(/\{pilot\}/g, name(state.pilotId))
+    .replace(/\{crew\}/g, name(bindings.crew))
+    .replace(/\{target\}/g, name(bindings.target))
+    .replace(/\{place\}/g, state.world.stops[state.location]?.name ?? 'here');
+}
+
+export function visibleOptions(event, state, bindings) {
+  return event.options.map((o, i) => i).filter((i) => event.options[i].showIf.every((c) => evaluate(c, { state, bindings }).ok));
+}
+
+// Who is best at a test: the pilot or an adult aboard with the highest chance.
+export function bestFor(state, content, attribute, action = 'any', difficulty = 0) {
+  const people = aboard(state).filter((c) => ageOf(c, state.date) >= 16);
+  let best = people[0];
+  for (const c of people) {
+    if (predictChance(state, content, { whoId: c.id, attribute, difficulty, action }) > predictChance(state, content, { whoId: best.id, attribute, difficulty, action })) best = c;
+  }
+  return best?.id ?? state.pilotId;
+}
+
+const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
+
+export function destroyShip(state, cause = 'went down with the ship') {
+  for (const id of [state.pilotId, ...state.crew]) {
+    const c = state.characters[id];
+    if (alive(c) && c.whereabouts === 'ship') kill(state, id, cause);
+  }
+  state.ship = null;
+}
+
+export function applyEffect(random, state, content, e, bindings, source = 'an event') {
+  const whoId = (w) => (w === 'pilot' ? state.pilotId : bindings[w]);
+  const person = (w) => state.characters[whoId(w)];
+  switch (e.type) {
+    case 'resource': {
+      if (e.resource === 'hull') {
+        if (!state.ship) return null;
+        state.ship.hull = Math.max(0, Math.min(state.ship.hullMax, state.ship.hull + e.delta));
+        if (state.ship.hull === 0) { destroyShip(state); return 'The ship breaks apart!'; }
+      } else {
+        state.resources[e.resource] = Math.max(0, state.resources[e.resource] + e.delta);
+      }
+      return `${signed(e.delta)} ${e.resource}`;
+    }
+    case 'stat': {
+      const c = person(e.who); if (!alive(c)) return null;
+      if (ATTRIBUTES.includes(e.field)) c.attributes[e.field] = Math.max(1, Math.min(5, c.attributes[e.field] + e.delta));
+      else c[e.field] = Math.max(0, Math.min(10, c[e.field] + e.delta));
+      return `${first(c.name)}: ${e.field} ${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}`;
+    }
+    case 'trait': {
+      const c = person(e.who); if (!alive(c)) return null;
+      const name = content.traits[e.trait]?.name ?? e.trait;
+      if (e.gain) { if (!c.traits.includes(e.trait)) c.traits.push(e.trait); return `${first(c.name)} gains ${name}`; }
+      c.traits = c.traits.filter((t) => t !== e.trait);
+      return `${first(c.name)} loses ${name}`;
+    }
+    case 'wound': { const c = person(e.who); if (!alive(c)) return null; c.wounded = true; return `${first(c.name)} is wounded`; }
+    case 'die': { const c = person(e.who); if (!alive(c)) return null; kill(state, c.id, `died (${source})`); return `${first(c.name)} dies`; }
+    case 'relation': adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${first(person(e.a).name)} & ${first(person(e.b).name)}: relation ${signed(e.delta)}`;
+    case 'romance': setBond(state, whoId(e.a), whoId(e.b), 'romance'); return `${first(person(e.a).name)} and ${first(person(e.b).name)} fall for each other`;
+    case 'marry': {
+      setBond(state, whoId(e.a), whoId(e.b), 'married');
+      log(state, `${person(e.a).name} married ${person(e.b).name}.`, 'chronicle');
+      return `${first(person(e.a).name)} and ${first(person(e.b).name)} are married`;
+    }
+    case 'memory':
+      if (e.remember) state.memories[e.key] = { since: { year: state.date.year, month: state.date.month }, ...(bindings.crew ? { about: bindings.crew } : {}) };
+      else delete state.memories[e.key];
+      return null;
+    case 'clue': return revealClue(state, state.location);
+    case 'chronicle': log(state, fillText(e.text, state, bindings), 'chronicle'); return null;
+    case 'recruit': {
+      if (!state.ship) return null;
+      const berths = shipStats(state.ship, content).berths;
+      const c = createCharacter(random, content, { age: random.int(18, 45) }, state.date);
+      if (e.trait && !c.traits.includes(e.trait)) c.traits[0] = e.trait;
+      if (aboardCrew(state).length >= berths) return `No berth free for ${c.name}`;
+      state.characters[c.id] = c; state.crew.push(c.id);
+      return `${c.name} joins the crew`;
+    }
+    case 'gainPart': {
+      if (!state.ship) return null;
+      state.ship.hold.push(e.part);
+      return `Gained ${content.parts[e.part]?.name ?? e.part}`;
+    }
+    case 'breakPart': { if (!state.ship) return null; const n = breakPart(random, state.ship, content); return n ? `${n} breaks` : null; }
+    case 'time': { const msgs = passTime(random, state, content, e.weeks); return [`${e.weeks >= 4 ? `${Math.round(e.weeks / 4)} month(s)` : `${e.weeks} week(s)`} pass`, ...msgs].join('. '); }
+    default: return null;
+  }
+}
+
+export function chooseOption(random, state, content, { event, bindings }, index, whoId = null) {
+  const option = event.options[index];
+  const applied = [];
+  let next = null, text = '', check = null;
+  const run = (effects) => {
+    for (const e of effects) {
+      if (e.type === 'goCombat') { next = { type: 'combat', id: e.id }; continue; }
+      if (e.type === 'goEvent') { next = { type: 'event', id: e.id }; continue; }
+      const line = applyEffect(random, state, content, e, bindings, event.title);
+      if (line) applied.push(line);
+    }
+  };
+  if (option.test) {
+    const who = whoId ?? bestFor(state, content, option.test.attribute, 'any', option.test.difficulty);
+    check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any' }), whoId: who };
+  }
+  run(option.effects);
+  const result = check ? (check.success ? option.success : option.failure) : (option.success ?? null);
+  if (result) { text = fillText(result.text, state, bindings); run(result.effects); }
+  return { text, check, applied, next };
+}

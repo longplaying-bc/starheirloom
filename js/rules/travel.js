@@ -1,0 +1,164 @@
+// Moving between stops and the actions available at each stop.
+import { aboardCrew, alive } from '../content/conditions.js';
+import { passTime, createCharacter, aboard, log } from './characters.js';
+import { shipStats, repairHull } from './ship.js';
+import { distanceBetween, revealClue } from './world.js';
+import { pickEvent } from './events.js';
+
+export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
+
+const mouths = (state) => aboard(state).length;
+
+export function destinations(state, content) {
+  const engine = state.ship ? shipStats(state.ship, content).engine : 1;
+  return state.world.stops[state.location].links.map((stopId) => {
+    const base = Math.max(1, Math.ceil(distanceBetween(state.world, state.location, stopId) / 25));
+    const fuel = Math.max(1, base - (engine - 1));
+    return { stopId, fuel, months: fuel, affordable: fuel <= state.resources.fuel && !!state.ship };
+  });
+}
+
+function eat(random, state, months) {
+  const need = months * mouths(state);
+  if (state.resources.supplies >= need) { state.resources.supplies -= need; return null; }
+  state.resources.supplies = 0;
+  const people = aboard(state);
+  const victim = people.length ? random.pick(people) : null;
+  if (victim) victim.wounded = true;
+  return victim ? `Supplies ran out. ${victim.name.split(' ')[0]} is weak with hunger.` : 'Supplies ran out.';
+}
+
+export function travel(random, state, content, stopId) {
+  const d = destinations(state, content).find((x) => x.stopId === stopId);
+  if (!d) throw new Error('That place is not reachable from here.');
+  if (!d.affordable) throw new Error(`Not enough fuel: the trip needs ${d.fuel}.`);
+  state.resources.fuel -= d.fuel;
+  const messages = [];
+  const hunger = eat(random, state, d.months);
+  if (hunger) messages.push(hunger);
+  messages.push(...passTime(random, state, content, d.months * 4));
+  state.location = stopId;
+  state.world.stops[stopId].visited = true;
+  for (const s of Object.values(state.world.stops)) { delete s.recruits; }
+  const travelEvent = random.chance(0.35) ? pickEvent(random, state, content, 'travel') : null;
+  return { travelEvent, messages };
+}
+
+const clueHere = (state) => state.world.clues.find((c) => !c.found && c.stopId === state.location);
+const atTreasure = (state) => state.location === state.world.treasure.stopId && state.world.clues.every((c) => c.found) && !state.dynasty.treasureFound;
+
+export function placeActions(state, content) {
+  const stop = state.world.stops[state.location];
+  const actions = [...(content.places[stop.type]?.actions ?? ['explore'])];
+  if (clueHere(state) || atTreasure(state)) actions.push('investigate');
+  return actions;
+}
+
+function spendWeek(random, state, content) {
+  const messages = passTime(random, state, content, 1);
+  if (state.date.week === 0) { const h = eat(random, state, 1); if (h) messages.push(h); }
+  return messages;
+}
+
+export function shopStock(random, state, content) {
+  const stop = state.world.stops[state.location];
+  if (!stop.stock) stop.stock = random.shuffle(Object.keys(content.parts)).slice(0, 3);
+  return stop.stock;
+}
+
+export function doAction(random, state, content, action, args = {}) {
+  const stop = state.world.stops[state.location];
+  const fail = (text) => ({ text, ok: false });
+  switch (action) {
+    case 'trade': {
+      if (!args.op) return { stock: shopStock(random, state, content), prices: PRICES };
+      const r = state.resources;
+      if (args.op === 'buy' && PRICES[args.item] && args.item !== 'recruit') {
+        if (r.credits < PRICES[args.item]) return fail('Not enough credits.');
+        r.credits -= PRICES[args.item]; r[args.item] += 1;
+        return { text: `Bought 1 ${args.item}.`, ok: true, messages: spendWeek(random, state, content) };
+      }
+      if (args.op === 'buy') {
+        const part = content.parts[args.item];
+        if (!part || !shopStock(random, state, content).includes(args.item)) return fail('That is not for sale here.');
+        if (r.credits < part.price) return fail('Not enough credits.');
+        r.credits -= part.price; state.ship.hold.push(part.id);
+        stop.stock = stop.stock.filter((p) => p !== part.id);
+        return { text: `Bought ${part.name}. It is in the hold.`, ok: true, messages: spendWeek(random, state, content) };
+      }
+      if (args.op === 'sell') {
+        const at = state.ship.hold.indexOf(args.item);
+        if (at === -1) return fail('That is not in the hold.');
+        state.ship.hold.splice(at, 1);
+        const price = Math.floor((content.parts[args.item]?.price ?? 0) / 2);
+        r.credits += price;
+        return { text: `Sold ${content.parts[args.item]?.name ?? args.item} for ${price} credits.`, ok: true, messages: spendWeek(random, state, content) };
+      }
+      return fail('Unknown trade.');
+    }
+    case 'repair': {
+      if (!state.ship) return fail('There is no ship to repair.');
+      if (state.resources.spares < 1) return fail('No spares left.');
+      if (args.target === 'hull' || !args.target) {
+        if (state.ship.hull >= state.ship.hullMax) return fail('The hull is already whole.');
+        state.resources.spares -= 1; repairHull(state.ship, 2);
+        return { text: 'Hull patched (+2).', ok: true, messages: spendWeek(random, state, content) };
+      }
+      const item = state.ship.slots[args.target];
+      if (!item || !item.broken) return fail('Nothing to fix there.');
+      state.resources.spares -= 1; item.broken = false;
+      return { text: `${content.parts[item.part]?.name ?? item.part} fixed.`, ok: true, messages: spendWeek(random, state, content) };
+    }
+    case 'recruit': {
+      if (!stop.recruits) stop.recruits = [0, 1].map(() => createCharacter(random, content, { age: random.int(18, 45) }, state.date));
+      if (args.index === undefined) return { candidates: stop.recruits, price: PRICES.recruit };
+      const c = stop.recruits[args.index];
+      if (!c) return fail('That person is gone.');
+      if (state.resources.credits < PRICES.recruit) return fail('Not enough credits.');
+      if (aboardCrew(state).length >= shipStats(state.ship, content).berths) return fail('No free berth aboard.');
+      state.resources.credits -= PRICES.recruit;
+      state.characters[c.id] = c; state.crew.push(c.id);
+      stop.recruits.splice(args.index, 1);
+      return { text: `${c.name} joins the crew.`, ok: true, messages: spendWeek(random, state, content) };
+    }
+    case 'rest': {
+      const healed = [];
+      for (const c of aboard(state)) {
+        c.mood = Math.min(10, c.mood + 1);
+        if (c.wounded && random.chance(0.5)) { c.wounded = false; healed.push(c.name.split(' ')[0]); }
+      }
+      return { text: healed.length ? `Rested. ${healed.join(', ')} recovered.` : 'Rested a week.', ok: true, messages: spendWeek(random, state, content) };
+    }
+    case 'explore': {
+      const messages = spendWeek(random, state, content);
+      const event = pickEvent(random, state, content, stop.type);
+      return { text: event ? '' : 'You look around. Nothing of note happens.', event, ok: true, messages };
+    }
+    case 'investigate': {
+      const messages = spendWeek(random, state, content);
+      if (atTreasure(state)) {
+        state.dynasty.treasureFound = true;
+        log(state, `Found the lost treasure at ${stop.name}.`, 'chronicle');
+        return { text: 'There it is. After all these years, the lost treasure.', treasure: true, ok: true, messages };
+      }
+      if (!clueHere(state)) return { text: 'There is nothing left to find here.', ok: true, messages };
+      const event = pickEvent(random, state, content, 'clue');
+      if (event) return { text: '', event, ok: true, messages };
+      return { text: revealClue(state, state.location), ok: true, messages };
+    }
+    default: return fail('Unknown action.');
+  }
+}
+
+export function inTrouble(state, content) {
+  if (!state.ship) return false;
+  return state.resources.supplies <= 0 || !destinations(state, content).some((d) => d.affordable);
+}
+
+export function defaultRescue(state) {
+  state.resources.fuel += 2;
+  state.resources.supplies += 3;
+  state.resources.credits = Math.floor(state.resources.credits / 2);
+  log(state, 'Was towed to safety by strangers, for a price.', 'chronicle');
+  return 'A passing hauler tows you to safety. They take half your credits for the trouble.';
+}

@@ -50,3 +50,24 @@ export const worldContent = testContent({
            patch_kit: { id: 'patch_kit', name: 'Patch Kit', slot: 'utility', effects: [], bonuses: [], price: 60 } },
 });
 
+
+import { parseEvent } from '../js/content/parse-event.js';
+import { newDynasty } from '../js/rules/world.js';
+// Content with parsed events added, for engine tests.
+export function contentWithEvents(sources, base = worldContent) {
+  const events = {};
+  for (const [file, text] of Object.entries(sources)) {
+    const { event, errors } = parseEvent(text, file);
+    if (errors.length) throw new Error(JSON.stringify(errors));
+    events[event.id] = event;
+  }
+  return { ...base, events };
+}
+// A fresh dynasty whose crew member has the given traits and is named Kara.
+export function testState(content = worldContent, { traits = [], resources } = {}) {
+  const st = newDynasty(3, content, 'Vorn');
+  const mate = st.characters[st.crew[0]];
+  mate.name = 'Kara'; mate.traits = traits;
+  if (resources) Object.assign(st.resources, resources);
+  return st;
+}
