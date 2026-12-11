@@ -1,5 +1,6 @@
 # Late Night on the Bridge
-place: travel
+place: crew
+condition: crew age >= 16
 condition: pilot not in romance
 weight: 6
 

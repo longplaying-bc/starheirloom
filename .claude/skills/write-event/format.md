@@ -35,7 +35,7 @@ Effects can also go under `success:` / `failure:` — indent them more than that
 Effects that happen either way go **above** `success:` / `failure:`:
 
 ```
-* Fight  [test: Combat 3]
+* Fight  [test: Toughness 3]
   - time +1 weeks           ← happens whatever the result
   success: You win.
     - credits +50
@@ -47,6 +47,22 @@ Effects that happen either way go **above** `success:` / `failure:`:
 `station`, `planet`, `moon`, `merchant_ship`, `ruin`, `asteroids` (stop types),
 `travel` (between stops), `any` (any stop or travel), `desperate` (out of fuel or
 food), `clue` (when investigating a stop that hides a clue). Several: `place: station, planet`.
+
+**Crew places** (`place: any` never matches these; folders in brackets are the usual home):
+| Place | When | `{crew}` / `{target}` |
+|---|---|---|
+| `crew` [interactions/] | the player clicks a crew member at a stop and they agree to talk | the one clicked / anyone else aboard |
+| `busy` [busy/] | the player clicks and they refuse (keep it short) | the one clicked |
+| `theft` [happenings/] | someone who **hates** the captain steals (5% a month) | the thief |
+| `desertion` [happenings/] | someone who **dislikes** the captain wants out (15% on arrival) | the deserter — use `- {crew} leaves` if they go |
+| `fight` [happenings/] | two crew who **hate** each other come to blows (8% a month) | the two fighters |
+| `romance` [happenings/] | two adult crew who are **close** fall for each other (5% a month) | the two lovers |
+
+A written theft/desertion/fight/romance event replaces the game's short fallback, so it must
+say what happens. Children (under 16) never steal, desert, fight or fall in love on their own;
+people with a `loyal: yes` trait never steal or desert. **A child clicked at a stop only gets
+`place: crew` events that ask about `crew age`** (e.g. `condition: crew age < 16`), so give
+interactions for adults `condition: crew age >= 16`.
 
 ### Names in text
 `{pilot}` the captain · `{crew}` a crew member (the one who matched the condition, or a
@@ -69,6 +85,20 @@ reaches the difficulty. The player chooses who does it.
 | `crew size >= 3` | people aboard besides the captain |
 | `remembers X` / `does not remember X` | a memory set by any earlier event |
 | `clues >= 2` | clues found so far |
+| `crew is devoted to pilot` | relation bands — see below; any of `pilot`, `crew`, `target` on either side |
+| `crew is close to pilot` / `crew is friends with target` / `crew is neutral to pilot` | |
+| `crew dislikes pilot` / `crew hates target` | |
+| `relation crew pilot >= 5` | the exact number (−10..+10), for fine cases |
+| `crew age < 16` | also `pilot age`, `target age` |
+| `crew is loyal` | someone with a `loyal: yes` trait |
+| `promised see_homeworld` | someone the captain made that promise to (becomes `{crew}`) |
+| `crew broke promise see_homeworld` | the captain broke that promise to them |
+
+A condition that names `{crew}` or `{target}` before anyone is chosen picks someone aboard who
+fits it. **Relation bands:** hates ≤ −7 · dislikes ≤ −3 · neutral −2..+2 · friends ≥ +3 ·
+close ≥ +6 · devoted ≥ +8. "friends" also matches close and devoted; "dislikes" also matches
+hates. On screen: ♥ devoted/close, ☺ friends, · neutral, ☹ dislikes, ✖ hates. Put a
+helping hand on an option with `if: crew is devoted to pilot`.
 | `has part X` | installed or in the hold |
 
 ### Effects
@@ -78,7 +108,10 @@ reaches the difficulty. The player chooses who does it.
 | `{crew} mood +2` | also an attribute (`{pilot} charm +1`) |
 | `{crew} gains trait "Resentful"` / `{crew} loses trait "Resentful"` | |
 | `{crew} wounded` / `{crew} dies` | |
-| `relation {pilot} {crew} +2` | friendship (−10..+10) |
+| `relation {pilot} {crew} +2` | the relation between two people (−10..+10); `relation pilot crew +2` also works. There is no loyalty: this one number is everything |
+| `{crew} leaves` | they leave the crew and stay at this stop |
+| `promise: see_homeworld within 6 months` | a promise to `{crew}`; kept: +3 relation, +2 mood; broken (month passes): −3, −2 mood, a chronicle line |
+| `keep promise: see_homeworld` | keeps it (use with `condition: promised see_homeworld`) |
 | `romance {pilot} {crew}` / `marry {pilot} {crew}` | married couples aboard can have children |
 | `remember: debt_paid` / `forget: debt_paid` | world memory; lasts across generations |
 | `clue` | the player finds the next clue toward the treasure |
@@ -96,6 +129,7 @@ clashes: Coward                 ← relations sour while both are aboard
 likes: Gambler                  ← relations improve while both are aboard
 inheritable: yes                ← can children get it? (default yes)
 birth chance: 10                ← % chance a newborn gets it fresh (default 10)
+loyal: yes                      ← never steals, deserts or leaves with a new captain (default no)
 
 Talks to the cannons. The cannons seem to listen.
 ```

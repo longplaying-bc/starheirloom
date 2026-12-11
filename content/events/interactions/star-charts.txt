@@ -1,0 +1,22 @@
+# Star Charts
+place: crew
+condition: crew age < 16
+
+{crew} has drawn the whole galaxy in grease pencil on the cargo bay floor. Most of it is wrong.
+"Is there really a nebula shaped like a fish? Can we go see it?"
+
+* "One day. I promise."
+  - promise: show_a_nebula within 6 months
+  - relation pilot crew +2
+  success: {crew} adds a very large fish to the floor.
+
+* Fix the map together  [test: Tech 3]
+  success: By lights-out, the floor is almost accurate. {crew} falls asleep on Sector Nine.
+    - relation pilot crew +2
+    - {crew} tech +1
+  failure: You make it worse. {crew} is delighted.
+    - relation pilot crew +1
+
+* "Clean that up before someone slips."
+  - {crew} mood -2
+  - relation pilot crew -1

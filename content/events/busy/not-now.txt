@@ -1,0 +1,11 @@
+# Not Now
+place: busy
+
+{crew} is elbow-deep in the recycler and does not look up. "Whatever it is, Captain, it can wait."
+
+* Leave them be
+  - {crew} mood +1
+
+* Hand them a wrench and stay
+  - relation pilot crew +1
+  success: Nobody talks. It's nice anyway.

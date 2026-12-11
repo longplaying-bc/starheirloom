@@ -31,6 +31,22 @@ Everything the game says lives in plain text files in `content/`:
 The full format is in `.claude/skills/write-event/format.md`. A complete example:
 `content/events/station/old-debt.txt`.
 
+### Crew and relations
+
+Every pair of people has one relation number, from −10 to +10, shown as a band:
+✖ hates · ☹ dislikes · · neutral · ☺ friends · ♥ close/devoted.
+
+- **Talking:** at a stop, click a crew member (2 days, once per person per stop). If they
+  agree, the game picks an event from `content/events/interactions/` (`place: crew`);
+  if they refuse, one from `content/events/busy/` (`place: busy`).
+- **On their own:** people who hate the captain may steal, people who dislike the captain
+  may desert, crew who hate each other fight, crew who are close fall in love. Write what
+  happens in `content/events/happenings/` (`place: theft`, `desertion`, `fight`, `romance`).
+  With nothing written, a short line in the game does the job.
+- **Promises:** `promise: see_homeworld within 6 months`, kept with `keep promise: see_homeworld`.
+- **Loyal:** a trait with `loyal: yes` never steals, deserts or leaves with a new captain.
+- **Heirs:** children, or crew who are at least friends with the captain.
+
 ### The easy way: ask Claude
 Open this project with Claude Code and describe your event however you like, in
 English or Portuguese:

@@ -29,6 +29,16 @@ Portuguese), but **everything you write into the game is in English**.
    - "fica mais leal" / "pontos de amizade" → `relation {crew} {pilot} +N` (there is no loyalty: one relation number)
    - "ele lembra que você pagou" → `remember: some_key` (short, lowercase, underscores)
    - "se der certo / se der errado" with a skill → `[test: Attribute N]` + `success:` / `failure:`
+   - "quando clicar no tripulante / interação / conversa" → `place: crew` (add `condition: crew age >= 16`,
+     or `crew age < 16` for children); "recusa / está ocupado" → `place: busy`
+   - "rouba" → `place: theft`; "deserta / abandona a nave" → `place: desertion` (with `- {crew} leaves`);
+     "briga" → `place: fight`; "se apaixonam" → `place: romance` (`{crew}` and `{target}` are the pair)
+   - "se forem amigos / próximos / devotos / se não gostar / se odiar" → band conditions
+     (`crew is friends with pilot`, `crew dislikes target`, …); "o tripulante ajuda" at +8 → an option
+     with `if: crew is devoted to pilot`
+   - "promete X em N meses" → `promise: x within N months`; "cumpre a promessa" → `keep promise: x`
+     with `condition: promised x`; "se quebrou a promessa" → `condition: crew broke promise x`
+   - "leal (nunca trai)" → a trait sheet with `loyal: yes`; `condition: crew is loyal`
    Translate the prose into natural English that keeps the author's tone (a mix of
    absurd humor, pulp adventure and real drama; see `content/events/station/old-debt.txt`).
 
@@ -43,7 +53,8 @@ Portuguese), but **everything you write into the game is in English**.
 
 4. **Save and verify.** Write `content/events/<theme>/<id>.txt` (theme = the place folder:
    station, planet, ruin, asteroids, travel, desperate, clue, crew; id = title in
-   kebab-case). Run `node tools/verify.js` and fix every ERROR until it prints "All good!".
+   kebab-case). Crew interactions go in `interactions/`, refusals in `busy/`, and
+   theft/desertion/fight/romance in `happenings/`. Run `node tools/verify.js` and fix every ERROR until it prints "All good!".
    Notes about memories that are never checked are fine when the author plans a follow-up.
 
 5. **Offer what's missing.** If the event mentions a trait, part or enemy that doesn't
@@ -52,6 +63,16 @@ Portuguese), but **everything you write into the game is in English**.
 6. **Show and suggest a test.** Show the final file, summarize the choices you made in one
    short list, and tell the author they can try it at the game address with `?author`
    at the end (Author tools → pick the event → set the crew's traits → "Run this event").
+
+## When the author asks what to write
+
+Ideas for crew interactions (spec §5.4), to offer as a list:
+- for anyone: share a meal, talk about home, teach me something, a quiet watch, complaint about the food, a bad dream;
+- for a trait: Gambler, Obsessive, Reckless, Coward, Stargazer, Hothead, Gentle, Loyal;
+- with a third person (`{target}`): a prank, a surprise birthday, matchmaking, mediating a feud;
+- requests and promises: borrow credits, see my homeworld, find a part I need;
+- refusals (`place: busy`): fixing the reactor, wants to be alone, still angry about something.
+Examples to copy: `content/events/interactions/`, `busy/`, `happenings/`.
 
 ## Reviewing an existing event
 

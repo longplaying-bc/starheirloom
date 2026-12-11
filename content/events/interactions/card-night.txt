@@ -1,0 +1,21 @@
+# Card Night
+place: crew
+condition: crew has trait Gambler
+condition: crew age >= 16
+
+{crew} is shuffling a deck that has clearly been marked. "One hand, Captain?"
+
+* Play along  [test: Charm 3]
+  success: You lose gracefully. {crew} laughs for the first time in weeks.
+    - relation pilot crew +2
+  failure: You catch the marked cards and say so. Loudly.
+    - relation pilot crew -2
+
+* Invite {target} to the table
+  if: crew is friends with target
+  - relation pilot crew +1
+  - relation crew target +1
+  success: Three hands later, nobody remembers who's winning, and nobody cares.
+
+* "Not tonight."
+  - {crew} mood -1

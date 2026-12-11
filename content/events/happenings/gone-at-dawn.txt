@@ -1,0 +1,14 @@
+# Gone at Dawn
+place: desertion
+
+You find {crew} at the airlock before first shift, bag over one shoulder. "Don't make this a scene, Captain. I'm done."
+
+* "Stay. Tell me what's wrong."  [test: Charm 4]
+  success: It takes an hour and most of a bottle. {crew} unpacks.
+    - relation crew pilot +2
+  failure: "That's the problem. You never asked before." The airlock hisses.
+    - {crew} leaves
+
+* Hold the door for them
+  - {crew} leaves
+  success: {crew} pauses on the ramp, almost says something, doesn't.

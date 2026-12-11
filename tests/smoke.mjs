@@ -51,8 +51,9 @@ try {
     localStorage.setItem('heirs.save.v1', JSON.stringify(st));
   });
   await page.reload();
-  await page.waitForSelector('.happening');
-  assert.match(await page.textContent('.happening'), /credits is gone/, 'the theft fallback is shown');
+  await page.waitForSelector('.happening, .options');
+  assert.match(await page.textContent('#screen'), /credits/i, 'the theft (written event or fallback) is shown');
+  if (await page.$('.options')) await page.click('.options button');
   await page.click('button.primary');
   await page.waitForSelector('.crewline');
 

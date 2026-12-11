@@ -1,0 +1,15 @@
+# Two Hearts
+place: romance
+
+{crew} and {target} have started arriving at meals together, leaving together, and pretending neither of those things is happening.
+
+* Raise a toast to them
+  - romance crew target
+  - relation crew pilot +1
+  - relation target pilot +1
+  success: {target} goes red. {crew} goes redder. The whole ship cheers.
+
+* "Not on my ship."
+  - relation crew pilot -2
+  - relation target pilot -2
+  success: They stop holding hands where you can see.

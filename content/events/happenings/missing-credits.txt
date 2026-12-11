@@ -1,0 +1,18 @@
+# Missing Credits
+place: theft
+
+The strongbox is lighter than it should be. {crew} has been buying rounds all week, and nobody remembers {crew} getting paid that much.
+
+* Confront {crew}  [test: Charm 4]
+  success: {crew} hands back most of it, shaking. "I needed it. I'm sorry." Whether that's true is another matter.
+    - credits -30
+    - relation crew pilot +1
+    - remember: theft
+  failure: {crew} laughs in your face. The credits are gone, and so is any pretense.
+    - credits -100
+    - relation crew pilot -2
+    - remember: theft
+
+* Say nothing. Count the box more often.
+  - credits -100
+  - chronicle: Let {crew} get away with stealing from the ship.
