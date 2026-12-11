@@ -5,6 +5,7 @@ import { ageOf, monthsBetween } from '../core/time.js';
 import { relationOf, isLoyal, areRelatives } from './relations.js';
 import { inBand } from './bands.js';
 import { leaveCrew, kill, log } from './characters.js';
+import { activeSides } from './sides.js';
 
 export const MUTINY = { perDislike: 0.01, perHate: 0.03, max: 0.12, minPeople: 2, minShare: 0.5, cooldownMonths: 12 };
 
@@ -46,13 +47,7 @@ export function mutinyChance(state, content) {
   return Math.min(MUTINY.max, points);
 }
 
-// The sides as they are now: only the living who are still aboard.
-export function activeSides(state) {
-  const m = state.mutiny;
-  if (!m) return { mutineers: [], loyal: [] };
-  const here = (id) => alive(state.characters[id]) && state.crew.includes(id) && state.characters[id].whereabouts === 'ship';
-  return { mutineers: m.mutineers.filter(here), loyal: m.loyal.filter(here) };
-}
+export { activeSides } from './sides.js';
 
 export function endMutiny(state) {
   state.mutiny = null;

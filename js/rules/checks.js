@@ -1,6 +1,7 @@
 // Skill checks: attribute + visible modifiers (traits, parts, wounds) + a small roll (-2..+2).
 // Every modifier is named so the player sees which "cards" kicked in.
 import { ageOf } from '../core/time.js';
+import { activeSides } from './sides.js';
 function modifiersFor(state, content, { whoId, attribute, action }) {
   const who = state.characters[whoId];
   const mods = [];
@@ -15,6 +16,11 @@ function modifiersFor(state, content, { whoId, attribute, action }) {
       const part = content.parts[item.part];
       for (const b of part?.bonuses ?? []) if (applies(b)) mods.push({ source: `${part.name} (part)`, value: b.value });
     }
+  }
+  if (state.mutiny && !state.captivity) {
+    const s = activeSides(state);
+    if (s.loyal.length) mods.push({ source: 'Loyal crew', value: s.loyal.length });
+    if (s.mutineers.length > 1) mods.push({ source: 'Mutineers', value: -(s.mutineers.length - 1) });
   }
   if (who.wounded) mods.push({ source: `${who.name} (wounded)`, value: -2 });
   if (state.date && ageOf(who, state.date) < 16) mods.push({ source: `${who.name} (young)`, value: -1 });

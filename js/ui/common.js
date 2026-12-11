@@ -7,6 +7,7 @@ import { predictChance } from '../rules/checks.js';
 import { relationOf } from '../rules/relations.js';
 import { bandOf, BAND_SYMBOL } from '../rules/bands.js';
 import { canTalk } from '../rules/interactions.js';
+import { testers } from '../rules/events.js';
 
 export function statusBar(state) {
   const r = state.resources;
@@ -45,7 +46,7 @@ export function nav() {
 // A <select> of adults aboard, showing each person's chance; defaults to the best.
 // `preferred` (e.g. the {crew} an option names) is selected instead of the best when given.
 export function whoPicker(state, content, { attribute, difficulty, action = 'any' }, preferred = null) {
-  const people = aboard(state).filter((c) => ageOf(c, state.date) >= 16 || c.id === state.pilotId);
+  const people = testers(state, content, preferred);
   const chance = (c) => predictChance(state, content, { whoId: c.id, attribute, difficulty, action });
   const best = people.find((c) => c.id === preferred) ?? [...people].sort((a, b) => chance(b) - chance(a))[0];
   const select = el('select', { class: 'who', 'aria-label': 'Who tries it' },

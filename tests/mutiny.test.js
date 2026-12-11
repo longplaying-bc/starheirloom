@@ -105,3 +105,79 @@ test('active sides only count the living aboard; endMutiny remembers it', () => 
   assert.equal(st.mutiny, null);
   assert.ok(st.memories.mutiny);
 });
+
+// ---- Task 2: the mutiny language ----
+import { parseCondition, evaluate } from '../js/content/conditions.js';
+import { parseEffect } from '../js/content/effects.js';
+import { rollCheck } from '../js/rules/checks.js';
+import { testers, chooseOption, eligible } from '../js/rules/events.js';
+
+function midMutiny() {
+  const st = crewOf(3);
+  set(st, 'a', st.pilotId, -8); set(st, 'b', st.pilotId, -1); set(st, 'c', st.pilotId, 5);
+  st.mutiny = { leaderId: 'a', mutineers: ['a', 'b'], loyal: ['c'], neutral: [], retakePending: false };
+  return st;
+}
+
+test('mutiny conditions and effects parse', () => {
+  assert.deepEqual(parseCondition('mutineers outnumber loyal'), { type: 'outnumber', who: 'mutineers' });
+  assert.deepEqual(parseCondition('loyal outnumber mutineers'), { type: 'outnumber', who: 'loyal' });
+  assert.deepEqual(parseCondition('crew is a mutineer'), { type: 'mutineer', who: 'crew', negate: false });
+  assert.deepEqual(parseCondition('target is not a mutineer'), { type: 'mutineer', who: 'target', negate: true });
+  assert.deepEqual(parseCondition('mutineers >= 3'), { type: 'mutineers', op: '>=', value: 3 });
+  assert.ok(parseCondition('mutineers outnumber').error);
+  assert.deepEqual(parseEffect('mutineers leave'), { type: 'mutineersLeave' });
+  assert.deepEqual(parseEffect('mutineers die'), { type: 'mutineersDie' });
+  assert.deepEqual(parseEffect('forgive mutineers'), { type: 'forgiveMutineers' });
+});
+test('mutiny conditions read the living sides', () => {
+  const st = midMutiny();
+  const ev = (c, b = {}) => evaluate(parseCondition(c), { state: st, bindings: b, content: none });
+  assert.ok(ev('mutineers outnumber loyal').ok);
+  assert.equal(ev('crew is a mutineer').bindings.crew, 'a');
+  assert.ok(!ev('crew is a mutineer', { crew: 'c' }).ok);
+  assert.ok(!ev('mutineers >= 3').ok);
+  kill(st, 'b', 'test');
+  assert.ok(!ev('mutineers outnumber loyal').ok);
+  st.mutiny = null;
+  assert.ok(!ev('loyal outnumber mutineers').ok);
+});
+test('tests during a mutiny count the loyal and the mutineers', () => {
+  const st = midMutiny();
+  const mods = rollCheck(fixedRandom(0), st, none, { whoId: st.pilotId, attribute: 'charm', difficulty: 3, action: 'any' }).modifiers;
+  assert.deepEqual(mods.filter((m) => /Loyal|Mutineers/.test(m.source)), [{ source: 'Loyal crew', value: 1 }, { source: 'Mutineers', value: -1 }]);
+  st.captivity = { captor: 'mutineers' };
+  assert.ok(!rollCheck(fixedRandom(0), st, none, { whoId: st.pilotId, attribute: 'charm', difficulty: 3, action: 'any' }).modifiers.some((m) => /Loyal|Mutineers/.test(m.source)));
+});
+test('during a mutiny only the captain and the loyal may try', () => {
+  const st = midMutiny();
+  assert.deepEqual(testers(st, none).map((c) => c.id).sort(), [st.pilotId, 'c'].sort());
+});
+test('mutiny outcomes', () => {
+  let st = midMutiny();
+  chooseOneEffect(st, 'forgive mutineers');
+  assert.equal(st.characters.a.relations[st.pilotId], -2);
+  assert.equal(st.characters.b.relations[st.pilotId], -1);
+  assert.equal(st.mutiny, null); assert.ok(st.memories.mutiny);
+  st = midMutiny(); chooseOneEffect(st, 'mutineers leave');
+  assert.deepEqual(st.crew, ['c']);
+  st = midMutiny(); chooseOneEffect(st, 'mutineers die');
+  assert.ok(st.characters.a.died && st.characters.b.died);
+});
+function chooseOneEffect(st, effect) {
+  const content = { ...contentWithEvents({ 'events/mutiny/x.txt': `# X\nplace: mutiny\n\nHi.\n\n* Go\n  - ${effect}\n` }), traits };
+  chooseOption(fixedRandom(0), st, content, { event: content.events.x, bindings: { crew: 'a' } }, 0);
+  return content;
+}
+test('a mutiny event with no outcome still ends the mutiny', () => {
+  const st = midMutiny();
+  chooseOneEffect(st, 'relation crew pilot +1');
+  assert.equal(st.mutiny, null);
+});
+test('{target} in a mutiny event is one of the loyal', () => {
+  const st = midMutiny();
+  const content = { ...contentWithEvents({ 'events/mutiny/t.txt': '# T\nplace: mutiny\n\n{target} stands by you.\n\n* Go\n  - relation target pilot +1\n' }), traits };
+  assert.equal(eligible(fixedRandom(0), st, content, content.events.t, 'mutiny', { crew: 'a' }).target, 'c');
+  st.mutiny.loyal = [];
+  assert.equal(eligible(fixedRandom(0), st, content, content.events.t, 'mutiny', { crew: 'a' }), null);
+});

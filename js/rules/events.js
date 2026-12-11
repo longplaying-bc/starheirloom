@@ -9,6 +9,7 @@ import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
 import { makePromise, keepPromise } from './promises.js';
 import { pronoun } from './gender.js';
+import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers } from './mutiny.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
 const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance', 'mutiny', 'prison', 'retake']);
@@ -30,7 +31,8 @@ function bindPeople(random, state, content, event, bindings) {
     b.crew = random.pick(adults).id;
   }
   if (!b.target && uses(event, 'target')) {
-    const others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
+    let others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
+    if (state.mutiny && !state.captivity) { const loyal = activeSides(state).loyal; others = others.filter((c) => loyal.includes(c.id)); }
     if (!others.length) return null;
     const tests = targetTests(event);
     const fitting = others.filter((c) => tests.some((t) => evaluate(t, { state, bindings: { ...b, target: c.id }, content }).ok));
@@ -92,8 +94,17 @@ export function visibleOptions(event, state, bindings, content) {
 }
 
 // Who is best at a test: the pilot or an adult aboard with the highest chance.
+// Who may take a test right now: in prison only the captain (and a {crew} the option names);
+// during a mutiny the captain and the loyal; otherwise the captain and the adults aboard.
+export function testers(state, content, namedId = null) {
+  const pilot = state.characters[state.pilotId];
+  if (state.captivity) return [pilot, ...(namedId && namedId !== pilot.id && alive(state.characters[namedId]) ? [state.characters[namedId]] : [])];
+  if (state.mutiny) return [pilot, ...activeSides(state).loyal.map((id) => state.characters[id])];
+  return aboard(state).filter((c) => ageOf(c, state.date) >= 16 || c.id === state.pilotId);
+}
+
 export function bestFor(state, content, attribute, action = 'any', difficulty = 0) {
-  const people = aboard(state).filter((c) => ageOf(c, state.date) >= 16);
+  const people = testers(state, content);
   let best = people[0];
   for (const c of people) {
     if (predictChance(state, content, { whoId: c.id, attribute, difficulty, action }) > predictChance(state, content, { whoId: best.id, attribute, difficulty, action })) best = c;
@@ -160,6 +171,9 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       return null;
     case 'promise': return makePromise(state, bindings.crew, e.key, e.months);
     case 'keepPromise': return keepPromise(state, bindings.crew, e.key);
+    case 'mutineersLeave': return mutineersLeave(state);
+    case 'mutineersDie': return mutineersDie(state);
+    case 'forgiveMutineers': return forgiveMutineers(state);
     case 'clue': return revealClue(state, state.location);
     case 'chronicle': log(state, fillText(e.text, state, bindings), 'chronicle'); return null;
     case 'recruit': {
@@ -201,5 +215,7 @@ export function chooseOption(random, state, content, { event, bindings }, index,
   run(option.effects);
   const result = check ? (check.success ? option.success : option.failure) : (option.success ?? null);
   if (result) { text = fillText(result.text, state, bindings); run(result.effects); }
+  // A mutiny event that forgot to say how it ends: the moment passes.
+  if (event.place.includes('mutiny') && state.mutiny && !state.captivity) endMutiny(state);
   return { text, check, applied, next };
 }

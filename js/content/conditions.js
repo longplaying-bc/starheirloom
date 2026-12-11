@@ -3,6 +3,7 @@ import { key } from '../core/key.js';
 import { ageOf } from '../core/time.js';
 import { isLoyal, relationOf, areRelatives } from '../rules/relations.js';
 import { inBand } from '../rules/bands.js';
+import { activeSides } from '../rules/sides.js';
 
 export const RESOURCES = ['credits', 'fuel', 'supplies', 'spares', 'cargo', 'hull'];
 const OP = '(>=|<=|>|<|=)';
@@ -26,6 +27,9 @@ const rules = [
   [/^pilot not in romance$/i, () => ({ type: 'romance', negate: true })],
   [/^crew broke promise (.+)$/i, (m) => ({ type: 'brokePromise', key: key(m[1]) })],
   [/^promised (.+)$/i, (m) => ({ type: 'promised', key: key(m[1]) })],
+  [/^(mutineers outnumber loyal|loyal outnumber mutineers)$/i, (m) => ({ type: 'outnumber', who: m[1].toLowerCase().split(' ')[0] })],
+  [/^(crew|target) is (not )?a mutineer$/i, (m) => ({ type: 'mutineer', who: m[1].toLowerCase(), negate: !!m[2] })],
+  [new RegExp(`^mutineers\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'mutineers', op: m[1], value: Number(m[2]) })],
   [/^(pilot|crew|target) is (not )?(a man|a woman|nonbinary)$/i, (m) => ({ type: 'gender', who: m[1].toLowerCase(), gender: m[3].toLowerCase().replace(/^a /, ''), negate: !!m[2] })],
   [/^crew is (not )?family$/i, (m) => ({ type: 'family', negate: !!m[1] })],
   [/^crew is loyal$/i, () => ({ type: 'loyal' })],
@@ -137,6 +141,18 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       const partner = aboardCrew(state).find((c) => pilot?.bonds[c.id] === cond.bond);
       if (!partner || (bindings.crew && bindings.crew !== partner.id)) return no;
       return yes({ ...bindings, crew: partner.id });
+    }
+    case 'outnumber': {
+      if (!state.mutiny) return no;
+      const s = activeSides(state);
+      const [a, b] = cond.who === 'mutineers' ? [s.mutineers, s.loyal] : [s.loyal, s.mutineers];
+      return a.length > b.length ? yes() : no;
+    }
+    case 'mutineers': return state.mutiny && compare(activeSides(state).mutineers.length, cond.op, cond.value) ? yes() : no;
+    case 'mutineer': {
+      if (!state.mutiny) return no;
+      const ids = activeSides(state).mutineers;
+      return withRoles([cond.who], { state, bindings, random }, (id) => alive(state.characters[id(cond.who)]) && ids.includes(id(cond.who)) !== cond.negate);
     }
     default: return no;
   }
