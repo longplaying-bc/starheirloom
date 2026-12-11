@@ -1,0 +1,78 @@
+# Heirs of the Stars
+
+A text-based roguelike about a family, a battered ship, and a treasure that may take
+generations to find. Each captain lives one life — tragic, funny, heroic — and when
+they die, a child or a loyal crew member takes the helm, keeping the ship, the clues
+and the family name.
+
+## Playing
+
+- **Online:** once published, the game lives at `https://<your-user>.github.io/<repo>/`.
+- **On your computer:** install [Node.js](https://nodejs.org), then in this folder run
+  `node tools/server.js` and open http://localhost:8080.
+
+The game saves itself in the browser after every action. There is one save per
+dynasty and no going back. To continue on another computer, use **Export save file**
+on the title screen and **Import save file** on the other machine.
+
+## Writing events (no programming needed)
+
+Everything the game says lives in plain text files in `content/`:
+
+| Folder | What |
+|---|---|
+| `content/events/` | the stories (one file per event) |
+| `content/traits/` | character traits |
+| `content/parts/` | ship parts |
+| `content/enemies/` | things you fight |
+| `content/places/` | kinds of stops and their names |
+| `content/names/` | names for people and ships |
+
+The full format is in `.claude/skills/write-event/format.md`. A complete example:
+`content/events/station/old-debt.txt`.
+
+### The easy way: ask Claude
+Open this project with Claude Code and describe your event however you like, in
+English or Portuguese:
+
+> escreve esse evento: Nome do evento - Dívida antiga / estação espacial / ativa quando
+> um tripulante tem o traço Ex-contrabandista ou apostador / texto: um homem mal-encarado
+> com olho biônico bloqueia a rampa… / opções: pagar a dívida - tripulante fica mais leal…
+
+Claude will ask about anything unclear (how much is "X"?), write the file, check it,
+and tell you how to try it.
+
+### Editing directly on GitHub
+1. Open the file on github.com and click the pencil icon.
+2. Make your change and click **Commit changes**.
+3. In about a minute the online game updates by itself.
+4. If you made a mistake, the **Actions** tab shows a red ✗ with the file, the line
+   and what's wrong (e.g. `trait "Gamblr" doesn't exist — did you mean "Gambler"?`).
+   The online game keeps the last working version until you fix it.
+
+### Trying your event
+Add `?author` to the game address (e.g. `http://localhost:8080/?author`). The author
+tools list any problems, show every event, and let you set the crew's traits, the
+captain's age, credits and memories, then **Run this event**. Nothing there touches
+your real save.
+
+## Art and music
+
+Art is optional: anything missing shows a placeholder box with the file name it expects.
+Use small pixel-art PNGs (they're scaled up crisply), 128×128 pixels shown:
+
+| What | File |
+|---|---|
+| a kind of stop | `art/places/<type>.png` — `station`, `planet`, `moon`, `merchant_ship`, `ruin`, `asteroids` |
+| an event | `art/events/<event file name>.png` — e.g. `art/events/old-debt.png` |
+| an enemy | `art/enemies/<name>.png` — e.g. `art/enemies/thug.png`, `art/enemies/pirate_cutter.png` |
+
+Music loops by situation: `audio/place.mp3`, `audio/travel.mp3`, `audio/combat.mp3`,
+`audio/death.mp3`. Missing files are simply silent.
+
+## For developers
+
+- `npm test` — rule and content tests (Node 22, no dependencies)
+- `npm run verify` — check all content files
+- `npm run smoke` — browser smoke test (needs Playwright)
+- Design: `docs/design/`, implementation plan: `docs/superpowers/plans/`
