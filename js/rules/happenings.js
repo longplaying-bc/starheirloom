@@ -7,6 +7,7 @@ import { relationOf, isLoyal, adjustRelation, setBond, areRelatives } from './re
 import { inBand } from './bands.js';
 import { pickEvent } from './events.js';
 import { log, leaveCrew } from './characters.js';
+import { mutinyChance, mutinySides, mutinyFallback } from './mutiny.js';
 
 export const CHANCES = { theft: 0.05, fight: 0.08, romance: 0.05, desertion: 0.15 };
 const first = (c) => c.name.split(' ')[0];
@@ -18,6 +19,7 @@ const hasPartner = (state, c) => Object.entries(c.bonds ?? {}).some(([id, b]) =>
 function stillFits(state, content, h) {
   const adults = new Set(adultsAboard(state).map((c) => c.id));
   const c = state.characters[h.crew], t = h.target ? state.characters[h.target] : null;
+  if (h.kind === 'mutiny') return mutinyChance(state, content) > 0;
   if (!adults.has(h.crew) || (h.target && !adults.has(h.target))) return false;
   switch (h.kind) {
     case 'theft': return inBand(relationOf(state, c.id, state.pilotId), 'hates') && !isLoyal(content, c);
@@ -37,10 +39,14 @@ function candidates(state, content) {
   return list.filter((h) => stillFits(state, content, h));
 }
 
+const chanceOf = (state, content, h) => (h.kind === 'mutiny' ? mutinyChance(state, content) : CHANCES[h.kind]);
+
 // Once a month: each possible happening rolls its chance; at most one is queued.
 export function rollHappenings(random, state, content) {
-  if (!alive(state.characters[state.pilotId])) return;
-  const fired = candidates(state, content).filter((h) => random.chance(CHANCES[h.kind]));
+  if (!alive(state.characters[state.pilotId]) || state.captivity || state.mutiny) return;
+  const list = candidates(state, content);
+  if (mutinyChance(state, content) > 0) list.push({ kind: 'mutiny' });
+  const fired = list.filter((h) => random.chance(chanceOf(state, content, h)));
   if (fired.length) (state.queue ??= []).push(random.pick(fired));
 }
 
@@ -81,6 +87,11 @@ export function nextHappening(random, state, content) {
   while (state.queue?.length) {
     const h = state.queue.shift();
     if (!stillFits(state, content, h)) continue;
+    if (h.kind === 'mutiny') {
+      state.mutiny = { ...mutinySides(state, content), retakePending: false };
+      const event = pickEvent(random, state, content, 'mutiny', { crew: state.mutiny.leaderId });
+      return event ?? { text: mutinyFallback(random, state, content) };
+    }
     const initial = h.target ? { crew: h.crew, target: h.target } : { crew: h.crew };
     const event = pickEvent(random, state, content, h.kind, initial);
     if (event) return event;

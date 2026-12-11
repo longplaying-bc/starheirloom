@@ -20,6 +20,8 @@ export function newState(seed) {
     eventsSeen: {},
     talked: [],
     queue: [],
+    mutiny: null,
+    captivity: null,
     lifeLog: [],
     screen: { type: 'title', data: null },
   };
@@ -39,6 +41,8 @@ export function migrateState(state, content = null) {
   if (state.date) state.date.day ??= 0;
   state.talked ??= [];
   state.queue ??= [];
+  state.mutiny ??= null;
+  state.captivity ??= null;
   // Loyalty became part of the relation with the captain.
   const captain = state.characters?.[state.pilotId];
   for (const c of people) {

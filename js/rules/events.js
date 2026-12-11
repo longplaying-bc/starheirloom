@@ -11,7 +11,7 @@ import { makePromise, keepPromise } from './promises.js';
 import { pronoun } from './gender.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
-const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance']);
+const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance', 'mutiny', 'prison', 'retake']);
 const PROMISE_TYPES = /"type":"(promise|keepPromise|promised|brokePromise)"/; // these always act on {crew}
 const uses = (event, who) => {
   const json = JSON.stringify(event);
