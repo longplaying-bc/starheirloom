@@ -1,0 +1,13 @@
+# Sinal de Socorro
+lugar: viagem
+
+Um pedido de socorro repete no rádio, fraco: "...cápsula... oxigênio para dois dias... por favor..."
+
+* Investigar  [teste: Ciência 3]
+  sucesso: É uma cápsula de verdade, com uma sobrevivente muito agradecida.
+    - recrutar
+  falha: A cápsula está vazia. O sinal era isca, e as naves já estão saindo da sombra do asteroide. → combate: piratas
+
+* Ignorar e seguir viagem
+  - {piloto} humor -1
+  O sinal vai sumindo atrás de vocês. Ninguém comenta.

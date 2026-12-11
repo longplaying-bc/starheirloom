@@ -1,0 +1,14 @@
+# O Clandestino Cantor
+lugar: viagem
+peso: 6
+
+Alguém está cantando no porão. Uma voz linda, desafinada nas notas altas. Ninguém na tripulação canta.
+Atrás das caixas, um jovem magro sorri sem graça. "Eu pago a passagem em músicas?"
+
+* Deixar ficar na tripulação
+  - recrutar
+  - crônica: Acolheu um clandestino que cantava no porão.
+
+* Deixá-lo na próxima parada
+  - {piloto} humor +1
+  Ele canta até o fim da viagem. Na despedida, até o mais rabugento aplaude.

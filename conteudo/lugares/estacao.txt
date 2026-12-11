@@ -1,0 +1,6 @@
+# Estação Espacial
+tipo: estação
+ações: comerciar, reparar, recrutar, descansar, explorar
+nomes: Porto Kessa, Anel de Vidro, Estação Tolomeu, Cais Nove, Mercado Suspenso
+
+Aço, neon e gente demais.

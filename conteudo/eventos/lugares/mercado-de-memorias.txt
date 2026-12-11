@@ -1,0 +1,17 @@
+# Mercado de Memórias
+lugar: estação, nave mercante
+
+Uma barraca vende memórias engarrafadas: "Primeiro Beijo, 40 cr.", "Pôr do Sol em Varda, 25 cr.", "Medo de Altura (usado), grátis".
+
+* Comprar um pôr do sol para a tripulação
+  se: créditos >= 25
+  - créditos -25
+  - {piloto} humor +2
+  Por um minuto, todo mundo está em Varda.
+
+* Vender uma lembrança sua  [teste: Vigor 3]
+  sucesso: Você vende uma tarde chuvosa da infância. Nem sente falta.
+    - créditos +80
+  falha: Você vende a lembrança errada. Não lembra qual.
+    - créditos +80
+    - {piloto} ganha traço "Ressentido"

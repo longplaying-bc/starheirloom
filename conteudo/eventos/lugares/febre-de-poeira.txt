@@ -1,0 +1,19 @@
+# Febre de Poeira
+lugar: qualquer
+condição: tripulante idade >= 45
+
+{tripulante} acorda tossindo um pó cinza. Febre de poeira: comum nos velhos portos, ruim nos velhos marinheiros.
+
+* Cuidar com o que tem a bordo  [teste: Ciência 4]
+  sucesso: A febre cede depois de três noites ruins.
+    - tempo +1 semana
+  falha: A febre não cede.
+    - {tripulante} morre
+    - crônica: Perdeu {tripulante} para a febre de poeira.
+
+* Gastar suprimentos para dar repouso total
+  se: suprimentos >= 3
+  - suprimentos -3
+  - tempo +2 semanas
+  - {tripulante} Vigor -1
+  {tripulante} sobrevive, mas nunca mais sobe uma escada sem parar no meio.

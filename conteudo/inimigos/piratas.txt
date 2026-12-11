@@ -1,0 +1,10 @@
+# Piratas de Kessa
+casco: 8
+dano: 2
+escudo: 1
+intenções: atirar, abordar, atirar, carregar
+recompensa: créditos +150
+recompensa: reposição +1
+negociável: sim
+
+Bandeira pintada à mão e canhões nada amadores.

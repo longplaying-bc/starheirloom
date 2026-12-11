@@ -1,0 +1,23 @@
+# Os Piratas Cobram
+lugar: viagem, estação
+condição: lembra favor_aos_piratas
+peso: 15
+
+A mesma bandeira pintada à mão. "Lembram do reboque? Precisamos que vocês levem uma caixa até a próxima parada. Não abram."
+
+* Levar a caixa sem perguntas
+  - esquecer: favor_aos_piratas
+  - créditos +50
+  A caixa faz tic-tac a viagem inteira. Ninguém dorme.
+
+* Abrir a caixa  [teste: Técnica 3]
+  sucesso: Dentro, um mapa estelar roubado. Vocês copiam antes de entregar.
+    - esquecer: favor_aos_piratas
+    - pista
+  falha: A caixa estava armada.
+    - esquecer: favor_aos_piratas
+    - casco -2
+
+* Recusar o favor
+  - esquecer: favor_aos_piratas
+  → combate: piratas

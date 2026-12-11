@@ -1,0 +1,22 @@
+# Noite de Cartas
+lugar: qualquer
+condição: tripulante com traço Apostador ou Charmoso
+
+{tripulante} espalha as cartas na mesa do refeitório e olha para {piloto} com um sorriso torto.
+"Valendo o turno de limpeza. Ou alguma coisa mais interessante."
+
+* Jogar e flertar de volta
+  - romance {piloto} {tripulante}
+  - crônica: Uma noite de cartas virou outra coisa com {tripulante}.
+  Ninguém lembra quem ganhou.
+
+* Jogar valendo créditos  [teste: Lábia 4]
+  sucesso: Você limpa a mesa.
+    - créditos +60
+    - relação {piloto} {tripulante} +1
+  falha: {tripulante} limpa a mesa e o seu bolso.
+    - créditos -60
+    - relação {piloto} {tripulante} +1
+
+* Recusar e ir dormir
+  - relação {piloto} {tripulante} -1

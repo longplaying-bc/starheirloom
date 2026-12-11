@@ -1,0 +1,5 @@
+# Imprudente
+bônus: Pilotagem +1 em fugir
+opõe: Covarde, Obsessivo
+
+Primeiro acelera, depois pergunta.

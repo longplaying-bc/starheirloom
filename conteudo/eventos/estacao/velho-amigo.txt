@@ -1,0 +1,17 @@
+# Um Velho Amigo
+lugar: qualquer
+condição: lembra divida_paga
+único: sim
+
+Uma nave encosta e o rádio chia. É o homem do olho biônico, quase simpático.
+"Vocês pagaram quando ninguém paga. Isso vale alguma coisa por aqui."
+
+* Aceitar o presente
+  - combustível +3
+  - créditos +100
+  Ele manda um barril de combustível e um envelope sem remetente.
+
+* Pedir informação em vez de presente
+  - pista
+  - crônica: Trocou um favor antigo por uma pista do tesouro.
+  "Ouvi falar de umas coordenadas. Não me pergunte de quem."

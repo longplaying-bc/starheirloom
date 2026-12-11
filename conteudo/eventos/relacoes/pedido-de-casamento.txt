@@ -1,0 +1,16 @@
+# O Pedido
+lugar: qualquer
+condição: tripulante em romance
+
+{tripulante} aparece na cabine com uma aliança feita de um parafuso polido.
+"A gente pode morrer amanhã. Então eu prefiro morrer casado."
+
+* Aceitar
+  - casamento {piloto} {tripulante}
+  - {tripulante} lealdade +3
+  - crônica: Casou-se com {tripulante} numa cerimônia improvisada no porão.
+  A tripulação improvisa uma festa com as últimas garrafas boas.
+
+* Pedir mais tempo
+  - relação {piloto} {tripulante} -2
+  {tripulante} guarda o parafuso no bolso. "Tá. Mais tempo."

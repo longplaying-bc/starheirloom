@@ -1,0 +1,17 @@
+# O Cofre Selado
+lugar: pista
+
+No meio dos escombros, um cofre de liga militar, ainda lacrado. Na tampa, gravado à mão: o mesmo símbolo do mapa do tesouro.
+
+* Abrir com cuidado  [teste: Técnica 4]
+  sucesso: A trava cede com um clique satisfatório.
+    - pista
+  falha: Um alarme antigo dispara, e algo desperta lá fora. → combate: drone-de-guerra
+
+* Explodir a tampa
+  se: reposição >= 1
+  - reposição -1
+  - casco -1
+  - pista
+  - {tripulante} ferido
+  Funciona. Mais ou menos. Os estilhaços acertam {tripulante}.

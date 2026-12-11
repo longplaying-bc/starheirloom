@@ -1,0 +1,6 @@
+# Escudo Remendado
+encaixe: escudo
+efeito: escudo +1
+preço: 90
+
+Segura um tiro. Talvez dois, se pedir com jeito.

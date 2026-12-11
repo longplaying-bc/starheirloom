@@ -1,0 +1,6 @@
+# Nave Mercante
+tipo: nave mercante
+ações: comerciar, explorar
+nomes: Caravana Ossik, A Barganha, Mãe dos Fretes
+
+Um bazar que nunca para no mesmo lugar.

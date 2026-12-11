@@ -1,0 +1,6 @@
+# Escudo Defletor
+encaixe: escudo
+efeito: escudo +2
+preço: 260
+
+Tecnologia militar de verdade. Ninguém pergunta de onde veio.

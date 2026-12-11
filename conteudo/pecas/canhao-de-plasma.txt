@@ -1,0 +1,6 @@
+# Canhão de Plasma
+encaixe: arma
+efeito: dano 3
+preço: 220
+
+Brilha num azul bonito antes de derreter as coisas.

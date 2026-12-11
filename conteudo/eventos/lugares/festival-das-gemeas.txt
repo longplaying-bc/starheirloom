@@ -1,0 +1,14 @@
+# Festival das Gêmeas
+lugar: lua
+
+Uma vez por ano as duas luas se alinham e a colônia inteira dança na poeira prateada.
+
+* Dançar até o amanhecer
+  - tempo +1 semana
+  - {piloto} humor +2
+  - crônica: Dançou no Festival das Gêmeas.
+
+* Vender bebida para os dançarinos
+  se: carga >= 2
+  - carga -2
+  - créditos +120

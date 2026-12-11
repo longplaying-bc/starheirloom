@@ -1,0 +1,14 @@
+# Mentor Improvável
+lugar: qualquer
+condição: tripulante idade >= 50
+
+{tripulante} chama {piloto} até a cabine de pilotagem, de madrugada. "Você pilota como quem foge. Senta aí. Vou te ensinar a pilotar como quem chega."
+
+* Aprender
+  - tempo +2 semanas
+  - {piloto} Pilotagem +1
+  - relação {piloto} {tripulante} +2
+  - crônica: Aprendeu a pilotar de verdade com {tripulante}.
+
+* Agradecer, mas recusar
+  - {tripulante} humor -1

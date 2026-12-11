@@ -1,0 +1,6 @@
+# Tanque Auxiliar
+encaixe: util
+efeito: combustível +4
+preço: 110
+
+Mais longe, mais devagar para encher.

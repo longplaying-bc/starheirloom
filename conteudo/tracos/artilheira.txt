@@ -1,0 +1,4 @@
+# Artilheira
+bônus: Combate +1 em atirar
+
+Mira boa, paciência curta.

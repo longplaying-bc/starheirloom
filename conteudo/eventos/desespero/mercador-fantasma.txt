@@ -1,0 +1,18 @@
+# O Mercador Fantasma
+lugar: desespero
+
+Uma nave sem luzes encosta. Um vulto de capuz oferece combustível e não quer créditos.
+"Uma peça da sua nave. Qualquer uma. Eu escolho."
+
+* Aceitar
+  - quebrar peça aleatória
+  - combustível +4
+  - suprimentos +3
+  - crônica: Fez negócio com o Mercador Fantasma.
+  Quando vocês olham de novo, a nave dele não está mais lá.
+
+* Recusar e esperar outra ajuda
+  - tempo +1 mês
+  - combustível +1
+  - suprimentos +1
+  Um mês à deriva até um cargueiro passar e jogar um barril por pena.

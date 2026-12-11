@@ -1,0 +1,20 @@
+# Destroço à Deriva
+lugar: asteroides, ruína
+
+Uma nave de carga partida ao meio gira devagar entre as pedras. As luzes de emergência ainda piscam.
+
+* Saquear com cuidado  [teste: Técnica 3]
+  sucesso: Vocês saem com o que interessa.
+    - ganhar peça Tanque Auxiliar
+    - reposição +1
+  falha: Algo se solta e bate no casco.
+    - casco -1
+    - reposição +1
+
+* Procurar sobreviventes
+  - tempo +1 semana
+  - recrutar
+  Um engenheiro meio congelado e muito grato.
+
+* Deixar em paz
+  Há coisas que é melhor não acordar.
