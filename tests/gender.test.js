@@ -20,13 +20,16 @@ test('names are read from men, women and neutral files', async () => {
   assert.deepEqual(c.names, names);
 });
 test('people are men or women, half and half; names come from their own list', () => {
-  const count = { man: 0, woman: 0 };
+  const count = { man: 0, woman: 0, neutralName: 0 };
   for (let seed = 1; seed < 400; seed++) {
     const c = createCharacter(createRandom(seed), content, { age: 30 }, { year: 3100, month: 1 });
     count[c.gender]++;
+    if (c.name === 'Wren') { count.neutralName++; continue; }
     assert.equal(c.name, c.gender === 'man' ? 'Bram' : 'Kara', `${c.gender} named ${c.name}`);
   }
   assert.equal(count.man + count.woman, 399);
+  // about one in four men and women get a neutral name
+  assert.ok(count.neutralName > 60 && count.neutralName < 140, JSON.stringify(count));
   assert.ok(count.man > 150 && count.woman > 150, JSON.stringify(count));
   assert.equal(createCharacter(createRandom(1), content, { age: 30, gender: 'woman' }, { year: 3100, month: 1 }).gender, 'woman');
 });
@@ -36,7 +39,7 @@ test('neutral names are kept for later (nonbinary people, e.g. aliens)', () => {
 test('the player chooses the captain\'s gender', () => {
   const st = newDynasty(7, content, 'Vorn', { gender: 'woman' });
   assert.equal(st.characters[st.pilotId].gender, 'woman');
-  assert.equal(st.characters[st.pilotId].name, 'Kara Vorn');
+  assert.match(st.characters[st.pilotId].name, /^(Kara|Wren) Vorn$/);
 });
 test('pronouns in text follow each person\'s gender', () => {
   const st = testState();

@@ -26,7 +26,7 @@ Everything the game says lives in plain text files in `content/`:
 | `content/parts/` | ship parts |
 | `content/enemies/` | things you fight |
 | `content/places/` | kinds of stops and their names |
-| `content/names/` | names: `women.txt`, `men.txt`, `ships.txt` (`neutral.txt` is kept for later, e.g. aliens) |
+| `content/names/` | names: `women.txt`, `men.txt`, `neutral.txt` (about 1 in 4 men and women get one), `ships.txt` |
 
 The full format is in `.claude/skills/write-event/format.md`. A complete example:
 `content/events/station/old-debt.txt`.

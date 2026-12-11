@@ -1,6 +1,6 @@
 // Gender: which name list a person's name comes from, and the pronouns events use ({crew:he}).
 export const GENDERS = ['man', 'woman', 'nonbinary'];
-// For now people are born men or women, half and half. Nonbinary and neutral names are kept for later (aliens?).
+// For now people are born men or women, half and half; some get neutral names. Nonbinary is kept for later (aliens?).
 const WEIGHTS = { man: 0.5, woman: 0.5, nonbinary: 0 };
 
 export const PRONOUNS = {
@@ -17,10 +17,15 @@ export function rollGender(random) {
   return 'nonbinary';
 }
 
-// A first name from the person's own list: men.txt, women.txt, or neutral.txt for nonbinary people.
+// How often a man or a woman gets a name from neutral.txt instead of their own list.
+const NEUTRAL_NAME_CHANCE = 0.25;
+
+// A first name: men.txt or women.txt (sometimes neutral.txt), or neutral.txt for nonbinary people.
 export function pickName(random, names, gender) {
   const list = (k) => names?.[k] ?? [];
-  let pool = list(gender === 'man' ? 'men' : gender === 'woman' ? 'women' : 'neutral');
+  let key = gender === 'man' ? 'men' : gender === 'woman' ? 'women' : 'neutral';
+  if (key !== 'neutral' && list('neutral').length && random.next() < NEUTRAL_NAME_CHANCE) key = 'neutral';
+  let pool = list(key);
   if (!pool.length) pool = list('people');
   return pool.length ? random.pick(pool) : 'Nobody';
 }

@@ -68,8 +68,9 @@ interactions for adults `condition: crew age >= 16`.
 `{pilot}` the captain · `{crew}` a crew member (the one who matched the condition, or a
 random adult aboard) · `{target}` another crew member · `{place}` the current stop.
 
-**Pronouns.** For now everyone is a man or a woman (nonbinary, with `neutral.txt` names, is kept
-for later, e.g. aliens; the column below is ready for it). Write pronouns with the person's role:
+**Pronouns.** For now everyone is a man or a woman; about one in four gets a name from
+`neutral.txt`, so don't guess gender from a name: use the pronouns. (Nonbinary is kept for later, e.g.
+aliens; the column below is ready for it.) Write pronouns with the person's role:
 | Write | man | woman | nonbinary |
 |---|---|---|---|
 | `{crew:he}` | he | she | they |
