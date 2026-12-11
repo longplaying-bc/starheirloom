@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadContent } from '../js/content/loader.js';
+import { buildIndex } from '../tools/build-index.js';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+// Builds an in-memory content folder: { 'traits/gambler.txt': '...' }
+function fakeFiles(files) {
+  const index = { events: [], traits: [], parts: [], places: [], enemies: [], names: [] };
+  for (const path of Object.keys(files)) index[path.split('/')[0]].push(path);
+  const readFile = async (path) => files[path];
+  return [readFile, index];
+}
+const OK_EVENT = (cond = '', body = '  - credits +1') => `# X\nplace: station\n${cond}\nT.\n\n* Ok\n${body}\n`;
+
+test('a misspelled trait suggests the right name', async () => {
+  const c = await loadContent(...fakeFiles({
+    'traits/gambler.txt': '# Gambler\n',
+    'events/x.txt': OK_EVENT('condition: crew has trait Gamblr\n') }));
+  assert.equal(c.errors.length, 1);
+  assert.equal(c.errors[0].file, 'events/x.txt');
+  assert.equal(c.errors[0].line, 3);
+  assert.match(c.errors[0].message, /trait "gamblr" doesn't exist — did you mean "Gambler"\?/i);
+});
+test('an event with errors is left out of the game', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': OK_EVENT('condition: crew has trait Nope\n') }));
+  assert.equal(c.events.x, undefined);
+});
+test('a correct event is loaded', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': OK_EVENT() }));
+  assert.deepEqual(c.errors, []);
+  assert.ok(c.events.x);
+});
+test('combat against a missing enemy is an error', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': OK_EVENT('', '  - → combat: ghost') }));
+  assert.match(c.errors[0].message, /enemy "ghost" doesn't exist/);
+});
+test('jump to a missing event is an error', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': OK_EVENT('', '  - → event: nowhere') }));
+  assert.match(c.errors[0].message, /event "nowhere" doesn't exist/);
+});
+test('gain part that does not exist is an error', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': OK_EVENT('', '  - gain part Laser') }));
+  assert.match(c.errors[0].message, /part "laser" doesn't exist/);
+});
+test('a memory checked but never remembered is a warning', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': OK_EVENT('condition: remembers ghost_debt\n') }));
+  assert.deepEqual(c.errors, []);
+  assert.match(c.warnings[0].message, /ghost_debt/);
+});
+test('sheets and names are loaded', async () => {
+  const c = await loadContent(...fakeFiles({
+    'traits/gambler.txt': '# Gambler\n', 'parts/cannon.txt': '# Old Cannon\nslot: weapon\neffect: damage 2\n',
+    'places/station.txt': '# Station\nactions: trade\nnames: A, B\n', 'enemies/thug.txt': '# Thug\nhull: 5\n',
+    'names/people.txt': 'Ada\nBo\n', 'names/ships.txt': 'Mule\n' }));
+  assert.deepEqual(c.errors, []);
+  assert.ok(c.traits.gambler && c.parts.old_cannon && c.places.station && c.enemies.thug);
+  assert.deepEqual(c.names, { people: ['Ada', 'Bo'], ships: ['Mule'] });
+});
+test('a trait in a sheet clash list that does not exist is an error', async () => {
+  const c = await loadContent(...fakeFiles({ 'traits/a.txt': '# A\nclashes: Cowerd\n', 'traits/coward.txt': '# Coward\n' }));
+  assert.match(c.errors[0].message, /did you mean "Coward"/);
+});
+test('buildIndex lists .txt files by folder', () => {
+  const root = mkdtempSync(join(tmpdir(), 'heirs-'));
+  mkdirSync(join(root, 'events', 'travel'), { recursive: true });
+  mkdirSync(join(root, 'traits'));
+  writeFileSync(join(root, 'events', 'travel', 'a.txt'), '# A');
+  writeFileSync(join(root, 'traits', 'b.txt'), '# B');
+  writeFileSync(join(root, 'traits', 'notes.md'), 'x');
+  const idx = buildIndex(root);
+  assert.deepEqual(idx.events, ['events/travel/a.txt']);
+  assert.deepEqual(idx.traits, ['traits/b.txt']);
+  assert.deepEqual(idx.parts, []);
+});

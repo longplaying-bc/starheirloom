@@ -5,6 +5,22 @@ import { parseEffect, ATTRIBUTES } from './effects.js';
 import { key } from '../core/key.js';
 
 const HEADERS = ['place', 'condition', 'weight', 'unique'];
+// Records what an event refers to (traits, parts, enemies, events, memories) and on which line,
+// so the verifier can point at the exact line when a name doesn't exist.
+export function refsOf(obj) {
+  switch (obj.type) {
+    case 'crewTrait': case 'pilotTrait': return obj.traits.map((id) => ({ kind: 'trait', id }));
+    case 'trait': return [{ kind: 'trait', id: obj.trait }];
+    case 'recruit': return obj.trait ? [{ kind: 'trait', id: obj.trait }] : [];
+    case 'part': return [{ kind: 'part', id: obj.part }];
+    case 'gainPart': return [{ kind: 'part', id: obj.part }];
+    case 'goCombat': return [{ kind: 'enemy', id: obj.id }];
+    case 'goEvent': return [{ kind: 'event', id: obj.id }];
+    case 'memory': return [{ kind: 'remember' in obj ? (obj.remember ? 'memoryWrite' : 'memoryRead') : 'memoryRead', id: obj.key }];
+    default: return [];
+  }
+}
+
 const ARROW = /\s*(→|->)\s*(combat|event)\s*:\s*(.+)$/i;
 
 export function parseEvent(text, file) {
@@ -20,7 +36,8 @@ export function parseEvent(text, file) {
     err(lines[i]?.number ?? 1, 'missing title (a line starting with #)');
     return { event: null, errors };
   }
-  const event = { id, title: lines[i].content.replace(/^#+\s*/, ''), place: ['any'], conditions: [], weight: 10, unique: false, text: '', options: [] };
+  const event = { id, title: lines[i].content.replace(/^#+\s*/, ''), place: ['any'], conditions: [], weight: 10, unique: false, text: '', options: [], refs: [] };
+  const ref = (obj, line) => { for (const r of refsOf(obj)) event.refs.push({ ...r, line }); };
   i++;
 
   // Headers: "key: value" lines until the first blank line.
@@ -33,7 +50,7 @@ export function parseEvent(text, file) {
     if (name === 'place') event.place = value.split(',').map((p) => key(p)).filter(Boolean);
     else if (name === 'condition') {
       const c = parseCondition(value);
-      if (c.error) err(l.number, c.error); else event.conditions.push(c);
+      if (c.error) err(l.number, c.error); else { event.conditions.push(c); ref(c, l.number); }
     } else if (name === 'weight') {
       const w = Number(value);
       if (!(w > 0)) err(l.number, `weight must be a positive number, got "${value}"`); else event.weight = w;
@@ -56,7 +73,7 @@ export function parseEvent(text, file) {
   };
   const addEffect = (l, phrase, target) => {
     const e = parseEffect(phrase);
-    if (e.error) err(l.number, e.error); else target.push(e);
+    if (e.error) err(l.number, e.error); else { target.push(e); ref(e, l.number); }
   };
   const splitArrow = (l, textPart, effects) => {
     const m = textPart.match(ARROW);
@@ -97,7 +114,7 @@ export function parseEvent(text, file) {
     const im = l.content.match(/^if\s*:\s*(.+)$/i);
     if (im) {
       const c = parseCondition(im[1]);
-      if (c.error) err(l.number, c.error); else option.showIf.push(c);
+      if (c.error) err(l.number, c.error); else { option.showIf.push(c); ref(c, l.number); }
       continue;
     }
     if (l.content.startsWith('-') && !l.content.startsWith('->')) {
