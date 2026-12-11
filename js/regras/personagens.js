@@ -80,6 +80,12 @@ function passarMes(rng, estado, conteudo) {
     if (anos > 50 && p.nascimento.mes === estado.data.mes && (anos - 50) % 10 === 0) p.atributos.vigor = limitar(p.atributos.vigor - 1);
     if (anos >= 100 || (anos > 50 && rng.chance((anos - 50) * 0.0015))) textos.push(matar(estado, p.id, 'velhice'));
   }
+  const piloto = estado.personagens[estado.pilotoId];
+  if (estado.memorias.regencia && vivo(piloto) && idade(piloto, estado.data) >= IDADE_ADULTA) {
+    delete estado.memorias.regencia;
+    textos.push(`${piloto.nome} atingiu a maioridade e assume o comando de fato.`);
+    marcar(estado, `${piloto.nome} atingiu a maioridade e assumiu o comando de fato.`);
+  }
   // Casais casados a bordo podem ter filhos.
   for (const a of aBordo(estado)) {
     for (const [bId, tipo] of Object.entries(a.estados)) {
