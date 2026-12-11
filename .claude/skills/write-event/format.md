@@ -18,7 +18,7 @@ A man with a bionic eye blocks the ramp.    ← the story text (any length)
 
 * Pay the debt                              ← an option starts with *
   - credits -300                            ← effects start with -
-  - {crew} loyalty +2
+  - relation {crew} {pilot} +2
   - remember: debt_paid
 
 * Pretend not to know him  [test: Charm 4]  ← an option with a skill test
