@@ -21,6 +21,7 @@ const rules = [
   [new RegExp(`^${WHO}\\s+(${STATS.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'stat', who: m[1].toLowerCase(), field: m[2].toLowerCase(), delta: Number(m[3]) })],
   [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+"?([^"]+)"?$`, 'i'), (m) => ({ type: 'trait', who: m[1].toLowerCase(), trait: key(m[3]), gain: m[2].toLowerCase() === 'gains' })],
   [new RegExp(`^${WHO}\\s+wounded$`, 'i'), (m) => ({ type: 'wound', who: m[1].toLowerCase() })],
+  [new RegExp(`^${WHO}\\s+leaves$`, 'i'), (m) => ({ type: 'leave', who: m[1].toLowerCase() })],
   [new RegExp(`^${WHO}\\s+dies$`, 'i'), (m) => ({ type: 'die', who: m[1].toLowerCase() })],
   [new RegExp(`^relation\\s+${ANY_WHO}\\s+${ANY_WHO}\\s+${N}$`, 'i'), (m) => ({ type: 'relation', a: m[1].toLowerCase(), b: m[2].toLowerCase(), delta: Number(m[3]) })],
   [new RegExp(`^(romance|marry)\\s+${ANY_WHO}\\s+${ANY_WHO}$`, 'i'), (m) => ({ type: m[1].toLowerCase(), a: m[2].toLowerCase(), b: m[3].toLowerCase() })],

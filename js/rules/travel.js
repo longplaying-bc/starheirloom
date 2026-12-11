@@ -4,6 +4,7 @@ import { passTime, createCharacter, aboard, log } from './characters.js';
 import { shipStats, repairHull, partRisks } from './ship.js';
 import { distanceBetween, revealClue } from './world.js';
 import { pickEvent } from './events.js';
+import { rollDesertion } from './happenings.js';
 
 export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
 
@@ -40,6 +41,7 @@ export function travel(random, state, content, stopId) {
   state.location = stopId;
   state.world.stops[stopId].visited = true;
   state.talked = [];
+  rollDesertion(random, state, content);
   for (const s of Object.values(state.world.stops)) { delete s.recruits; }
   const travelEvent = random.chance(0.35) ? pickEvent(random, state, content, 'travel') : null;
   return { travelEvent, messages };

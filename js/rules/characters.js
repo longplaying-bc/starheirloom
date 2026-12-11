@@ -3,6 +3,7 @@ import { ageOf } from '../core/time.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation } from './relations.js';
 import { checkPromises } from './promises.js';
+import { rollHappenings } from './happenings.js';
 
 export { ageOf };
 let counter = 0;
@@ -58,6 +59,15 @@ export function log(state, text, kind = 'other') {
   state.lifeLog.push({ date: { year: state.date.year, month: state.date.month }, text, kind });
 }
 
+// Someone leaves the crew and stays behind at the current stop.
+export function leaveCrew(state, id, chronicle) {
+  const c = state.characters[id];
+  if (!alive(c)) return;
+  c.whereabouts = state.location;
+  state.crew = state.crew.filter((x) => x !== id);
+  log(state, chronicle ?? `${c.name} left the crew at ${state.world.stops[state.location]?.name ?? 'a stop'}.`, 'chronicle');
+}
+
 export function kill(state, id, cause) {
   const c = state.characters[id];
   if (!alive(c)) return;
@@ -109,6 +119,7 @@ function monthTick(random, state, content, messages) {
       messages.push(`${c.name} died of old age.`);
     }
   }
+  rollHappenings(random, state, content);
 }
 
 // Advances the calendar week by week; once per month people age, bond, are born and die.

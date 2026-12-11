@@ -1,0 +1,99 @@
+// Things the crew does on their own: steal, desert, fight, fall in love.
+// The game decides when and who; the author writes what happens (place: theft, desertion, fight, romance).
+// With nothing written, a short fallback here does the job.
+import { aboardCrew, alive } from '../content/conditions.js';
+import { ageOf } from '../core/time.js';
+import { relationOf, isLoyal, adjustRelation, setBond } from './relations.js';
+import { inBand } from './bands.js';
+import { pickEvent } from './events.js';
+import { log, leaveCrew } from './characters.js';
+
+export const CHANCES = { theft: 0.05, fight: 0.08, romance: 0.05, desertion: 0.15 };
+const first = (c) => c.name.split(' ')[0];
+const adultsAboard = (state) => aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
+const pairs = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
+const hasPartner = (state, c) => Object.entries(c.bonds ?? {}).some(([id, b]) => (b === 'romance' || b === 'married') && alive(state.characters[id]));
+const relatives = (a, b) => a.parents.includes(b.id) || b.parents.includes(a.id) || a.parents.some((p) => b.parents.includes(p));
+
+// Is this happening still possible right now? (people may have died, left or made up since)
+function stillFits(state, content, h) {
+  const adults = new Set(adultsAboard(state).map((c) => c.id));
+  const c = state.characters[h.crew], t = h.target ? state.characters[h.target] : null;
+  if (!adults.has(h.crew) || (h.target && !adults.has(h.target))) return false;
+  switch (h.kind) {
+    case 'theft': return inBand(relationOf(state, c.id, state.pilotId), 'hates') && !isLoyal(content, c);
+    case 'desertion': return inBand(relationOf(state, c.id, state.pilotId), 'dislikes') && !isLoyal(content, c);
+    case 'fight': return inBand(relationOf(state, c.id, t.id), 'hates');
+    case 'romance': return inBand(relationOf(state, c.id, t.id), 'close') && !hasPartner(state, c) && !hasPartner(state, t) && !relatives(c, t);
+    default: return false;
+  }
+}
+
+function candidates(state, content) {
+  const adults = adultsAboard(state);
+  const list = [
+    ...adults.map((c) => ({ kind: 'theft', crew: c.id })),
+    ...pairs(adults).flatMap(([a, b]) => [{ kind: 'fight', crew: a.id, target: b.id }, { kind: 'romance', crew: a.id, target: b.id }]),
+  ];
+  return list.filter((h) => stillFits(state, content, h));
+}
+
+// Once a month: each possible happening rolls its chance; at most one is queued.
+export function rollHappenings(random, state, content) {
+  if (!alive(state.characters[state.pilotId])) return;
+  const fired = candidates(state, content).filter((h) => random.chance(CHANCES[h.kind]));
+  if (fired.length) (state.queue ??= []).push(random.pick(fired));
+}
+
+// On arriving at a stop: someone who dislikes the captain may leave here.
+export function rollDesertion(random, state, content) {
+  if (!alive(state.characters[state.pilotId])) return;
+  const fired = adultsAboard(state).map((c) => ({ kind: 'desertion', crew: c.id }))
+    .filter((h) => stillFits(state, content, h) && random.chance(CHANCES.desertion));
+  if (fired.length) (state.queue ??= []).push(random.pick(fired));
+}
+
+function fallback(state, h) {
+  const c = state.characters[h.crew], t = h.target ? state.characters[h.target] : null;
+  const stop = state.world.stops[state.location]?.name ?? 'this place';
+  switch (h.kind) {
+    case 'theft':
+      state.resources.credits -= Math.floor(state.resources.credits * 0.25);
+      adjustRelation(state, c.id, state.pilotId, -1);
+      state.memories.theft = { since: { year: state.date.year, month: state.date.month }, about: c.id };
+      return `A quarter of the credits is gone. ${first(c)} won't meet your eyes.`;
+    case 'desertion':
+      leaveCrew(state, c.id, `${c.name} deserted at ${stop}.`);
+      return `${first(c)} is gone at dawn, kit and all. They stay behind at ${stop}.`;
+    case 'fight':
+      c.wounded = true; t.wounded = true;
+      adjustRelation(state, c.id, t.id, -1);
+      return `${first(c)} and ${first(t)} come to blows in the galley. Both need patching up.`;
+    case 'romance':
+      setBond(state, c.id, t.id, 'romance');
+      log(state, `${c.name} and ${t.name} fell for each other.`, 'chronicle');
+      return `${first(c)} and ${first(t)} have stopped pretending. Everyone noticed weeks ago.`;
+    default: return '';
+  }
+}
+
+// Takes the next happening that still fits: a written event if one fits, otherwise the fallback.
+export function nextHappening(random, state, content) {
+  while (state.queue?.length) {
+    const h = state.queue.shift();
+    if (!stillFits(state, content, h)) continue;
+    const initial = h.target ? { crew: h.crew, target: h.target } : { crew: h.crew };
+    const event = pickEvent(random, state, content, h.kind, initial);
+    if (event) return event;
+    return { text: fallback(state, h) };
+  }
+  return null;
+}
+
+// Which screen to really show: a dead captain first, then anything waiting to happen.
+export function screenAfter(state, type) {
+  if (['title', 'end-of-life', 'dynasty'].includes(type)) return type;
+  if (!alive(state.characters[state.pilotId]) && !state.dynasty.ended) return 'end-of-life';
+  if (type === 'place' && state.queue?.length) return 'happening';
+  return type;
+}

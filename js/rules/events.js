@@ -2,7 +2,7 @@
 // and applies the effects of the option the player chose.
 import { evaluate, aboardCrew, alive } from '../content/conditions.js';
 import { ATTRIBUTES } from '../content/effects.js';
-import { createCharacter, passTime, kill, log, aboard, ageOf } from './characters.js';
+import { createCharacter, passTime, kill, log, aboard, ageOf, leaveCrew } from './characters.js';
 import { adjustRelation, setBond } from './relations.js';
 import { breakPart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
@@ -131,6 +131,10 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       return `${first(c.name)} loses ${name}`;
     }
     case 'wound': { const c = person(e.who); if (!alive(c)) return null; c.wounded = true; return `${first(c.name)} is wounded`; }
+    case 'leave': {
+      const c = person(e.who); if (!alive(c) || c.id === state.pilotId) return null;
+      leaveCrew(state, c.id); return `${first(c.name)} leaves the crew`;
+    }
     case 'die': { const c = person(e.who); if (!alive(c)) return null; kill(state, c.id, `died (${source})`); return `${first(c.name)} dies`; }
     case 'relation': adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${first(person(e.a).name)} & ${first(person(e.b).name)}: relation ${signed(e.delta)}`;
     case 'romance': setBond(state, whoId(e.a), whoId(e.b), 'romance'); return `${first(person(e.a).name)} and ${first(person(e.b).name)} fall for each other`;
