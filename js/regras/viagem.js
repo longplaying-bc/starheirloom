@@ -48,7 +48,7 @@ export function acoesDoLugar(estado, conteudo) {
   return acoes;
 }
 
-function eventoPistaPadrao() {
+export function eventoPistaPadrao() {
   return { id: '_pista_padrao', titulo: 'Rastros do Tesouro', lugar: ['pista'], condicoes: [], peso: 1, unico: false,
     texto: 'Entre destroços e registros esquecidos, {piloto} encontra coordenadas riscadas à mão. Alguém esteve aqui procurando a mesma coisa.',
     opcoes: [{ texto: 'Copiar as coordenadas', linha: 0, mostrarSe: [], teste: null, efeitos: [{ tipo: 'pista' }], resultado: 'O mapa fica um pouco menos vazio.', sucesso: null, falha: null }] };
