@@ -1,0 +1,36 @@
+// The effect language used by events ("credits -300", "{crew} gains trait \"Resentful\"", ...).
+import { key } from '../core/key.js';
+import { RESOURCES } from './conditions.js';
+
+export const ATTRIBUTES = ['piloting', 'combat', 'tech', 'charm', 'science', 'vigor'];
+const STATS = ['loyalty', 'mood', ...ATTRIBUTES];
+const WHO = '\\{(pilot|crew|target)\\}';
+const N = '([+-]\\d+)';
+
+const rules = [
+  [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]) })],
+  [new RegExp(`^${WHO}\\s+(${STATS.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'stat', who: m[1].toLowerCase(), field: m[2].toLowerCase(), delta: Number(m[3]) })],
+  [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+"?([^"]+)"?$`, 'i'), (m) => ({ type: 'trait', who: m[1].toLowerCase(), trait: key(m[3]), gain: m[2].toLowerCase() === 'gains' })],
+  [new RegExp(`^${WHO}\\s+wounded$`, 'i'), (m) => ({ type: 'wound', who: m[1].toLowerCase() })],
+  [new RegExp(`^${WHO}\\s+dies$`, 'i'), (m) => ({ type: 'die', who: m[1].toLowerCase() })],
+  [new RegExp(`^relation\\s+${WHO}\\s+${WHO}\\s+${N}$`, 'i'), (m) => ({ type: 'relation', a: m[1].toLowerCase(), b: m[2].toLowerCase(), delta: Number(m[3]) })],
+  [new RegExp(`^(romance|marry)\\s+${WHO}\\s+${WHO}$`, 'i'), (m) => ({ type: m[1].toLowerCase(), a: m[2].toLowerCase(), b: m[3].toLowerCase() })],
+  [/^(remember|forget):\s*(.+)$/i, (m) => ({ type: 'memory', key: key(m[2]), remember: m[1].toLowerCase() === 'remember' })],
+  [/^clue$/i, () => ({ type: 'clue' })],
+  [/^chronicle:\s*(.+)$/i, (m) => ({ type: 'chronicle', text: m[1].trim() })],
+  [/^recruit with trait\s+"?([^"]+)"?$/i, (m) => ({ type: 'recruit', trait: key(m[1]) })],
+  [/^recruit$/i, () => ({ type: 'recruit' })],
+  [/^gain part\s+"?([^"]+)"?$/i, (m) => ({ type: 'gainPart', part: key(m[1]) })],
+  [/^break random part$/i, () => ({ type: 'breakPart' })],
+  [/^time\s+\+?(\d+)\s+(months?|weeks?)$/i, (m) => ({ type: 'time', weeks: Number(m[1]) * (/^month/i.test(m[2]) ? 4 : 1) })],
+  [/^(?:→|->)\s*(combat|event):\s*(.+)$/i, (m) => ({ type: m[1].toLowerCase() === 'combat' ? 'goCombat' : 'goEvent', id: key(m[2]) })],
+];
+
+export function parseEffect(phrase) {
+  const p = phrase.trim().replace(/\s+/g, ' ');
+  for (const [re, build] of rules) {
+    const m = p.match(re);
+    if (m) return build(m);
+  }
+  return { error: `didn't understand the effect "${p}"` };
+}
