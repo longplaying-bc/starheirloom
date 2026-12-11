@@ -230,3 +230,9 @@ Depois: mais galáxias, rivais, facções, mundo que muda com o tempo, mais cont
 - Sintaxe exata do formato de eventos além do exemplo, desde que continue legível para quem não programa e que a skill a domine.
 - Algoritmo de geração do mapa e estrutura interna do código.
 - Layout das telas, contanto que seja simples, legível e use a arte estática.
+
+## 10. Amendment (2026-12-11) — language and simplicity [decided]
+
+- **Everything in English**: game text, content files, event format keywords, code, verifier messages and the author guide. Working title: **Heirs of the Stars**. The author may keep describing events in Portuguese; the "write event" skill converts and translates them into the English format.
+- **Keep it simple and mostly text-based**: screens are text, buttons and static art. The galaxy map is a list of destinations (no drawn map in the first version).
+- The implementation plan (`docs/superpowers/plans/2026-12-11-first-playable-version.md`) supersedes sections 6.2 (format keywords now in English) and 3 (language).
