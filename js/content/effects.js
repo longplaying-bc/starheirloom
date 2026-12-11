@@ -24,6 +24,8 @@ const rules = [
   [new RegExp(`^${WHO}\\s+dies$`, 'i'), (m) => ({ type: 'die', who: m[1].toLowerCase() })],
   [new RegExp(`^relation\\s+${ANY_WHO}\\s+${ANY_WHO}\\s+${N}$`, 'i'), (m) => ({ type: 'relation', a: m[1].toLowerCase(), b: m[2].toLowerCase(), delta: Number(m[3]) })],
   [new RegExp(`^(romance|marry)\\s+${ANY_WHO}\\s+${ANY_WHO}$`, 'i'), (m) => ({ type: m[1].toLowerCase(), a: m[2].toLowerCase(), b: m[3].toLowerCase() })],
+  [/^promise:\s*(.+?)\s+within\s+(\d+)\s+months?$/i, (m) => ({ type: 'promise', key: key(m[1]), months: Number(m[2]) })],
+  [/^keep promise:\s*(.+)$/i, (m) => ({ type: 'keepPromise', key: key(m[1]) })],
   [/^(remember|forget):\s*(.+)$/i, (m) => ({ type: 'memory', key: key(m[2]), remember: m[1].toLowerCase() === 'remember' })],
   [/^clue$/i, () => ({ type: 'clue' })],
   [/^chronicle:\s*(.+)$/i, (m) => ({ type: 'chronicle', text: m[1].trim() })],

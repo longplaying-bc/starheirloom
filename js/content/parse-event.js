@@ -16,6 +16,8 @@ export function refsOf(obj) {
     case 'gainPart': return [{ kind: 'part', id: obj.part }];
     case 'goCombat': return [{ kind: 'enemy', id: obj.id }];
     case 'goEvent': return [{ kind: 'event', id: obj.id }];
+    case 'promise': return [{ kind: 'promiseWrite', id: obj.key }];
+    case 'keepPromise': case 'promised': case 'brokePromise': return [{ kind: 'promiseRead', id: obj.key }];
     case 'memory': return [{ kind: 'remember' in obj ? (obj.remember ? 'memoryWrite' : 'memoryRead') : 'memoryRead', id: obj.key }];
     default: return [];
   }

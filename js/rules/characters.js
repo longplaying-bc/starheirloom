@@ -2,6 +2,7 @@
 import { ageOf } from '../core/time.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation } from './relations.js';
+import { checkPromises } from './promises.js';
 
 export { ageOf };
 let counter = 0;
@@ -65,6 +66,7 @@ export function kill(state, id, cause) {
 }
 
 function monthTick(random, state, content, messages) {
+  messages.push(...checkPromises(state));
   const people = aboard(state);
   // Traits that clash or get along change relations a little every month.
   for (let i = 0; i < people.length; i++) {

@@ -7,10 +7,15 @@ import { adjustRelation, setBond } from './relations.js';
 import { breakPart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
+import { makePromise, keepPromise } from './promises.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
 const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance']);
-const uses = (event, who) => JSON.stringify(event).includes(`{${who}}`) || JSON.stringify(event).includes(`"${who}"`);
+const PROMISE_TYPES = /"type":"(promise|keepPromise|promised|brokePromise)"/; // these always act on {crew}
+const uses = (event, who) => {
+  const json = JSON.stringify(event);
+  return json.includes(`{${who}}`) || json.includes(`"${who}"`) || (who === 'crew' && PROMISE_TYPES.test(json));
+};
 const first = (name) => name.split(' ')[0];
 
 function bindPeople(random, state, event, bindings) {
@@ -138,6 +143,8 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       if (e.remember) state.memories[e.key] = { since: { year: state.date.year, month: state.date.month }, ...(bindings.crew ? { about: bindings.crew } : {}) };
       else delete state.memories[e.key];
       return null;
+    case 'promise': return makePromise(state, bindings.crew, e.key, e.months);
+    case 'keepPromise': return keepPromise(state, bindings.crew, e.key);
     case 'clue': return revealClue(state, state.location);
     case 'chronicle': log(state, fillText(e.text, state, bindings), 'chronicle'); return null;
     case 'recruit': {

@@ -84,3 +84,8 @@ test('review M4: {crew} in an enemy reward is an error', async () => {
   const c = await loadContent(...fakeFiles({ 'enemies/thug.txt': '# Thug\nreward: credits +5, relation {pilot} {crew} +1\n' }));
   assert.match(c.errors[0].message, /rewards can't use \{crew\}/);
 });
+test('verifier warns when a promise is kept or checked but never made', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': OK_EVENT('condition: promised see_homeworld\n', '  - keep promise: see_homeworld') }));
+  assert.deepEqual(c.errors, []);
+  assert.ok(c.warnings.some((w) => /promise "see_homeworld" is kept or checked here but no event ever makes it/.test(w.message)));
+});
