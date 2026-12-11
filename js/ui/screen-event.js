@@ -1,0 +1,57 @@
+import { el, button, art, percent } from './dom.js';
+import { app, register, show, act } from './router.js';
+import { statusBar, whoPicker, checkSummary, messages } from './common.js';
+import { fillText, visibleOptions, chooseOption, startEvent } from '../rules/events.js';
+import { predictChance } from '../rules/checks.js';
+import { startCombat } from '../rules/combat.js';
+
+const ATTR = (a) => a.charAt(0).toUpperCase() + a.slice(1);
+
+const artFor = (event) => art(`art/events/${event.id}.png`, event.title);
+
+register('event', (data) => {
+  const st = app.state, c = app.content;
+  const event = c.events[data.eventId];
+  if (!event) return el('section', {}, el('p', {}, 'This event no longer exists.'), button('Continue', () => show('place')));
+  const bindings = data.bindings ?? {};
+  const header = [statusBar(st), el('div', { class: 'scene' }, artFor(event), el('div', {}, el('h2', {}, event.title), messages(data.before)))];
+
+  if (data.result) {
+    const r = data.result;
+    const option = event.options[r.index];
+    const next = () => {
+      if (r.next?.type === 'combat' && st.ship && c.enemies[r.next.id]) return show('combat', { combat: startCombat(r.next.id, c) });
+      if (r.next?.type === 'event') {
+        const ev = act((rand, s, cc) => startEvent(rand, s, cc, r.next.id, bindings));
+        if (ev) return show('event', { eventId: ev.event.id, bindings: ev.bindings });
+      }
+      show('place');
+    };
+    return el('section', {}, ...header,
+      el('p', { class: 'chosen' }, '› ', fillText(option.text, st, bindings)),
+      r.check ? checkSummary(st, c, r.check, option.test) : null,
+      r.text ? el('p', { class: 'story' }, r.text) : null,
+      r.applied.length ? el('ul', { class: 'applied' }, r.applied.map((a) => el('li', {}, a))) : null,
+      button(r.next?.type === 'combat' ? 'To battle!' : 'Continue', next, { class: 'primary' }));
+  }
+
+  const choices = visibleOptions(event, st, bindings).map((i) => {
+    const o = event.options[i];
+    const text = fillText(o.text, st, bindings);
+    if (!o.test) {
+      return el('div', { class: 'option' }, button(text, () => choose(i, null)));
+    }
+    const named = o.text.includes('{crew}') ? bindings.crew : o.text.includes('{target}') ? bindings.target : o.text.includes('{pilot}') ? st.pilotId : null;
+    const picker = whoPicker(st, c, o.test, named);
+    return el('div', { class: 'option' },
+      button(`${text}  [${ATTR(o.test.attribute)} ${o.test.difficulty}]`, () => choose(i, picker.value)),
+      el('span', { class: 'who-label' }, ' who: '), picker);
+  });
+  function choose(index, whoId) {
+    const res = act((r, s, cc) => chooseOption(r, s, cc, { event, bindings }, index, whoId));
+    show('event', { ...data, result: { index, ...res } });
+  }
+  return el('section', {}, ...header,
+    el('div', { class: 'story' }, fillText(event.text, st, bindings).split('\n').map((line) => el('p', {}, line))),
+    el('div', { class: 'options' }, choices.length ? choices : button('Continue', () => show('place'))));
+});

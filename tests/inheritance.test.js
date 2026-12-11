@@ -88,3 +88,10 @@ test('a minor pilot gets -1 on checks', () => {
   const r = rollCheck(fixedRandom(0), st, worldContent, { whoId: p.id, attribute: 'charm', difficulty: 1, action: 'any' });
   assert.ok(r.modifiers.some((m) => m.source === `${p.name} (young)` && m.value === -1));
 });
+test('when the line ends, the last pilot still gets a chronicle', () => {
+  const st = testState();
+  kill(st, st.crew[0], 'died'); deadPilot(st, 'died in a bar fight');
+  endDynasty(st, 'no_heir');
+  assert.equal(st.dynasty.chronicles.length, 2);
+  assert.match(st.dynasty.chronicles[0].text, /Died in a bar fight/);
+});

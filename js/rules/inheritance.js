@@ -77,7 +77,8 @@ export function passInheritance(random, state, content, heirId) {
 }
 
 export function endDynasty(state, reason) {
-  if (reason === 'treasure') recordChronicle(state);
+  const pilot = state.characters[state.pilotId];
+  if (reason === 'treasure' || !state.dynasty.chronicles.some((c) => c.characterId === pilot.id)) recordChronicle(state);
   state.dynasty.ended = true;
   const n = state.dynasty.generation;
   const text = reason === 'treasure'

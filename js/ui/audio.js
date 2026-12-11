@@ -1,23 +1,23 @@
-// Música por contexto (arquivos em audio/<contexto>.mp3). Se faltar, fica em silêncio.
-// Navegadores só tocam som depois do primeiro clique, então esperamos por ele.
-let atual = null, contextoAtual = null, liberado = false, pendente = null;
+// Music per context: audio/travel.mp3, audio/place.mp3, audio/combat.mp3, audio/death.mp3.
+// Missing files are ignored. Browsers block sound until the first click, so we wait for it.
+let current = null, currentName = null, unlocked = false, wanted = null;
 
-export function tocar(contexto) {
-  if (contexto === contextoAtual) return;
-  if (!liberado) { pendente = contexto; return; }
-  contextoAtual = contexto;
-  if (atual) { atual.pause(); atual = null; }
-  const a = new Audio(`audio/${contexto}.mp3`);
-  a.loop = true; a.volume = 0.5;
-  a.addEventListener('error', () => {}); // arquivo ausente: silêncio
-  a.play().catch(() => {});
-  atual = a;
+export function play(context) {
+  wanted = context;
+  if (!unlocked || currentName === context) return;
+  current?.pause();
+  currentName = context;
+  current = new Audio(`audio/${context}.mp3`);
+  current.loop = true;
+  current.volume = 0.5;
+  current.play().catch(() => { currentName = null; });
 }
 
-if (typeof document !== 'undefined') {
-  document.addEventListener('click', () => {
-    if (liberado) return;
-    liberado = true;
-    if (pendente) tocar(pendente);
-  }, { once: false });
+export function setupAudio() {
+  const unlock = () => {
+    unlocked = true;
+    document.removeEventListener('click', unlock);
+    if (wanted) play(wanted);
+  };
+  document.addEventListener('click', unlock);
 }

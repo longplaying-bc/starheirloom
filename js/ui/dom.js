@@ -1,26 +1,30 @@
-// Pequenos ajudantes para montar a tela.
-export function el(tag, attrs = {}, ...filhos) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) {
+// Tiny helpers to build the page without any framework.
+export function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) {
     if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k === 'class') e.className = v;
-    else e.setAttribute(k, v === true ? '' : v);
+    if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (k === 'class') node.className = v;
+    else node.setAttribute(k, v === true ? '' : v);
   }
-  for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== false) e.append(f instanceof Node ? f : String(f));
-  return e;
+  for (const c of children.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
 }
 
-export const botao = (texto, aoClicar, attrs = {}) => el('button', { ...attrs, onclick: aoClicar }, texto);
-
-// Imagem pixel art; se o arquivo não existir, mostra um quadro com o caminho esperado.
-export function imagem(caminho, rotulo = '', tamanho = 128) {
-  const caixa = el('div', { class: 'arte', style: `width:${tamanho}px;height:${tamanho}px` });
-  const img = el('img', { src: caminho, alt: rotulo, width: tamanho, height: tamanho });
-  img.addEventListener('error', () => caixa.replaceChildren(el('div', { class: 'placeholder', title: 'Arte ainda não feita' }, caminho)));
-  caixa.append(img);
-  return caixa;
+// Pixel art image; if the file doesn't exist yet, a placeholder box shows the expected path.
+export function art(path, label = '', size = 128) {
+  const box = el('div', { class: 'art', style: `width:${size}px;height:${size}px` });
+  const img = el('img', { src: path, alt: label, width: size, height: size });
+  img.addEventListener('error', () => {
+    box.replaceChildren(el('div', { class: 'placeholder' }, el('span', {}, label), el('small', {}, path)));
+  });
+  box.append(img);
+  return box;
 }
 
-export const paragrafos = (texto) => String(texto || '').split(/\n+/).filter(Boolean).map((l) => el('p', {}, l));
-export const lista = (itens, classe = '') => (itens.length ? el('ul', { class: classe }, itens.map((i) => el('li', {}, i))) : null);
+export const button = (label, onclick, attrs = {}) => el('button', { onclick, ...attrs }, label);
+export const percent = (p) => `${Math.round(p * 100)}%`;
+export const firstName = (c) => c.name.split(' ')[0];

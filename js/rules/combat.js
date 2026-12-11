@@ -48,7 +48,7 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
   const who = state.characters[whoId];
   const first = who.name.split(' ')[0];
   const lines = [];
-  const check = rollCheck(random, state, content, { whoId, attribute: a.attribute, difficulty: a.difficulty, action });
+  const check = { ...rollCheck(random, state, content, { whoId, attribute: a.attribute, difficulty: a.difficulty, action }), whoId };
   const stats = shipStats(state.ship, content);
 
   if (action === 'shoot') {
