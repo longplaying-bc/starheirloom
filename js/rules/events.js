@@ -41,9 +41,10 @@ export function eligible(random, state, content, event, context, initial = {}) {
   return bindPeople(random, state, event, bindings);
 }
 
-export function pickEvent(random, state, content, context, initial = {}) {
+export function pickEvent(random, state, content, context, initial = {}, accept = () => true) {
   const options = [];
   for (const event of Object.values(content.events)) {
+    if (!accept(event)) continue;
     const bindings = eligible(random, state, content, event, context, initial);
     if (bindings) options.push({ event, bindings, weight: event.weight / (1 + (state.eventsSeen[event.id] ?? 0)) });
   }

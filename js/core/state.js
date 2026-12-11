@@ -6,7 +6,7 @@ export function newState(seed) {
   return {
     version: 1,
     rng: seed >>> 0,
-    date: { year: 3100, month: 1, week: 0 },
+    date: { year: 3100, month: 1, week: 0, day: 0 },
     dynasty: { name: '', generation: 1, chronicles: [], ended: false, treasureFound: false },
     pilotId: null,
     characters: {},
@@ -17,6 +17,7 @@ export function newState(seed) {
     location: null,
     memories: {},
     eventsSeen: {},
+    talked: [],
     lifeLog: [],
     screen: { type: 'title', data: null },
   };
@@ -32,6 +33,8 @@ export function migrateState(state) {
     a.tech = Math.max(a.tech ?? 1, a.science ?? 1);
     delete a.combat; delete a.vigor; delete a.science;
   }
+  if (state.date) state.date.day ??= 0;
+  state.talked ??= [];
   // Loyalty became part of the relation with the captain.
   const captain = state.characters?.[state.pilotId];
   for (const c of people) {

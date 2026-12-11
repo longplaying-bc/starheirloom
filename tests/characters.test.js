@@ -59,7 +59,7 @@ test('old people eventually die and it is logged', () => {
 test('time passes in weeks and months', () => {
   const st = stateWith(testCharacter({ id: 'p' }));
   passTime(createRandom(1), st, content, 6);
-  assert.deepEqual(st.date, { year: 3100, month: 2, week: 2 });
+  assert.deepEqual(st.date, { year: 3100, month: 2, week: 2, day: 0 });
 });
 test('clashing traits sour relations over time', () => {
   const st = stateWith(testCharacter({ id: 'p', traits: ['reckless'] }), testCharacter({ id: 'k', traits: ['coward'] }));

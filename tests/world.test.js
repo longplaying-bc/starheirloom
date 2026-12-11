@@ -51,7 +51,7 @@ test('newDynasty sets up pilot, crew, ship and resources', () => {
   assert.match(pilot.name, / Vorn$/);
   assert.equal(st.crew.length, 1);
   assert.deepEqual(st.resources, { credits: 300, fuel: 6, supplies: 10, spares: 3, cargo: 0 });
-  assert.deepEqual(st.date, { year: 3100, month: 1, week: 0 });
+  assert.deepEqual(st.date, { year: 3100, month: 1, week: 0, day: 0 });
   assert.equal(st.dynasty.name, 'Vorn');
   assert.equal(st.location, st.world.startId);
   assert.equal(Object.values(st.ship.slots).filter(Boolean).length, 2);

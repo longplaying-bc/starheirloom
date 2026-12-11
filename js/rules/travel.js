@@ -39,6 +39,7 @@ export function travel(random, state, content, stopId) {
   messages.push(...passTime(random, state, content, d.months * 4));
   state.location = stopId;
   state.world.stops[stopId].visited = true;
+  state.talked = [];
   for (const s of Object.values(state.world.stops)) { delete s.recruits; }
   const travelEvent = random.chance(0.35) ? pickEvent(random, state, content, 'travel') : null;
   return { travelEvent, messages };
@@ -54,11 +55,20 @@ export function placeActions(state, content) {
   return actions;
 }
 
-function spendWeek(random, state, content) {
-  const messages = passTime(random, state, content, 1);
-  if (state.date.week === 0) { const h = eat(random, state, 1); if (h) messages.push(h); }
+// Days add up into weeks (7 days); each new month people eat, age and so on.
+export function spendDays(random, state, content, days) {
+  const messages = [];
+  state.date.day = (state.date.day ?? 0) + days;
+  while (state.date.day >= 7) {
+    state.date.day -= 7;
+    messages.push(...passTime(random, state, content, 1));
+    if (state.date.week === 0) { const h = eat(random, state, 1); if (h) messages.push(h); }
+    if (!alive(state.characters[state.pilotId])) break;
+  }
   return messages;
 }
+
+const spendWeek = (random, state, content) => spendDays(random, state, content, 7);
 
 export function shopStock(random, state, content) {
   const stop = state.world.stops[state.location];
