@@ -5,24 +5,8 @@ import { rollHappenings, nextHappening } from '../js/rules/happenings.js';
 import { kill } from '../js/rules/characters.js';
 import { contentWithEvents, testState, fixedRandom, worldContent } from './helpers.js';
 
-const traits = { ...worldContent.traits, loyal: { id: 'loyal', name: 'Loyal', bonuses: [], clashes: [], likes: [], loyal: true, inheritable: true, birthChance: 8 } };
-export const none = { ...contentWithEvents({}), traits };
-export const set = (st, a, b, v) => { st.characters[a].relations[b] = v; st.characters[b].relations[a] = v; };
-export function add(st, id, extra = {}) {
-  st.characters[id] = { ...st.characters[st.crew[0]], id, name: `${id[0].toUpperCase()}${id.slice(1)} Vale`, traits: [], relations: {}, bonds: {}, children: [], parents: [], ...extra };
-  st.crew.push(id);
-  return st.characters[id];
-}
-// Captain plus crew a, b, c (Kara is renamed "a").
-export function crewOf(n, content = none) {
-  const st = testState(content);
-  const first = st.crew[0];
-  st.characters.a = { ...st.characters[first], id: 'a', name: 'A Vale' };
-  delete st.characters[first];
-  st.crew = ['a'];
-  for (let i = 1; i < n; i++) add(st, 'abcdefgh'[i]);
-  return st;
-}
+import { none, set, add, crewOf } from './mutiny-helpers.js';
+const traits = none.traits;
 
 test('mutiny numbers live in one place', () => {
   assert.deepEqual(MUTINY, { perDislike: 0.01, perHate: 0.03, max: 0.12, minPeople: 2, minShare: 0.5, cooldownMonths: 12 });
@@ -81,7 +65,7 @@ test('the monthly roll queues a mutiny, but not during one or in captivity', () 
   assert.ok(st.queue.some((h) => h.kind === 'mutiny'));
   for (const field of ['mutiny', 'captivity']) {
     const s2 = crewOf(2); set(s2, 'a', s2.pilotId, -4); set(s2, 'b', s2.pilotId, -4);
-    s2[field] = { captor: 'police', mutineers: [], loyal: [] };
+    s2[field] = { captor: 'police', mutineers: [], loyal: [], news: [] };
     rollHappenings(fixedRandom(0, true), s2, none);
     assert.deepEqual(s2.queue, []);
   }

@@ -10,7 +10,7 @@ function modifiersFor(state, content, { whoId, attribute, action }) {
     const sheet = content.traits[t];
     for (const b of sheet?.bonuses ?? []) if (applies(b)) mods.push({ source: `${who.name} (${sheet.name})`, value: b.value });
   }
-  if (state.ship) {
+  if (state.ship && who.whereabouts === 'ship') {
     for (const item of Object.values(state.ship.slots)) {
       if (!item || item.broken) continue;
       const part = content.parts[item.part];

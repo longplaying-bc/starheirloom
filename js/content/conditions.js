@@ -27,6 +27,8 @@ const rules = [
   [/^pilot not in romance$/i, () => ({ type: 'romance', negate: true })],
   [/^crew broke promise (.+)$/i, (m) => ({ type: 'brokePromise', key: key(m[1]) })],
   [/^promised (.+)$/i, (m) => ({ type: 'promised', key: key(m[1]) })],
+  [/^captor is (not )?(.+)$/i, (m) => ({ type: 'captor', captor: key(m[2]), negate: !!m[1] })],
+  [new RegExp(`^prison weeks\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'prisonWeeks', op: m[1], value: Number(m[2]) })],
   [/^(mutineers outnumber loyal|loyal outnumber mutineers)$/i, (m) => ({ type: 'outnumber', who: m[1].toLowerCase().split(' ')[0] })],
   [/^(crew|target) is (not )?a mutineer$/i, (m) => ({ type: 'mutineer', who: m[1].toLowerCase(), negate: !!m[2] })],
   [new RegExp(`^mutineers\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'mutineers', op: m[1], value: Number(m[2]) })],
@@ -142,6 +144,8 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       if (!partner || (bindings.crew && bindings.crew !== partner.id)) return no;
       return yes({ ...bindings, crew: partner.id });
     }
+    case 'captor': return state.captivity && (state.captivity.captor === cond.captor) !== cond.negate ? yes() : no;
+    case 'prisonWeeks': return state.captivity && compare(state.captivity.weeks, cond.op, cond.value) ? yes() : no;
     case 'outnumber': {
       if (!state.mutiny) return no;
       const s = activeSides(state);

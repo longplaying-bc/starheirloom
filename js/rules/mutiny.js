@@ -6,6 +6,8 @@ import { relationOf, isLoyal, areRelatives } from './relations.js';
 import { inBand } from './bands.js';
 import { leaveCrew, kill, log } from './characters.js';
 import { activeSides } from './sides.js';
+import { rollCheck } from './checks.js';
+import { imprison } from './captivity.js';
 
 export const MUTINY = { perDislike: 0.01, perHate: 0.03, max: 0.12, minPeople: 2, minShare: 0.5, cooldownMonths: 12 };
 
@@ -83,9 +85,17 @@ export function forgiveMutineers(state) {
   return 'The mutineers are forgiven';
 }
 
-// Used when no mutiny event is written. Task 3 makes this a real test.
+// Used when no mutiny event is written: the captain faces them alone (Charm 3).
 export function mutinyFallback(random, state, content) {
   const leader = state.characters[state.mutiny?.leaderId];
-  endMutiny(state);
-  return `${leader ? leader.name.split(' ')[0] : 'Someone'} talks of mutiny, but nobody moves.`;
+  const name = leader ? leader.name.split(' ')[0] : 'Someone';
+  const others = activeSides(state).mutineers.length - 1;
+  const opening = `${name}${others > 0 ? ` and ${others} other${others === 1 ? '' : 's'}` : ''} seize the bridge.`;
+  const check = rollCheck(random, state, content, { whoId: state.pilotId, attribute: 'charm', difficulty: 3, action: 'any' });
+  if (check.success) {
+    mutineersLeave(state);
+    return `${opening} You talk them down, then put them off the ship.`;
+  }
+  imprison(state, content, 'mutineers');
+  return `${opening} You end up in the hold, the hatch bolted behind you.`;
 }

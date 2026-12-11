@@ -9,6 +9,7 @@ import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
 import { makePromise, keepPromise } from './promises.js';
 import { pronoun } from './gender.js';
+import { imprison, free } from './captivity.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers } from './mutiny.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
@@ -26,7 +27,9 @@ const targetTests = (event) => event.options.flatMap((o) => o.showIf).filter((c)
 function bindPeople(random, state, content, event, bindings) {
   const b = { ...bindings };
   if (!b.crew && uses(event, 'crew')) {
-    const adults = aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
+    let adults = aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
+    // Held by mutineers: a friend in the crew is the one who shows up, if there is one.
+    if (state.captivity && state.mutiny) { const loyal = activeSides(state).loyal; if (adults.some((c) => loyal.includes(c.id))) adults = adults.filter((c) => loyal.includes(c.id)); }
     if (!adults.length) return null;
     b.crew = random.pick(adults).id;
   }
@@ -171,6 +174,8 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       return null;
     case 'promise': return makePromise(state, bindings.crew, e.key, e.months);
     case 'keepPromise': return keepPromise(state, bindings.crew, e.key);
+    case 'imprison': return imprison(state, content, e.captor);
+    case 'freed': return free(state);
     case 'mutineersLeave': return mutineersLeave(state);
     case 'mutineersDie': return mutineersDie(state);
     case 'forgiveMutineers': return forgiveMutineers(state);

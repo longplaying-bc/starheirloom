@@ -7,6 +7,7 @@ import { relationOf, isLoyal, adjustRelation, setBond, areRelatives } from './re
 import { inBand } from './bands.js';
 import { pickEvent } from './events.js';
 import { log, leaveCrew } from './characters.js';
+import { captivityDesertions } from './captivity.js';
 import { mutinyChance, mutinySides, mutinyFallback } from './mutiny.js';
 
 export const CHANCES = { theft: 0.05, fight: 0.08, romance: 0.05, desertion: 0.15 };
@@ -43,7 +44,9 @@ const chanceOf = (state, content, h) => (h.kind === 'mutiny' ? mutinyChance(stat
 
 // Once a month: each possible happening rolls its chance; at most one is queued.
 export function rollHappenings(random, state, content) {
-  if (!alive(state.characters[state.pilotId]) || state.captivity || state.mutiny) return;
+  if (!alive(state.characters[state.pilotId])) return;
+  if (state.captivity) { if (state.captivity.captor !== 'mutineers') captivityDesertions(random, state, content); return; }
+  if (state.mutiny) return;
   const list = candidates(state, content);
   if (mutinyChance(state, content) > 0) list.push({ kind: 'mutiny' });
   const fired = list.filter((h) => random.chance(chanceOf(state, content, h)));
