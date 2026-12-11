@@ -1,0 +1,18 @@
+# The Bionic Eye, Again
+place: station, planet
+condition: remembers debt_active
+unique: yes
+
+He's older now. The bionic eye has been upgraded; it whirs when it looks at you.
+"Your crewmate never paid," he says. "Debts don't die. They get inherited."
+
+* Pay it, with interest
+  - credits -400
+  - forget: debt_active
+  - remember: debt_paid
+  success: He counts it slowly, then tips his hat. "Pleasure doing business with the family."
+
+* Refuse
+  - forget: debt_active
+  - → combat: Collector Frigate
+  success: "Wrong answer," he says, and walks back to a very large ship.

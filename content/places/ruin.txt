@@ -1,0 +1,6 @@
+# Ruin
+type: ruin
+actions: explore
+names: The Hollow, Old Spire, The Drowned Array, Kettle Gate
+
+Something built this. Something left.

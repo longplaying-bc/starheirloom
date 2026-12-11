@@ -1,0 +1,6 @@
+# Stargazer
+bonus: science +1
+bonus: piloting +1
+likes: Gentle
+
+Can name every star and tell you which ones are lying.

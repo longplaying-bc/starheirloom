@@ -40,3 +40,12 @@ test('installPart moves the old part to the hold', () => {
   assert.deepEqual(ship.hold, ['old_cannon']);
   assert.throws(() => installPart(ship, content, 'bunks', 'weapon2'), /doesn't fit/);
 });
+
+import { partRisks } from '../js/rules/ship.js';
+test('a risky part can hurt the hull on its action', () => {
+  const c = testContent({ parts: { reactor: { id: 'reactor', name: 'Unstable Reactor', slot: 'utility', effects: [], bonuses: [], risk: { chance: 0.15, result: 'internal damage', when: 'repair' } } } });
+  const ship = newShip('Mule', 8); ship.slots.utility1 = { part: 'reactor', broken: false };
+  assert.deepEqual(partRisks(fixedRandom(0, true), ship, c, 'repair'), ['Unstable Reactor: internal damage (−1 hull)']);
+  assert.equal(ship.hull, 7);
+  assert.deepEqual(partRisks(fixedRandom(0, true), ship, c, 'shoot'), []);
+});

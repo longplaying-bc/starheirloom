@@ -1,0 +1,8 @@
+# Thug
+hull: 4
+damage: 1
+intents: shoot, board, shoot
+reward: credits +80
+negotiable: yes
+
+A hired gun in a borrowed skiff.

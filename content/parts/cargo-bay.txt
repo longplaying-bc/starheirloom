@@ -1,0 +1,6 @@
+# Cargo Bay
+slot: utility
+effect: cargo 10
+price: 70
+
+A big empty room. Full of possibilities and old smells.

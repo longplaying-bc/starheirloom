@@ -1,0 +1,17 @@
+# The Cartographer's Widow
+place: clue
+
+An old woman opens her door before you knock.
+"You're looking for it too," she says. "My husband found a piece of the way. It killed him."
+
+* Ask kindly for the map
+  - {pilot} mood -1
+  success: She hands it over. "Don't make it worth nothing."
+    - clue
+    - chronicle: Received a piece of the treasure map from a cartographer's widow.
+
+* Offer to pay
+  if: credits >= 100
+  - credits -100
+  - clue
+  success: She counts the coins twice.

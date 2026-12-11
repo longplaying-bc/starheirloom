@@ -1,0 +1,17 @@
+# Empty Larder
+place: desperate
+
+The last ration bar is split {pilot}-ways and {crew}-ways and it's still just one bar.
+
+* Ration hard
+  - supplies +2
+  - {crew} mood -2
+  - {pilot} mood -2
+  success: Everyone gets thin and quiet.
+
+* {crew} knows how to fish in an ice field  [test: Science 3]
+  success: Space fish. Don't ask.
+    - supplies +5
+    - {crew} loyalty +1
+  failure: There are no space fish.
+    - supplies +1

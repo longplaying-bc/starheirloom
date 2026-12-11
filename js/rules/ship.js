@@ -38,3 +38,17 @@ export function installPart(ship, content, partId, slot) {
   if (ship.slots[slot]) ship.hold.push(ship.slots[slot].part);
   ship.slots[slot] = { part: partId, broken: false };
 }
+
+// Parts with a risk ("15% internal damage on repair") may bite when their action is used.
+export function partRisks(random, ship, content, action) {
+  const lines = [];
+  for (const item of Object.values(ship.slots)) {
+    const part = item && !item.broken ? content.parts[item.part] : null;
+    if (!part?.risk || part.risk.when !== action) continue;
+    if (random.chance(part.risk.chance)) {
+      ship.hull = Math.max(1, ship.hull - 1);
+      lines.push(`${part.name}: ${part.risk.result} (−1 hull)`);
+    }
+  }
+  return lines;
+}

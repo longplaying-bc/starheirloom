@@ -1,0 +1,7 @@
+# Smuggler's Hold
+slot: utility
+effect: cargo 5
+bonus: charm +1 on negotiate
+price: 140
+
+A hold behind the hold. Customs officers never look behind the hold.

@@ -67,3 +67,14 @@ test('clues count found clues', () => {
   const state = newState(1); state.world.clues = [{ found: true }, { found: false }];
   assert.equal(evaluate(parseCondition('clues >= 1'), { state, bindings: {} }).ok, true);
 });
+
+test('lover and spouse conditions bind the partner', () => {
+  assert.deepEqual(parseCondition('crew is lover'), { type: 'partner', bond: 'romance' });
+  assert.deepEqual(parseCondition('crew is spouse'), { type: 'partner', bond: 'married' });
+  assert.deepEqual(parseCondition('pilot not in romance'), { type: 'romance', negate: true });
+  const pilot = testCharacter({ id: 'p', bonds: { k: 'romance' } });
+  const state = stateWith({ pilot, crew: [testCharacter({ id: 'a' }), testCharacter({ id: 'k', bonds: { p: 'romance' } })] });
+  assert.deepEqual(evaluate(parseCondition('crew is lover'), { state, bindings: {} }), { ok: true, bindings: { crew: 'k' } });
+  assert.equal(evaluate(parseCondition('crew is spouse'), { state, bindings: {} }).ok, false);
+  assert.equal(evaluate(parseCondition('pilot not in romance'), { state, bindings: {} }).ok, false);
+});

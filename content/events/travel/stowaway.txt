@@ -1,0 +1,20 @@
+# The Stowaway
+place: travel
+weight: 6
+
+A thump in the cargo bay. Behind the crates, a kid of maybe seventeen, holding a wrench like a sword.
+
+* Let them stay
+  - recruit
+  - supplies -1
+  success: "I can fix things," they say. They can't, yet.
+
+* Put them off at the next stop
+  - {pilot} mood -1
+  success: They don't look back.
+
+* Ask what they're running from  [test: Charm 3]
+  success: A debt collector. You know the type.
+    - recruit
+    - remember: stowaway_debt
+  failure: They won't say. They jump ship at the next stop.

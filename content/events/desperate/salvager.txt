@@ -1,0 +1,20 @@
+# The Salvager's Offer
+place: desperate
+
+A salvage crew pulls alongside. Their captain smiles too much.
+"We can help. For a part of your ship."
+
+* Give them a part
+  - break random part
+  - fuel +3
+  - supplies +3
+  success: They take what they want. You're alive.
+
+* Talk them into charity  [test: Charm 5]
+  success: They help for free. One of them even hugs you.
+    - fuel +2
+    - supplies +2
+  failure: They take a part anyway.
+    - break random part
+    - fuel +2
+    - supplies +2

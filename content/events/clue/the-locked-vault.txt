@@ -1,0 +1,18 @@
+# The Locked Vault
+place: clue
+
+Behind a fake wall, an old vault. Its lock is a puzzle of rotating star signs.
+
+* Crack the lock  [test: Science 4]
+  success: The stars align. Inside, a chart and a skeleton holding it.
+    - clue
+  failure: The lock jams. It'll take time.
+    - time +2 weeks
+
+* Blow it open  [test: Tech 3]
+  success: Loud, effective.
+    - clue
+    - hull -1
+  failure: The explosion takes a piece of the chart with it. Enough remains.
+    - clue
+    - {pilot} wounded

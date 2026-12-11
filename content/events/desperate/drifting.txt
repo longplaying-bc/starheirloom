@@ -1,0 +1,16 @@
+# Drifting
+place: desperate
+
+The tanks are dry. The stars don't move. Somewhere, very far away, a beacon blinks.
+
+* Send a distress call
+  - fuel +2
+  - credits -100
+  success: A tug answers. Its captain names a price and does not haggle.
+
+* Burn the furniture  [test: Tech 4]
+  success: Nobody liked those chairs anyway. It's enough to limp somewhere.
+    - fuel +2
+  failure: It's not enough. Not quite.
+    - fuel +1
+    - {crew} wounded

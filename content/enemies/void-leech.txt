@@ -1,0 +1,7 @@
+# Void Leech
+hull: 5
+damage: 1
+intents: board, shoot, repair
+reward: supplies +3
+
+It wants your warmth. And your hull plating.

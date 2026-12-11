@@ -1,0 +1,24 @@
+# The Quarrel
+place: travel, any
+
+{crew} and {target} have been arguing for three days about whose turn it is to clean the recycler.
+It is no longer about the recycler.
+
+* Take {crew}'s side
+  - relation {pilot} {crew} +2
+  - relation {pilot} {target} -2
+  - relation {crew} {target} -1
+  success: {target} sulks in the engine room.
+
+* Take {target}'s side
+  - relation {pilot} {target} +2
+  - relation {pilot} {crew} -2
+  - relation {crew} {target} -1
+  success: {crew} slams a hatch, which is hard to do.
+
+* Make them clean it together  [test: Charm 4]
+  success: Somewhere in the muck, they start laughing.
+    - relation {crew} {target} +3
+  failure: Now the recycler is clean and they hate you both.
+    - {crew} loyalty -1
+    - {target} loyalty -1

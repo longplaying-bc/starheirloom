@@ -1,0 +1,24 @@
+# The Patient Machine
+place: ruin
+
+Deep in the ruin, a door opens on its own. The room beyond is clean. Too clean.
+Something in the ceiling is waiting.
+
+* Send {crew} in first  [test: Tech 4]
+  success: {crew} finds the trigger and disarms it. Behind it: salvage.
+    - spares +2
+    - {crew} loyalty -1
+  failure: The ceiling wakes up.
+    - {crew} wounded
+    - {crew} loyalty -2
+    - relation {pilot} {crew} -2
+
+* Go in yourself  [test: Tech 4]
+  success: Your hands are steady. The machine sleeps on. You leave richer.
+    - spares +2
+    - credits +60
+  failure: You get out, but not all of your dignity does.
+    - {pilot} wounded
+
+* Seal the door and leave
+  success: Some doors are closed for a reason.

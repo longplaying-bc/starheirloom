@@ -1,0 +1,12 @@
+# A Favor Remembered
+place: station, merchant_ship
+condition: remembers debt_paid
+unique: yes
+
+A man with a bionic eye waves you over to his table.
+"You paid what you owed. Most don't. Here, something for an honest family."
+
+* Accept the gift
+  - spares +2
+  - credits +100
+  success: He winks with the eye that can't wink.

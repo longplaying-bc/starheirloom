@@ -1,0 +1,6 @@
+# Planet
+type: planet
+actions: trade, recruit, rest, explore
+names: Vorn, Ilis, Tamb, Okkar Prime, Seren's Rest, Mudlark
+
+A world with weather, gravity and opinions.

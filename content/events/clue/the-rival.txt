@@ -1,0 +1,17 @@
+# The Rival
+place: clue
+
+Someone else got here first. A woman in a long coat holds a data spike and a pistol.
+"The treasure's mine," she says. "Has been for three generations."
+
+* Fight for it
+  - → combat: Thug
+  success: She runs. She drops the spike.
+    - clue
+
+* Make a deal  [test: Charm 4]
+  success: You share what you know. She shares what she knows. Neither of you trusts it.
+    - clue
+    - remember: rival_deal
+  failure: She laughs and leaves. With the spike.
+    - remember: rival_enemy

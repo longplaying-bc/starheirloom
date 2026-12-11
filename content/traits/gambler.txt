@@ -1,0 +1,7 @@
+# Gambler
+bonus: charm +1
+likes: Reckless
+clashes: Obsessive
+birth chance: 8
+
+Will bet on anything, including things that have already happened.

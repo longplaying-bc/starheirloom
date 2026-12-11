@@ -1,0 +1,7 @@
+# Reckless
+bonus: piloting +1 on flee
+bonus: combat +1 on shoot
+clashes: Coward
+birth chance: 12
+
+Believes caution is a rumor spread by old people.

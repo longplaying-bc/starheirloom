@@ -1,0 +1,20 @@
+# The Cough
+place: any
+condition: pilot age > 45
+
+{pilot}'s hands shake when pouring coffee now. There's a cough that won't go away.
+{crew} has noticed.
+
+* See a doctor at the next station
+  - credits -80
+  - {pilot} vigor +1
+  success: Pills, rest, and a lecture. It helps.
+
+* Ignore it
+  - {pilot} vigor -1
+  success: You've survived worse. Probably.
+
+* Let {crew} take more of the work
+  - relation {pilot} {crew} +2
+  - {crew} loyalty +1
+  success: {crew} doesn't say anything. They just start doing it.

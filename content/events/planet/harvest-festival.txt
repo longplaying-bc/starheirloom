@@ -1,0 +1,23 @@
+# Harvest Festival
+place: planet
+
+The farmers of {place} are celebrating the year's crop with music, bonfires and a dangerous amount of fermented root wine.
+
+* Join the celebration
+  - supplies +3
+  - {pilot} mood +2
+  - time +1 weeks
+  success: You dance badly and eat well. A good week.
+
+* Sell them something from the hold
+  if: cargo >= 1
+  - cargo -1
+  - credits +90
+  success: They pay in coin and in pie.
+
+* Enter the root-wine contest  [test: Vigor 4]
+  success: You win a barrel of the stuff and the respect of a whole planet.
+    - supplies +5
+    - chronicle: Won the root-wine contest on {place}. Still not sure how.
+  failure: You lose, spectacularly, in front of children.
+    - {pilot} mood -2

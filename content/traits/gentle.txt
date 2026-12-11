@@ -1,0 +1,5 @@
+# Gentle
+bonus: charm +1
+likes: Stargazer
+
+Remembers everyone's birthday, even the ship's.

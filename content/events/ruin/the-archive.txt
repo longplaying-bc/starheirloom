@@ -1,0 +1,17 @@
+# The Drowned Archive
+place: ruin
+condition: does not remember archive_read
+
+A library of crystal slates, most of them shattered. A few still glow.
+
+* Read what you can  [test: Science 3]
+  success: One slate mentions the treasure, and a ship that never came home.
+    - clue
+    - remember: archive_read
+  failure: The slates crumble at your touch. Something is lost forever.
+    - remember: archive_read
+
+* Take slates to sell
+  - credits +70
+  - remember: archive_read
+  success: Collectors pay well for history. Historians would weep.

@@ -1,0 +1,20 @@
+# The Hermit of the Belt
+place: asteroids
+
+A one-room habitat clings to a rock. An old miner waves a shotgun and a teapot at the same time.
+
+* Accept the tea
+  - time +1 weeks
+  - {pilot} mood +1
+  success: He talks for a week straight. Somewhere in there was advice about fuel lines.
+    - fuel +1
+
+* Offer to take him away from here
+  - recruit
+  success: He packs one bag, his teapot, and his shotgun.
+
+* Mine his rock while he naps  [test: Piloting 4]
+  success: You fill the cargo bay with ore and leave before he wakes.
+    - cargo +3
+  failure: He wakes.
+    - hull -2

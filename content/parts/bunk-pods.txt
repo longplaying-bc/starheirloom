@@ -1,0 +1,6 @@
+# Bunk Pods
+slot: utility
+effect: berths 2
+price: 90
+
+Two more beds, if you don't mind sleeping vertically.

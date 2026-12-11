@@ -1,7 +1,7 @@
 // Moving between stops and the actions available at each stop.
 import { aboardCrew, alive } from '../content/conditions.js';
 import { passTime, createCharacter, aboard, log } from './characters.js';
-import { shipStats, repairHull } from './ship.js';
+import { shipStats, repairHull, partRisks } from './ship.js';
 import { distanceBetween, revealClue } from './world.js';
 import { pickEvent } from './events.js';
 
@@ -102,7 +102,7 @@ export function doAction(random, state, content, action, args = {}) {
       if (args.target === 'hull' || !args.target) {
         if (state.ship.hull >= state.ship.hullMax) return fail('The hull is already whole.');
         state.resources.spares -= 1; repairHull(state.ship, 2);
-        return { text: 'Hull patched (+2).', ok: true, messages: spendWeek(random, state, content) };
+        return { text: ['Hull patched (+2).', ...partRisks(random, state.ship, content, 'repair')].join(' '), ok: true, messages: spendWeek(random, state, content) };
       }
       const item = state.ship.slots[args.target];
       if (!item || !item.broken) return fail('Nothing to fix there.');

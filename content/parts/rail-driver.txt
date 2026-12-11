@@ -1,0 +1,6 @@
+# Rail Driver
+slot: weapon
+effect: damage 2
+price: 220
+
+Throws metal very fast in roughly the direction you meant.

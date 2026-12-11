@@ -1,0 +1,19 @@
+# The Prophet in the Market
+place: planet, moon
+
+A woman in a robe of old circuit boards grabs {pilot}'s sleeve.
+"Your blood will walk where the old ships sleep," she says. "Your grandchildren's blood. Probably."
+
+* Give her a coin
+  - credits -10
+  - remember: prophecy_heard
+  success: She bites the coin, nods, and vanishes into the crowd.
+
+* Ask her about the treasure  [test: Science 4]
+  success: Between the riddles there is something real: a star chart, scratched into her palm.
+    - clue
+  failure: She talks for two hours about her cats.
+    - time +1 weeks
+
+* Walk away
+  success: You feel her stare on your back all the way to the ship.

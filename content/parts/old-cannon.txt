@@ -1,0 +1,6 @@
+# Old Cannon
+slot: weapon
+effect: damage 1
+price: 80
+
+Older than the ship. Possibly older than the war it was built for.

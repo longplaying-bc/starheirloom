@@ -1,0 +1,7 @@
+# Pirate Cutter
+hull: 6
+damage: 2
+intents: shoot, charge, shoot
+reward: credits +150, spares +1
+
+Fast, mean, and painted with teeth.

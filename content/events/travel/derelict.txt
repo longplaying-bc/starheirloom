@@ -1,0 +1,19 @@
+# The Derelict
+place: travel
+
+A dead freighter drifts across your path, lights off, airlock open.
+
+* Board it  [test: Vigor 3]
+  success: Supplies, still sealed. And a ship's log that ends mid-sentence.
+    - supplies +4
+    - spares +1
+  failure: Something else was already aboard.
+    - → combat: Void Leech
+
+* Strip the hull from outside
+  - time +2 weeks
+  - spares +2
+  success: Slow, cold work.
+
+* Leave it alone
+  success: The dead deserve their rest. Probably.

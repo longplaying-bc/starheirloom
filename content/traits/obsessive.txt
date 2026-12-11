@@ -1,0 +1,5 @@
+# Obsessive
+bonus: tech +1 on repair
+clashes: Reckless
+
+Has labelled every bolt aboard. Twice.

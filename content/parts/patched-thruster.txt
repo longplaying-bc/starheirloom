@@ -1,0 +1,6 @@
+# Patched Thruster
+slot: engine
+effect: engine 1
+price: 150
+
+Held together by tape and the memory of a better thruster.

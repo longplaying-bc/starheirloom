@@ -1,0 +1,22 @@
+# The Auction of Strange Things
+place: station
+condition: credits >= 150
+
+An auctioneer with three mechanical arms is selling a crate "of unknown but certainly tremendous value".
+
+* Bid on the crate
+  - credits -150
+  success: Inside: a working pulse lance, wrapped in someone's wedding dress.
+    - gain part Pulse Lance
+    - chronicle: Won a mysterious crate at auction on {place}.
+
+* Bid on the crate, but let {crew} haggle  [test: Charm 4]
+  success: {crew} talks the price down to almost nothing.
+    - credits -60
+    - gain part Pulse Lance
+  failure: {crew} insults the auctioneer's mother. You pay double to be forgiven.
+    - credits -150
+    - gain part Rust Shield
+
+* Just watch
+  success: A man buys a jar of someone else's teeth. You leave thoughtful.

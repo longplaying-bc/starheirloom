@@ -17,6 +17,8 @@ const rules = [
   [new RegExp(`^clues\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'clues', op: m[1], value: Number(m[2]) })],
   [/^has part (.+)$/i, (m) => ({ type: 'part', part: key(m[1]) })],
   [/^pilot in romance$/i, () => ({ type: 'romance' })],
+  [/^pilot not in romance$/i, () => ({ type: 'romance', negate: true })],
+  [/^crew is (lover|spouse)$/i, (m) => ({ type: 'partner', bond: m[1].toLowerCase() === 'lover' ? 'romance' : 'married' })],
 ];
 
 export function parseCondition(phrase) {
@@ -71,7 +73,15 @@ export function evaluate(cond, { state, bindings = {}, random } = {}) {
       const has = Object.values(state.ship.slots).some((s) => s && s.part === cond.part) || state.ship.hold.includes(cond.part);
       return has ? yes() : no;
     }
-    case 'romance': return pilot && Object.values(pilot.bonds).some((b) => b === 'romance' || b === 'married') ? yes() : no;
+    case 'romance': {
+      const inLove = !!pilot && Object.entries(pilot.bonds).some(([id, b]) => (b === 'romance' || b === 'married') && alive(state.characters[id]));
+      return inLove !== !!cond.negate ? yes() : no;
+    }
+    case 'partner': {
+      const partner = aboardCrew(state).find((c) => pilot?.bonds[c.id] === cond.bond);
+      if (!partner || (bindings.crew && bindings.crew !== partner.id)) return no;
+      return yes({ ...bindings, crew: partner.id });
+    }
     default: return no;
   }
 }

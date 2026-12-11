@@ -1,0 +1,4 @@
+# Iron Gut
+bonus: vigor +1
+
+Has eaten things that were still deciding whether to be alive.

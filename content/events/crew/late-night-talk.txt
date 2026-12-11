@@ -1,0 +1,17 @@
+# Late Night on the Bridge
+place: travel
+condition: pilot not in romance
+weight: 6
+
+Ship's night. {crew} can't sleep either. You talk about home, about the treasure, about nothing.
+{crew} laughs at something you didn't mean to be funny.
+
+* Let it become something more
+  - romance {pilot} {crew}
+  - relation {pilot} {crew} +3
+  success: The stars don't care. But you do.
+    - chronicle: Fell in love with {crew} somewhere between the stars.
+
+* Keep it friendly
+  - relation {pilot} {crew} +1
+  success: Some friendships are better than anything else.

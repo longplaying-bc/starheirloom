@@ -1,0 +1,6 @@
+# Merchant Ship
+type: merchant_ship
+actions: trade, recruit
+names: The Fat Promise, Caravel Oro, The Honest Ledger, Mother Hesk
+
+A hauler drifting between ports, open for business.

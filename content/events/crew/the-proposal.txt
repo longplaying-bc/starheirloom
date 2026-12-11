@@ -1,0 +1,15 @@
+# The Proposal
+place: any
+condition: crew is lover
+
+{crew} has been acting strange all week. Today you find out why: a ring, made from a bolt of the ship's hull.
+
+* Say yes
+  - marry {pilot} {crew}
+  - {crew} loyalty +3
+  success: The whole crew gets drunk. Even the ship seems happier.
+
+* Say not yet
+  - {crew} mood -2
+  - relation {pilot} {crew} -1
+  success: {crew} puts the ring away. "I'll keep it," they say.

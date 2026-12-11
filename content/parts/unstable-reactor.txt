@@ -1,0 +1,8 @@
+# Unstable Reactor
+slot: utility
+effect: engine 1
+bonus: tech +2 on repair
+risk: 15% internal damage on repair
+price: 200
+
+Hums. Sometimes screams.

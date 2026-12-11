@@ -1,0 +1,6 @@
+# Ex-Smuggler
+bonus: charm +1 on negotiate
+bonus: piloting +1 on flee
+likes: Gambler
+
+Knows every back channel between here and the Rim. Also owes money on most of them.

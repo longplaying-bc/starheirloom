@@ -1,0 +1,9 @@
+# Collector Frigate
+hull: 9
+damage: 2
+shield: 1
+intents: shoot, charge, repair, shoot
+reward: credits +300
+negotiable: yes
+
+The debt collectors of the Halden Syndicate. They always collect.

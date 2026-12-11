@@ -1,7 +1,7 @@
 // Short turn-based fights. The enemy shows what it will do next; the player picks
 // an action and who does it; then the enemy acts.
 import { rollCheck, predictChance } from './checks.js';
-import { shipStats, breakPart, repairHull } from './ship.js';
+import { shipStats, breakPart, repairHull, partRisks } from './ship.js';
 import { applyEffect, destroyShip } from './events.js';
 import { aboard, log } from './characters.js';
 
@@ -67,6 +67,7 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
     lines.push(`${first}'s words fall flat.`);
   }
 
+  lines.push(...partRisks(random, state.ship, content, action));
   if (combat.hull <= 0) {
     for (const e of enemy.reward) { const l = applyEffect(random, state, content, e, {}, enemy.name); if (l) lines.push(l); }
     lines.unshift(`The ${enemy.name} is beaten!`);

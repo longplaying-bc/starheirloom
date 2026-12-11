@@ -1,0 +1,6 @@
+# Repair Drones
+slot: utility
+bonus: tech +1 on repair
+price: 180
+
+Three small drones named after the previous owner's ex-partners.

@@ -1,0 +1,5 @@
+# Resentful
+bonus: charm -1
+inheritable: no
+
+Keeps a list. You are on it.

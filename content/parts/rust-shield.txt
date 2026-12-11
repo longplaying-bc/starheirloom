@@ -1,0 +1,6 @@
+# Rust Shield
+slot: shield
+effect: shield 1
+price: 160
+
+Stops most things, eventually.

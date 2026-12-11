@@ -1,0 +1,5 @@
+# Silver Tongue
+bonus: charm +2 on negotiate
+birth chance: 6
+
+Once talked a customs drone into a refund.

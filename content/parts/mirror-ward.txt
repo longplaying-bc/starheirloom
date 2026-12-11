@@ -1,0 +1,6 @@
+# Mirror Ward
+slot: shield
+effect: shield 2
+price: 360
+
+Shows attackers their own reflection. Some find this upsetting.

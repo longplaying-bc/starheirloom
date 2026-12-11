@@ -1,0 +1,6 @@
+# Moon
+type: moon
+actions: rest, explore
+names: Pale Ghil, Little Tamb, Cinder, The Widow's Lamp
+
+Grey dust and long shadows.

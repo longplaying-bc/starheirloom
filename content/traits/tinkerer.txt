@@ -1,0 +1,5 @@
+# Tinkerer
+bonus: tech +1
+likes: Obsessive
+
+Improves things. Sometimes they even still work afterwards.

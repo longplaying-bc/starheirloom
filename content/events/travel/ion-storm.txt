@@ -1,0 +1,20 @@
+# Ion Storm
+place: travel
+
+The instruments scream. An ion storm blooms ahead, purple and enormous.
+
+* Fly straight through  [test: Piloting 4]
+  success: You thread the storm like a needle. It feels wonderful.
+    - {pilot} mood +2
+  failure: The storm takes its toll.
+    - hull -2
+    - break random part
+
+* Go around it
+  - fuel -1
+  - time +1 months
+  success: Slow and safe.
+
+* Let {crew} take the helm
+  - relation {pilot} {crew} +1
+  success: {crew} grins and flies like they were born in a storm.

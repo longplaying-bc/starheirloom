@@ -1,0 +1,6 @@
+# Station
+type: station
+actions: trade, repair, recruit, rest, explore
+names: Kessa Port, Glass Ring, Anchorage Nine, The Bazaar Wheel, Halden Spindle, Lamp Station
+
+Rings of steel, docks that smell of fuel and fried noodles.

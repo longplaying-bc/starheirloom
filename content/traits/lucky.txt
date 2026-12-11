@@ -1,0 +1,6 @@
+# Lucky
+bonus: piloting +1
+bonus: charm +1 on negotiate
+birth chance: 5
+
+Things just tend to work out. It is deeply annoying to everyone else.
