@@ -142,14 +142,19 @@ Pedidos e reclamações são interações comuns. Os desejos que ficam para depo
 - **Para quebrar:** se o prazo vencer, a relação cai 3 e o humor cai 2, entra uma linha na crônica ("Broke a promise to Kara."), e fica a memória `broke_promise_see_homeworld`, que eventos futuros podem consultar.
 - **Na tela de tripulação** aparecem as promessas em aberto e o prazo.
 
-### 5.4 Conteúdo inicial [proposta]
-O Claude escreve cerca de 20 interações e 3 recusas, no tom de "Old Debt":
-- 6 genéricas, que servem para qualquer um: share a meal, talk about home, teach me something, a quiet watch, complaint about the food, a bad dream;
-- 7 ligadas a traços: Gambler, Obsessive, Reckless, Coward, Stargazer, Hothead, Gentle;
-- 4 com terceiros: prank on `{target}`, surprise birthday for `{target}`, matchmaking, mediate a feud;
-- 3 de pedido ou promessa: borrow credits, see my homeworld, find a part I need.
+### 5.4 Conteúdo inicial: o autor escreve [decidido]
+O autor escreve as interações e os acontecimentos. O Claude entrega:
+- **Um exemplo de cada pasta nova**, que serve de modelo e de teste: 2 interações `place: crew` (uma para adulto, uma para criança), 1 recusa `place: busy`, e 1 evento para cada uma das pastas `theft`, `desertion`, `fight` e `romance`.
+- **Reservas** (§5.1 e §6), para o jogo funcionar mesmo com pastas vazias.
+- **A skill `write-event` atualizada:** ela entende `place: crew`, `place: busy`, as pastas de acontecimentos, as faixas, as promessas, `crew is loyal` e `{target}`. O autor continua podendo descrever em português, e a skill traduz.
+- **A conversão** dos eventos atuais (atributos e `loyalty`) e o traço **Loyal**.
 
-O autor edita ou substitui livremente. A skill `write-event` passa a conhecer `place: crew`, `place: busy`, as faixas e as promessas.
+**Lista de ideias** para o autor (não é obrigação):
+- genéricas: share a meal, talk about home, teach me something, a quiet watch, complaint about the food, a bad dream;
+- de traço: Gambler, Obsessive, Reckless, Coward, Stargazer, Hothead, Gentle, Loyal;
+- com terceiros: prank on `{target}`, surprise birthday for `{target}`, matchmaking, mediate a feud;
+- pedidos e promessas: borrow credits, see my homeworld, find a part I need;
+- recusas: busy fixing the reactor, wants to be alone, still angry about something.
 
 ## 6. Acontecimentos automáticos [decidido]
 
@@ -161,10 +166,11 @@ Uma vez por mês (no mesmo momento em que hoje se envelhece), o jogo rola chance
 | Acontecimento | Quem | Chance por mês [proposta] | Pasta de texto | Reserva, se não houver evento escrito |
 |---|---|---|---|---|
 | Roubo | tripulante que **hates** o capitão | 5% | `place: theft` | some 25% dos créditos; relação −1; memória `theft` sobre ele |
-| Deserção | tripulante que **dislikes** o capitão e tem lealdade < 5 | 15% **a cada chegada numa parada** (não mensal) | `place: desertion` | fica na parada e deixa a tripulação |
+| Deserção | tripulante que **dislikes** o capitão | 15% **a cada chegada numa parada** (não mensal) | `place: desertion` | fica na parada e deixa a tripulação |
 | Briga | dois tripulantes que se **hates** | 8% | `place: fight` | os dois ficam feridos; relação −1 |
 | Romance | dois tripulantes adultos **close**, sem romance com outra pessoa | 5% | `place: romance` | viram um casal (romance) |
 
+- Quem tem traço com `loyal: yes` nunca rouba nem deserta (§7), mas briga normalmente.
 - **Menores de 16 nunca** roubam, desertam, brigam ou entram em romance automático; **parentes** (pais, filhos, irmãos) nunca entram em romance entre si. [proposta]
 - No evento escrito, `{crew}` é o tripulante envolvido e `{target}` o segundo (briga, romance).
 - **No máximo um acontecimento por mês** [proposta], sorteado entre os que dispararam, para não virar avalanche.
@@ -172,22 +178,37 @@ Uma vez por mês (no mesmo momento em que hoje se envelhece), o jogo rola chance
 - O romance automático é só **entre tripulantes**. O romance com o capitão continua vindo de eventos e interações, decididos pelo jogador.
 - O casamento entre tripulantes vem de eventos `place: romance` escritos pelo autor, que podem incluir `marry {crew} {target}`.
 
-## 7. Lealdade e relação: como convivem [proposta, a confirmar]
+## 7. Um número só: a relação [decidido]
 
-Hoje existem dois números:
-- **lealdade** (0–10): a fidelidade à família e à nave;
-- **relação** com o capitão: pessoal.
+A **lealdade deixa de existir**. Tudo passa a depender da **relação** (−10 a +10), que é pessoal: cada par de pessoas tem a sua.
 
-Proposta:
-- A **relação** é o que as interações e as faixas movem no dia a dia.
-- A **lealdade** é a fidelidade ao nome da família, e por isso **sobrevive à morte do capitão**. A relação com o falecido não passa para o herdeiro.
-- **Todo mês**, a lealdade se aproxima 1 ponto de `5 + relação com o capitão ÷ 2`. Assim, anos de boa relação constroem lealdade, que depois pesa na herança (herdeiro elegível com lealdade ≥ 5; vai embora com lealdade < 3 ou relação com o herdeiro ≤ −3).
-- Os efeitos `{crew} loyalty +N` continuam valendo.
+**Onde a lealdade era usada, agora:**
+- **Herdeiro tripulante:** pode herdar quem é pelo menos **friends** (≥ +3) do capitão que morreu. [proposta]
+- **Quem vai embora na herança:** quem **dislikes** o novo capitão (relação ≤ −3).
+- **Regente de herdeiro menor:** o adulto com a melhor relação com o herdeiro.
+- **Roubo e deserção:** como na tabela do §6, só pela faixa com o capitão.
+- **Relações iniciais:** um filho começa **devoted** (+8) com os pais, como hoje. Um recruta começa **neutral** (0), com o ajuste de traços (`likes` / `clashes`) que já existe.
+- **Família do capitão** (cônjuge e filhos): **não tem proteção nenhuma**. Se a relação piorar, ela pode roubar, desertar e brigar como qualquer outro tripulante. Cuidar da família é cuidar da sucessão. [decidido]
+
+**O traço "Loyal":**
+- Uma folha de traço pode ter a linha `loyal: yes`. O conteúdo inicial traz o traço **Loyal**, e o autor pode criar outros, como "Oathbound" ou "Old Soldier".
+- Quem tem um traço assim **nunca rouba, nunca deserta, nunca vai embora na herança** e, no projeto B, **nunca entra num motim contra o capitão**. Isso vale mesmo que odeie o capitão.
+- Essa pessoa **ainda tem reações negativas**:
+  - recusa interações;
+  - briga com outros tripulantes;
+  - entra em interações e eventos ruins com `condition: crew dislikes pilot`.
+- Uma condição nova, `crew is loyal`, deixa o autor escrever falas do tipo "I hate you, captain, but I gave my word."
+
+**Conversão:**
+- O efeito `{crew} loyalty +N` vira `relation {crew} {pilot} +N` nos 6 eventos atuais e no tutorial da skill.
+- O verificador recusa `loyalty` com a dica: "loyalty is gone — write relation {crew} {pilot} +2".
+- **Migração de saves antigos:** a relação com o capitão passa a ser o maior valor entre a relação atual e `lealdade − 5`. Depois disso, a lealdade é apagada.
+- A tela da tripulação mostra a faixa com o capitão (♥ ☺ · ☹ ✖) no lugar de "loyalty".
 
 ## 8. Restrições
 
 - Sem dependências novas; mesma arquitetura (lógica pura testada em `js/rules`, conteúdo em `content/`).
-- Saves existentes continuam carregando (migração de atributos, calendário com dias, fila e promessas vazias).
+- Saves existentes continuam carregando (migração de atributos e da lealdade, calendário com dias, fila e promessas vazias).
 - O verificador cobre tudo o que for novo, com mensagens que ensinam a forma certa.
 - Interface continua texto e botões.
 
