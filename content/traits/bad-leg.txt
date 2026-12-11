@@ -1,0 +1,6 @@
+# Bad Leg
+bonus: piloting -1
+bonus: toughness -1
+inheritable: no
+
+Healed wrong, in a cell with no doctor. It aches before storms, and there are no storms in space.

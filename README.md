@@ -43,6 +43,10 @@ Every pair of people has one relation number, from −10 to +10, shown as a band
   may desert, crew who hate each other fight, crew who are close fall in love. Write what
   happens in `content/events/happenings/` (`place: theft`, `desertion`, `fight`, `romance`).
   With nothing written, a short line in the game does the job.
+- **Mutiny:** when enough of the crew dislikes the captain, they may rise. Write it in
+  `content/events/mutiny/` (`place: mutiny`); the retake in `content/events/retake/`.
+- **Prison:** `- {pilot} imprisoned by police` (or anyone). One `place: prison` event a week
+  (`content/events/prison/`) until `- {pilot} freed` or death.
 - **Promises:** `promise: see_homeworld within 6 months`, kept with `keep promise: see_homeworld`.
 - **Loyal:** a trait with `loyal: yes` never steals, deserts or leaves with a new captain.
 - **Heirs:** children, or crew who are at least friends with the captain.

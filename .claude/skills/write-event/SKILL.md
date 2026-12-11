@@ -36,6 +36,11 @@ Portuguese), but **everything you write into the game is in English**.
      or `crew age < 16` for children); "recusa / está ocupado" → `place: busy`
    - "rouba" → `place: theft`; "deserta / abandona a nave" → `place: desertion` (with `- {crew} leaves`);
      "briga" → `place: fight`; "se apaixonam" → `place: romance` (`{crew}` and `{target}` are the pair)
+  - "motim / amotinados" → `place: mutiny` (`{crew}` = o líder); "na prisão / na cela" → `place: prison`;
+    "retomar a nave" → `place: retake`; "preso por X" → `- {pilot} imprisoned by X`; "libertado / solto /
+    foge da cela" → `- {pilot} freed`; "expulsa / mata / perdoa os amotinados" → `- mutineers leave` /
+    `- mutineers die` / `- forgive mutineers`; "foge numa nave precária" → `- lose ship`;
+    "sequela" → `- {pilot} gains trait "Bad Leg"` (sequelas são traços em content/traits/)
    - "se forem amigos / próximos / devotos / se não gostar / se odiar" → band conditions
      (`crew is friends with pilot`, `crew dislikes target`, …); "o tripulante ajuda" at +8 → an option
      with `if: crew is devoted to pilot`

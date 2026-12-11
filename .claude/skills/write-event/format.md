@@ -57,6 +57,9 @@ food), `clue` (when investigating a stop that hides a clue). Several: `place: st
 | `desertion` [happenings/] | someone who **dislikes** the captain wants out (15% on arrival) | the deserter — use `- {crew} leaves` if they go |
 | `fight` [happenings/] | two crew who **hate** each other come to blows (8% a month) | the two fighters |
 | `romance` [happenings/] | two adult crew who are **close** fall for each other (5% a month) | the two lovers |
+| `mutiny` [mutiny/] | enough of the crew turns on the captain (see below) | the leader / one of the loyal |
+| `prison` [prison/] | one per week while the captain is imprisoned | someone from the crew who could show up |
+| `retake` [retake/] | the captain got out of the hold; the mutineers still hold the ship | the leader |
 
 A written theft/desertion/fight/romance event replaces the game's short fallback, so it must
 say what happens. Children (under 16) never steal, desert, fight or fall in love on their own;
@@ -86,6 +89,38 @@ Same with `{pilot:…}` and `{target:…}`. Verbs right after a pronoun need `{c
 A test adds the attribute, trait/part bonuses and a roll from −2 to +2; success if the total
 reaches the difficulty. The player chooses who does it.
 
+### Mutiny and prison
+**When a mutiny happens.** Once a month, if at least 2 adults aboard dislike or hate the
+captain and they are at least half the adults (Loyal people never count), a mutiny may start:
+1% a month for each one who dislikes, 3% for each one who hates, at most 12%. Never again
+within 12 months of the last one (the memory `mutiny`).
+
+**Sides.** Mutineers: the unhappy, plus anyone close to one of them who isn't friends with the
+captain. Leader: whoever hates the captain most (`{crew}`). Loyal: friends of the captain and
+the captain's family. Everyone else is neutral. Children are on no side. In mutiny and retake
+events only the captain or a loyal person can take a test, and every test gets **+1 per loyal**
+and **−1 per mutineer besides the leader** (shown like the other bonuses).
+
+**A mutiny event must end the mutiny** in every option (the verifier notes it if not):
+`- mutineers leave` (thrown off), `- mutineers die` (executed), `- forgive mutineers` (they stay;
+their relation with the captain goes up to at least −2), `- {pilot} imprisoned by mutineers`, or
+`- {pilot} dies`.
+
+**Prison.** Any event can imprison the captain: `- {pilot} imprisoned by police` (or `bandits`,
+`the Hive`, anything). Every week the game shows one `place: prison` event; separate them with
+`condition: captor is police` / `captor is not mutineers`. In prison only the captain takes tests,
+unless the option names `{crew}`. A prison event frees the captain with `- {pilot} freed`; wound
+them, scar them (`- {pilot} gains trait "Bad Leg"`) or kill them with the usual effects. With no
+event that fits, the week passes with a short line; after half a year, there's a 10% chance a
+week that they simply walk free.
+- **Held by mutineers:** the ship keeps flying (a new stop every 2 months). Once freed, a
+  `place: retake` event: `- retake ship` (then `mutineers leave`, `mutineers die` or
+  `forgive mutineers`; if you say nothing, they leave), or `- lose ship` (the captain flees in a
+  small, battered ship with the loyal and the family; fuel 2, supplies 4, no credits).
+- **Held by anyone else:** the ship waits at the stop. Every month, crew who dislike the captain
+  may desert. A rescue is just a prison event, e.g. `condition: crew is close to pilot`.
+- If the captain dies held by mutineers, they keep the ship; the heir starts in the small one.
+
 ### Conditions
 | Write | Meaning |
 |---|---|
@@ -109,6 +144,11 @@ reaches the difficulty. The player chooses who does it.
 | `crew is family` / `crew is not family` | the captain's parent, child or sibling |
 | `crew is a woman` / `crew is a man` / `crew is nonbinary` | also `pilot`, `target`, and `is not a …` |
 | `has part X` | installed or in the hold |
+| `mutineers outnumber loyal` / `loyal outnumber mutineers` | during a mutiny |
+| `crew is a mutineer` / `target is not a mutineer` | during a mutiny |
+| `mutineers >= 3` | how many mutineers are still aboard |
+| `captor is police` / `captor is not mutineers` | in prison: who holds the captain |
+| `prison weeks >= 10` | in prison: how long so far |
 
 A condition that names `{crew}` or `{target}` before anyone is chosen picks someone aboard who
 fits it. **Relation bands:** hates ≤ −7 · dislikes ≤ −3 · neutral −2..+2 · friends ≥ +3 ·
@@ -139,6 +179,9 @@ interactions, so the option never shows up for them at all.
 | `recruit` / `recruit with trait Gambler` | a new crew member joins (if there's a berth) |
 | `gain part Old Cannon` / `break random part` | |
 | `time +2 months` / `time +3 weeks` | |
+| `{pilot} imprisoned by police` / `{pilot} freed` | prison (see "Mutiny and prison") |
+| `mutineers leave` / `mutineers die` / `forgive mutineers` | how a mutiny ends |
+| `retake ship` / `lose ship` | in a `place: retake` event |
 | `→ combat: Thug` / `→ event: old-debt-returns` | continue into a fight or another event (by file name) |
 
 ## Traits — `content/traits/<name>.txt`

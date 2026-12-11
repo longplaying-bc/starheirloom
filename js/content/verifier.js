@@ -39,6 +39,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
       if (r.kind === 'memoryRead') { if (!read.has(r.id)) read.set(r.id, { file: path, line: r.line }); continue; }
       if (r.kind === 'promiseWrite') { if (!promised.has(r.id)) promised.set(r.id, { file: path, line: r.line }); continue; }
       if (r.kind === 'promiseKeep') { kept.add(r.id); continue; }
+      if (r.kind === 'imprison' || r.kind === 'freed') continue;
       if (r.kind === 'promiseRead') { if (!owed.has(r.id)) owed.set(r.id, { file: path, line: r.line }); continue; }
       if (!tables[r.kind][r.id]) {
         errors.push({ file: path, line: r.line, message: missing(r.kind, r.id) });
@@ -46,6 +47,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
       }
     }
   }
+  checkCaptivity(parsedEvents, warnings);
   for (const t of Object.values(content.traits)) {
     for (const id of [...t.clashes, ...t.likes]) {
       if (!content.traits[id]) errors.push({ file: t.file, line: 1, message: missing('trait', id) });
@@ -64,4 +66,33 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
     if (!kept.has(id)) warnings.push({ ...where, message: `promise "${id}" is made here but no event ever keeps it, so it will always break` });
   }
   return { errors, warnings, badEvents };
+}
+
+const MUTINY_ENDS = new Set(['mutineersLeave', 'mutineersDie', 'forgiveMutineers', 'imprison', 'die', 'goEvent', 'goCombat']);
+
+// Notes about prison and mutiny events: captors nobody wrote a cell for, mutinies that never end,
+// "freed" where nobody is imprisoned.
+function checkCaptivity(parsedEvents, warnings) {
+  const prisons = parsedEvents.map((p) => p.event).filter((e) => e.place.includes('prison'));
+  const servesCaptor = (e, captor) => {
+    const conds = e.conditions.filter((c) => c.type === 'captor');
+    return conds.every((c) => (c.captor === captor) !== c.negate);
+  };
+  for (const { event, path } of parsedEvents) {
+    for (const r of event.refs ?? []) {
+      if (r.kind === 'imprison' && !prisons.some((e) => servesCaptor(e, r.id))) {
+        warnings.push({ file: path, line: r.line, message: `no prison events for ${r.id.replace(/_/g, ' ')} yet: the captain will only get the short fallback text each week` });
+      }
+      if (r.kind === 'freed' && !event.place.includes('prison')) {
+        warnings.push({ file: path, line: r.line, message: '"{pilot} freed" only works in prison events (place: prison)' });
+      }
+    }
+    if (!event.place.includes('mutiny')) continue;
+    const ends = (effects) => effects.some((e) => MUTINY_ENDS.has(e.type) && (e.type !== 'die' || e.who === 'pilot'));
+    for (const o of event.options) {
+      const branches = [o.success, o.failure].filter(Boolean);
+      const ok = ends(o.effects) || (o.test ? branches.length === 2 && branches.every((b) => ends(b.effects)) : branches.some((b) => ends(b.effects)));
+      if (!ok) warnings.push({ file: path, line: o.line, message: `option "${o.text}" doesn't end the mutiny (mutineers leave / mutineers die / forgive mutineers / {pilot} imprisoned by mutineers / {pilot} dies) — it will just fizzle out` });
+    }
+  }
 }

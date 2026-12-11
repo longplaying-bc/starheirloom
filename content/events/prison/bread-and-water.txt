@@ -1,0 +1,24 @@
+# Bread and Water
+place: prison
+condition: captor is mutineers
+
+The hatch opens a hand's width. A tray slides in: one heel of bread, one cup of recycled water. {crew} is the one holding it.
+
+* Whisper to {crew}: "Leave it unbolted tonight."
+  if: crew is not a mutineer
+  if: crew is friends with pilot
+  - {pilot} freed
+  success: That night, the bolt slides back without a sound. {crew} is already gone.
+
+* Use the loose bolt on the hatch hinge  [test: Toughness 3]
+  if: remembers loose_bolt
+  success: The hinge gives. You're in the corridor before anyone looks up.
+    - forget: loose_bolt
+    - {pilot} freed
+  failure: They hear you. They take the bolt, and they take it out of your leg.
+    - forget: loose_bolt
+    - {pilot} gains trait "Bad Leg"
+
+* Eat, and wait
+  - {pilot} mood -1
+  success: The bread is stale. The water tastes of the engine. Another week.

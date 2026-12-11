@@ -12,6 +12,9 @@ import { startCombat, combatActions, combatTurn } from '../js/rules/combat.js';
 import { destinations, travel, placeActions, doAction, inTrouble, defaultRescue } from '../js/rules/travel.js';
 import { lifeOver, possibleHeirs, passInheritance, endDynasty } from '../js/rules/inheritance.js';
 import { aboard } from '../js/rules/characters.js';
+import { nextHappening } from '../js/rules/happenings.js';
+import { prisonWeek } from '../js/rules/captivity.js';
+import { startRetake } from '../js/rules/mutiny.js';
 
 const content = await loadContent((p) => readFile(join(contentRoot, p), 'utf8'), buildIndex(contentRoot));
 
@@ -35,6 +38,8 @@ function fight(r, st, enemyId) {
   return null;
 }
 
+const stats = { prisonWeeks: 0, retakes: 0, mutinies: 0 };
+
 function step(r, st) {
   if (lifeOver(st)) {
     const heirs = possibleHeirs(st);
@@ -42,6 +47,10 @@ function step(r, st) {
     passInheritance(r, st, content, r.pick(heirs).id);
     return;
   }
+  // The same order the screens use: prison, then a retake, then whatever the crew did.
+  if (st.captivity) { const res = prisonWeek(r, st, content); playEvent(r, st, res.event); stats.prisonWeeks++; return; }
+  if (st.mutiny?.retakePending) { const res = startRetake(r, st, content); playEvent(r, st, res.event); stats.retakes++; return; }
+  if (st.queue?.length) { const h = nextHappening(r, st, content); if (h?.event) playEvent(r, st, h); if (st.mutiny || st.captivity) stats.mutinies++; return; }
   if (inTrouble(st, content)) {
     const ev = pickEvent(r, st, content, 'desperate');
     if (ev) playEvent(r, st, ev); else defaultRescue(st);
@@ -81,4 +90,5 @@ test('50 random dynasties play 200 actions without crashing', () => {
     if (st.world.clues.some((c) => c.found)) withClue++;
   }
   assert.ok(withClue >= 15, `only ${withClue}/50 dynasties found a clue`);
+  console.log('captivity stats', JSON.stringify(stats));
 });

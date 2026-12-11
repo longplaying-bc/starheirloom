@@ -1,0 +1,25 @@
+# The Interrogation
+place: prison
+condition: captor is not mutineers
+
+A small room, a bright lamp, and an officer who has all the time in the world.
+"Let's start again. Where were you the night the customs office burned?"
+
+* Tell them nothing  [test: Toughness 4]
+  success: Hours pass. They get bored before you do, and throw you back in the cell.
+    - {pilot} mood +1
+  failure: They do not get bored.
+    - {pilot} wounded
+    - {pilot} gains trait "Nightmares"
+
+* Pay a "processing fee"
+  if: credits >= 200
+  - credits -200
+  - {pilot} freed
+  success: The officer counts the credits twice, then finds a clerical error in your file. You are free to go.
+
+* Confess to something you didn't do  [test: Charm 3]
+  success: The story is so good they believe it, and so minor they let you go with a warning.
+    - {pilot} freed
+  failure: The story is good. Good enough for six more months.
+    - time +6 months

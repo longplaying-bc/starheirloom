@@ -1,0 +1,16 @@
+# The Loose Bolt
+place: prison
+condition: captor is mutineers
+condition: does not remember loose_bolt
+
+The hold smells of coolant and old cabbage. Somewhere in the bulkhead, a bolt rattles every time the engines surge.
+
+* Work at it with your fingernails  [test: Tech 3]
+  success: After a week of bleeding fingers, it turns. You hide it under the bunk.
+    - remember: loose_bolt
+  failure: It doesn't budge. Your fingers do.
+    - {pilot} wounded
+
+* Ignore it and sleep
+  - {pilot} mood +1
+  success: You dream of open hatches.

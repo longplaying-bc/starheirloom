@@ -1,0 +1,5 @@
+# Nightmares
+bonus: charm -1
+inheritable: no
+
+Wakes up shouting about a small room and a bright lamp.

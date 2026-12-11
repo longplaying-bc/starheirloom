@@ -89,3 +89,27 @@ test('verifier warns when a promise is kept or checked but never made', async ()
   assert.deepEqual(c.errors, []);
   assert.ok(c.warnings.some((w) => /promise "see_homeworld" is kept or checked here but no event ever makes it/.test(w.message)));
 });
+
+const EV = (place, extra, body) => `# X\nplace: ${place}\n${extra}\nT.\n\n* Ok\n${body}\n`;
+test('imprisoned by someone with no prison events for them is a note', async () => {
+  const c = await loadContent(...fakeFiles({
+    'events/a.txt': EV('station', '', '  - {pilot} imprisoned by bandits'),
+    'events/p.txt': EV('prison', 'condition: captor is police\n', '  - {pilot} freed') }));
+  assert.deepEqual(c.errors, []);
+  assert.ok(c.warnings.some((w) => w.file === 'events/a.txt' && /no prison events for bandits yet/.test(w.message)));
+  const ok = await loadContent(...fakeFiles({
+    'events/a.txt': EV('station', '', '  - {pilot} imprisoned by police'),
+    'events/p.txt': EV('prison', 'condition: captor is police\n', '  - {pilot} freed') }));
+  assert.ok(!ok.warnings.some((w) => /no prison events/.test(w.message)));
+});
+test('a mutiny option that never ends the mutiny is a note', async () => {
+  const c = await loadContent(...fakeFiles({
+    'events/m.txt': `# M\nplace: mutiny\n\nT.\n\n* Talk  [test: Charm 3]\n  success: Fine.\n    - forgive mutineers\n  failure: Bad.\n    - relation crew pilot -1\n\n* Fight\n  - mutineers die\n` }));
+  const notes = c.warnings.filter((w) => /doesn't end the mutiny/.test(w.message));
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].line, 6);
+});
+test('freed outside a prison event is a note', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/a.txt': EV('station', '', '  - {pilot} freed') }));
+  assert.ok(c.warnings.some((w) => /only works in prison events/.test(w.message)));
+});

@@ -1,0 +1,20 @@
+# A Friend at the Bars
+place: prison
+condition: captor is not mutineers
+condition: crew is close to pilot
+
+Visiting hours. {crew} sits across the scratched glass, looking worse than you feel.
+"The ship's waiting," {crew:he} says. "I've got an idea. You're not going to like it."
+
+* "Do it."  [test: Tech 3]
+  success: The lights go out across the whole block. In the dark, {crew} walks you out through a door that shouldn't open.
+    - {pilot} freed
+    - relation crew pilot +1
+    - chronicle: Broken out of prison by {crew}.
+  failure: The lights go out. Then they come back on, with {crew} standing in the middle of the corridor.
+    - {crew} wounded
+    - relation crew pilot +1
+
+* "Don't. Wait for me."
+  - relation crew pilot +1
+  success: {crew} nods, and comes back every week after that.

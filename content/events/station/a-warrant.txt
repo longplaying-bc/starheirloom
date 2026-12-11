@@ -1,0 +1,18 @@
+# A Warrant
+place: station
+weight: 4
+
+Two station guards stop you at the airlock. One holds up a tablet with your face on it. It is not a flattering picture.
+"Outstanding fines, Captain. Several of them."
+
+* Pay  [test: Charm 3]
+  success: You talk the total down to something almost reasonable.
+    - credits -60
+  failure: They add a fee for wasting their time.
+    - credits -150
+
+* Run for the ship  [test: Piloting 4]
+  success: You're through the docking clamps before the alarm finishes its first wail.
+    - fuel -1
+  failure: You make it as far as the second corridor.
+    - {pilot} imprisoned by police

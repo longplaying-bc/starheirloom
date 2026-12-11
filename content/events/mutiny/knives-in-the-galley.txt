@@ -1,0 +1,25 @@
+# Knives in the Galley
+place: mutiny
+condition: target is close to pilot
+
+The shouting starts in the galley. By the time you get there, {crew} has a knife, and {target} is standing between {crew:him} and the door, with a pan.
+"Your call, Captain," {target} says. "But make it quick."
+
+* Fight them, side by side with {target}  [test: Toughness 3]
+  success: It's ugly and short. The mutineers end up tied to the galley table, and you put them off at the next dock.
+    - relation target pilot +2
+    - mutineers leave
+  failure: {target} goes down first. Then you do.
+    - {target} wounded
+    - {pilot} imprisoned by mutineers
+
+* "Get them off my ship."
+  if: loyal outnumber mutineers
+  - mutineers leave
+  success: Outnumbered, the mutineers drop their knives and walk to the airlock with their bags.
+
+* "Space them. All of them."
+  if: loyal outnumber mutineers
+  - mutineers die
+  - relation target pilot -2
+  success: Nobody aboard speaks for a week. Nobody aboard mutinies again, either.

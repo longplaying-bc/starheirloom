@@ -1,0 +1,23 @@
+# The Bridge at Gunpoint
+place: mutiny
+
+You step onto the bridge and {crew} is in your chair, a flare pistol resting on one knee.
+"Nobody's getting hurt, Captain. We're just done taking orders from you."
+
+* "Put it down and we can talk about this."  [test: Charm 4]
+  success: It takes an hour. Old grudges, unpaid shares, a promise you forgot making. Eventually the pistol goes back in its locker.
+    - forgive mutineers
+  failure: {crew} laughs. "We've talked enough." They walk you down to the hold.
+    - {pilot} imprisoned by mutineers
+
+* Go for the pistol  [test: Toughness 4]
+  success: The flare goes off into the ceiling. When the smoke clears, {crew} is the one on the floor.
+    - mutineers leave
+    - chronicle: Put down a mutiny led by {crew} with bare hands.
+  failure: The flare doesn't miss.
+    - {pilot} wounded
+    - {pilot} imprisoned by mutineers
+
+* Hand over the ship
+  - {pilot} imprisoned by mutineers
+  success: You give {crew} the command codes. {crew:He} doesn't even look up.

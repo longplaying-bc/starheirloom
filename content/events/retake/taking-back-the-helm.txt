@@ -1,0 +1,17 @@
+# Taking Back the Helm
+place: retake
+
+You come up through the maintenance crawlway with a wrench in your hand. {crew} is at the helm, flying your ship somewhere you never agreed to go.
+
+* Take the bridge  [test: Toughness 3]
+  success: {crew} turns around just in time to see the wrench.
+    - retake ship
+  failure: They were waiting for you. You run for the shuttle bay instead.
+    - lose ship
+
+* "It's over, {crew}. Land us at the next port and walk away."  [test: Charm 4]
+  success: {crew} looks at the others. Nobody moves to help {crew:him}.
+    - retake ship
+    - forgive mutineers
+  failure: "Walk away? It's my ship now." The others close in.
+    - lose ship

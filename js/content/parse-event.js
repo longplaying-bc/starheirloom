@@ -15,6 +15,8 @@ export function refsOf(obj) {
     case 'recruit': return obj.trait ? [{ kind: 'trait', id: obj.trait }] : [];
     case 'part': return [{ kind: 'part', id: obj.part }];
     case 'gainPart': return [{ kind: 'part', id: obj.part }];
+    case 'imprison': return [{ kind: 'imprison', id: obj.captor }];
+    case 'freed': return [{ kind: 'freed', id: 'freed' }];
     case 'goCombat': return [{ kind: 'enemy', id: obj.id }];
     case 'goEvent': return [{ kind: 'event', id: obj.id }];
     case 'promise': return [{ kind: 'promiseWrite', id: obj.key }];
