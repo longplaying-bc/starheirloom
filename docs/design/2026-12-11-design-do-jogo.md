@@ -1,6 +1,7 @@
 # Herdeiros das Estrelas — Documento de Design
 
 > Nome provisório. Data: 2026-12-11.
+> Status: **aprovado pelo autor em 2026-12-11.**
 > Legenda: **[decidido]** = escolha do autor do jogo; **[proposta]** = escolha do Claude, aceita ou pendente de revisão.
 
 ## 1. Intenção
@@ -37,6 +38,8 @@ Quando o piloto morre ou a partida termina, o jogador continua com um **herdeiro
 - O autor **não programa**. Todo conteúdo (eventos, traços, peças, lugares, textos) fica em arquivos de texto editáveis sem tocar no código. **[decidido]**
 - Sem etapa de compilação: o repositório publicado é o próprio jogo. **[proposta]**
 - Arte: PNGs estáticos e pequenos, em escala inteira (pixel art nítida). Música e efeitos: arquivos de áudio do autor. **[decidido]**
+- **Morte definitiva** [decidido]: um único save por dinastia, gravado automaticamente; não há como voltar a um ponto anterior. Exportar/importar serve só para mudar de computador.
+- **Tom** [decidido]: mistura de humor absurdo, aventura pulp e drama sério. O evento "Dívida Antiga" (seção 6.2) é a referência de tom.
 - Idioma do jogo: português. O código fica preparado para tradução futura, mas sem implementá-la agora. **[proposta]**
 
 ## 4. Abordagens consideradas
