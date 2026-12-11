@@ -1,0 +1,19 @@
+# Old Debt
+place: station
+condition: crew has trait Ex-Smuggler or Gambler
+
+A man with a bionic eye blocks the ramp.
+"{crew}, long time no see. You still owe me 300 credits."
+
+* Pay the debt
+  - credits -300
+  - {crew} loyalty +2
+  - remember: debt_paid
+
+* Pretend not to know him  [test: Charm 4]
+  success: He hesitates, then walks off grumbling.
+  failure: He draws a gun. → combat: thug
+
+* Let {crew} handle it alone
+  - {crew} gains trait "Resentful"
+  - remember: debt_active

@@ -1,0 +1,113 @@
+// Reads one event file (see the reference event "Old Debt" in tests/fixtures/old-debt.txt).
+import { toLines } from './lines.js';
+import { parseCondition } from './conditions.js';
+import { parseEffect, ATTRIBUTES } from './effects.js';
+import { key } from '../core/key.js';
+
+const HEADERS = ['place', 'condition', 'weight', 'unique'];
+const ARROW = /\s*(→|->)\s*(combat|event)\s*:\s*(.+)$/i;
+
+export function parseEvent(text, file) {
+  const errors = [];
+  const err = (line, message) => errors.push({ file, line, message });
+  const id = key(file.split('/').pop().replace(/\.txt$/i, ''));
+  const lines = toLines(text);
+  let i = 0;
+  const skipBlank = () => { while (i < lines.length && !lines[i].content) i++; };
+
+  skipBlank();
+  if (i >= lines.length || !lines[i].content.startsWith('#')) {
+    err(lines[i]?.number ?? 1, 'missing title (a line starting with #)');
+    return { event: null, errors };
+  }
+  const event = { id, title: lines[i].content.replace(/^#+\s*/, ''), place: ['any'], conditions: [], weight: 10, unique: false, text: '', options: [] };
+  i++;
+
+  // Headers: "key: value" lines until the first blank line.
+  while (i < lines.length && lines[i].content) {
+    const l = lines[i++];
+    const m = l.content.match(/^([^:]+):\s*(.*)$/);
+    const name = m ? key(m[1]) : null;
+    if (!m || !HEADERS.includes(name)) { err(l.number, `unknown header: ${m ? m[1].trim() : l.content}`); continue; }
+    const value = m[2].trim();
+    if (name === 'place') event.place = value.split(',').map((p) => key(p)).filter(Boolean);
+    else if (name === 'condition') {
+      const c = parseCondition(value);
+      if (c.error) err(l.number, c.error); else event.conditions.push(c);
+    } else if (name === 'weight') {
+      const w = Number(value);
+      if (!(w > 0)) err(l.number, `weight must be a positive number, got "${value}"`); else event.weight = w;
+    } else if (name === 'unique') event.unique = /^(yes|true|sim)$/i.test(value);
+  }
+
+  // Body text until the first option.
+  const body = [];
+  while (i < lines.length && !(lines[i].indent === 0 && lines[i].content.startsWith('*'))) body.push(lines[i++].content);
+  event.text = body.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+  // Options.
+  let option = null, result = null;
+  const finish = () => {
+    if (!option) return;
+    const o = option;
+    if (o.test && (!o.success || !o.failure)) err(o.line, "an option with a test needs both 'success:' and 'failure:'");
+    else if (!o.test && !o.effects.length && !o.success && !o.failure) err(o.line, `option "${o.text}" doesn't say what happens`);
+    event.options.push(o);
+  };
+  const addEffect = (l, phrase, target) => {
+    const e = parseEffect(phrase);
+    if (e.error) err(l.number, e.error); else target.push(e);
+  };
+  const splitArrow = (l, textPart, effects) => {
+    const m = textPart.match(ARROW);
+    if (!m) return textPart.trim();
+    addEffect(l, `→ ${m[2]}: ${m[3]}`, effects);
+    return textPart.slice(0, m.index).trim();
+  };
+
+  for (; i < lines.length; i++) {
+    const l = lines[i];
+    if (!l.content) continue;
+    if (l.indent === 0 && l.content.startsWith('*')) {
+      finish();
+      let t = l.content.replace(/^\*\s*/, '');
+      let test = null;
+      const tm = t.match(/\[\s*test\s*:\s*([^\]]+?)\s+(\d+)\s*\]/i);
+      if (tm) {
+        t = (t.slice(0, tm.index) + t.slice(tm.index + tm[0].length)).trim();
+        const attribute = key(tm[1]);
+        if (!ATTRIBUTES.includes(attribute)) err(l.number, `unknown attribute "${tm[1]}" (use ${ATTRIBUTES.join(', ')})`);
+        else test = { attribute, difficulty: Number(tm[2]) };
+      }
+      option = { text: '', line: l.number, showIf: [], test, effects: [], success: null, failure: null };
+      option.text = splitArrow(l, t, option.effects);
+      result = null;
+      continue;
+    }
+    if (!option) { err(l.number, `this line is outside any option: "${l.content}"`); continue; }
+    if (result && l.indent <= result.indent) result = null;
+    const rm = l.content.match(/^(success|failure)\s*:\s*(.*)$/i);
+    if (rm) {
+      const block = { text: '', effects: [] };
+      block.text = splitArrow(l, rm[2], block.effects);
+      option[rm[1].toLowerCase()] = block;
+      result = { block, indent: l.indent };
+      continue;
+    }
+    const im = l.content.match(/^if\s*:\s*(.+)$/i);
+    if (im) {
+      const c = parseCondition(im[1]);
+      if (c.error) err(l.number, c.error); else option.showIf.push(c);
+      continue;
+    }
+    if (l.content.startsWith('-') && !l.content.startsWith('->')) {
+      addEffect(l, l.content.replace(/^-\s*/, ''), result ? result.block.effects : option.effects);
+      continue;
+    }
+    if (/^(→|->)/.test(l.content)) { addEffect(l, l.content, result ? result.block.effects : option.effects); continue; }
+    err(l.number, `didn't understand this line: "${l.content}" (effects start with "-")`);
+  }
+  finish();
+  if (!event.options.length) err(lines.at(-1)?.number ?? 1, 'the event has no options (lines starting with *)');
+  return { event, errors };
+}
