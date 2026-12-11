@@ -3,6 +3,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escreverIndice } from './gerar-indice.js';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 const tipos = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -13,6 +14,7 @@ export function criarServidor() {
   return http.createServer(async (req, res) => {
     let caminho = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (caminho.endsWith('/')) caminho += 'index.html';
+    if (caminho === '/conteudo/indice.json') escreverIndice(); // sempre atualizado
     const arquivo = normalize(join(raiz, caminho));
     if (!arquivo.startsWith(raiz)) { res.writeHead(403).end(); return; }
     try {
@@ -24,6 +26,7 @@ export function criarServidor() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  escreverIndice();
   const porta = Number(process.env.PORTA || 8080);
   criarServidor().listen(porta, () => console.log(`Jogo em http://localhost:${porta}`));
 }

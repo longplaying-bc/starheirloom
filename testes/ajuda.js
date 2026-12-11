@@ -25,3 +25,14 @@ export function rngFixo(rolagem = 0, p = 0.99) {
   };
   return r;
 }
+
+// Simula a pasta conteudo/ a partir de um objeto { 'eventos/x.txt': 'texto' }.
+export function arquivosFalsos(arquivos) {
+  const indice = { eventos: [], tracos: [], pecas: [], lugares: [], inimigos: [], nomes: [] };
+  for (const caminho of Object.keys(arquivos)) indice[caminho.split('/')[0]].push(caminho);
+  return async (caminho) => {
+    if (caminho === 'indice.json') return JSON.stringify(indice);
+    if (!(caminho in arquivos)) throw new Error('não encontrado: ' + caminho);
+    return arquivos[caminho];
+  };
+}
