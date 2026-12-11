@@ -28,3 +28,10 @@ test('key normalizes', () => {
   assert.equal(key('  Battle Scar '), 'battle_scar');
   assert.equal(key('Café'), 'cafe');
 });
+test('dayOfMonth counts 7 days a week, from day 1', async () => {
+  const { dayOfMonth } = await import('../js/core/time.js');
+  assert.equal(dayOfMonth({ year: 3100, month: 1, week: 0, day: 0 }), 1);
+  assert.equal(dayOfMonth({ year: 3100, month: 1, week: 2, day: 3 }), 18);
+  assert.equal(dayOfMonth({ year: 3100, month: 1, week: 3, day: 6 }), 28);
+  assert.equal(dayOfMonth({ year: 3100, month: 1, week: 1 }), 8);
+});

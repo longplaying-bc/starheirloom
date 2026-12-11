@@ -6,6 +6,11 @@ export function ageOf(character, date) {
   return years;
 }
 
+// Day of the month, 1..28 (4 weeks of 7 days).
+export function dayOfMonth(date) {
+  return (date.week ?? 0) * 7 + (date.day ?? 0) + 1;
+}
+
 export function monthsBetween(a, b) {
   return (b.year - a.year) * 12 + (b.month - a.month);
 }

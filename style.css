@@ -58,3 +58,13 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .crewline button.talk { font-size: 13px; padding: 2px 8px; margin: 2px; }
 .happening .story { font-size: 1.05em; }
 .startup-problem { padding: 2em; max-width: 40em; }
+.starmap { width: 100%; max-width: 520px; display: block; margin: 8px 0; background: #05070d; border: 1px solid var(--line); }
+.starmap .route { stroke: var(--accent); stroke-width: .5; stroke-dasharray: 1.5 1; }
+.starmap .route.far { stroke: var(--dim); }
+.starmap .stop circle { fill: var(--dim); }
+.starmap .stop.visited circle { fill: var(--text); }
+.starmap .stop.ruled-out { opacity: .35; }
+.starmap .stop.reachable circle { fill: var(--accent); cursor: pointer; }
+.starmap .stop.here circle { fill: #fff; stroke: var(--accent); stroke-width: .8; }
+.starmap text { fill: #05070d; font-size: 3.2px; font-weight: bold; pointer-events: none; }
+.traits li[title] { cursor: help; }

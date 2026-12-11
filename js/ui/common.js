@@ -1,7 +1,7 @@
 // Pieces shared by several screens: the status bar, navigation, and the "who does it" picker.
 import { el, button, percent, firstName } from './dom.js';
 import { app, show } from './router.js';
-import { ageOf } from '../core/time.js';
+import { ageOf, dayOfMonth } from '../core/time.js';
 import { aboard } from '../rules/characters.js';
 import { predictChance } from '../rules/checks.js';
 import { relationOf } from '../rules/relations.js';
@@ -14,7 +14,7 @@ export function statusBar(state) {
   const found = state.world.clues.filter((c) => c.found).length;
   const clues = state.world.clues.map((c) => (c.found ? '●' : '○')).join('');
   return el('header', { class: 'status' },
-    el('span', {}, `Year ${state.date.year}, month ${state.date.month}`),
+    el('span', {}, `Year ${state.date.year}, month ${state.date.month}, day ${dayOfMonth(state.date)}`),
     el('span', {}, `Credits ${r.credits} · Fuel ${r.fuel} · Supplies ${r.supplies} · Spares ${r.spares} · Cargo ${r.cargo} · ${ship}`),
     el('span', { title: `${found} of ${state.world.clues.length} clues found` }, `Clues ${clues}`));
 }
@@ -48,9 +48,24 @@ export function whoPicker(state, content, { attribute, difficulty, action = 'any
   const people = aboard(state).filter((c) => ageOf(c, state.date) >= 16 || c.id === state.pilotId);
   const chance = (c) => predictChance(state, content, { whoId: c.id, attribute, difficulty, action });
   const best = people.find((c) => c.id === preferred) ?? [...people].sort((a, b) => chance(b) - chance(a))[0];
-  const select = el('select', { class: 'who', 'aria-label': 'Who does it' },
+  const select = el('select', { class: 'who', 'aria-label': 'Who tries it' },
     people.map((c) => el('option', { value: c.id, selected: c === best }, `${firstName(c)} — ${percent(chance(c))}`)));
+  if (people.length < 2) select.hidden = true;
   return select;
+}
+
+// "who tries it: [Kara — 60%]" next to an option with a test; just the chance when the captain is alone.
+export function whoChoice(state, picker) {
+  if (picker.hidden) return el('span', { class: 'who-label' }, ` ${picker.options[0]?.textContent.split(' — ')[1] ?? ''} chance `, picker);
+  return el('span', { class: 'who-label' }, ' who tries it: ', picker);
+}
+
+// A trait shows only its name; what it does is in the hover text.
+export function traitItem(content, id) {
+  const t = content.traits[id];
+  if (!t) return el('li', {}, id);
+  const bonuses = t.bonuses.map((b) => `${b.attribute} ${b.value > 0 ? '+' : ''}${b.value}${b.action !== 'any' ? ` on ${b.action}` : ''}`);
+  return el('li', { title: [t.description, bonuses.join(', ')].filter(Boolean).join('\n') }, t.name);
 }
 
 export function modifierList(state, content, mods) {

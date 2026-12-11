@@ -97,18 +97,22 @@ export function revealClue(state, stopId = null) {
   return `Clue ${k} of ${world.clues.length}: the trail points ${dir}. ${remaining} places remain possible.`;
 }
 
-export function newDynasty(seed, content, name) {
+// The captain starts alone unless `crew` asks for mates (used by tests and the author sandbox).
+export function newDynasty(seed, content, name, { firstName = '', crew = 0 } = {}) {
   const random = createRandom(seed);
   const state = newState(seed);
   state.world = { seed, ...generateWorld(random, content) };
   state.dynasty.name = name;
   const pilot = createCharacter(random, content, { age: random.int(20, 25) }, state.date);
-  pilot.name = `${pilot.name.split(' ')[0]} ${name}`;
-  const mate = createCharacter(random, content, { age: random.int(20, 40) }, state.date);
+  pilot.name = `${firstName.trim() || pilot.name.split(' ')[0]} ${name}`;
   state.characters[pilot.id] = pilot;
-  state.characters[mate.id] = mate;
   state.pilotId = pilot.id;
-  state.crew = [mate.id];
+  state.crew = [];
+  for (let i = 0; i < crew; i++) {
+    const mate = createCharacter(random, content, { age: random.int(20, 40) }, state.date);
+    state.characters[mate.id] = mate;
+    state.crew.push(mate.id);
+  }
   const ship = newShip(content.names.ships.length ? random.pick(content.names.ships) : 'Old Mule', 8);
   const cheapest = (slot) => Object.values(content.parts).filter((p) => p.slot === slot).sort((a, b) => a.price - b.price)[0];
   const weapon = cheapest('weapon');

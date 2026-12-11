@@ -1,6 +1,6 @@
 import { el, button, art, percent } from './dom.js';
 import { app, register, show, act } from './router.js';
-import { statusBar, whoPicker, checkSummary, messages } from './common.js';
+import { statusBar, whoPicker, whoChoice, checkSummary, messages } from './common.js';
 import { fillText, visibleOptions, chooseOption, startEvent } from '../rules/events.js';
 import { predictChance } from '../rules/checks.js';
 import { startCombat } from '../rules/combat.js';
@@ -45,7 +45,7 @@ register('event', (data) => {
     const picker = whoPicker(st, c, o.test, named);
     return el('div', { class: 'option' },
       button(`${text}  [${ATTR(o.test.attribute)} ${o.test.difficulty}]`, () => choose(i, picker.value)),
-      el('span', { class: 'who-label' }, ' who: '), picker);
+      whoChoice(st, picker));
   });
   function choose(index, whoId) {
     const res = act((r, s, cc) => chooseOption(r, s, cc, { event, bindings }, index, whoId));

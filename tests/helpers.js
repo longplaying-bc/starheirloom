@@ -65,7 +65,7 @@ export function contentWithEvents(sources, base = worldContent) {
 }
 // A fresh dynasty whose crew member has the given traits and is named Kara.
 export function testState(content = worldContent, { traits = [], resources } = {}) {
-  const st = newDynasty(3, content, 'Vorn');
+  const st = newDynasty(3, content, 'Vorn', { crew: 1 });
   const mate = st.characters[st.crew[0]];
   mate.name = 'Kara'; mate.traits = traits;
   if (resources) Object.assign(st.resources, resources);

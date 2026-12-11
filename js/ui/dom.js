@@ -28,3 +28,18 @@ export function art(path, label = '', size = 128) {
 export const button = (label, onclick, attrs = {}) => el('button', { onclick, ...attrs }, label);
 export const percent = (p) => `${Math.round(p * 100)}%`;
 export const firstName = (c) => c.name.split(' ')[0];
+
+// Same as el(), for SVG drawings.
+export function svg(tag, attrs = {}, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return node;
+}

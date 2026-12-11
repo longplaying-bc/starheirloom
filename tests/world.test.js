@@ -49,7 +49,7 @@ test('newDynasty sets up pilot, crew, ship and resources', () => {
   const st = newDynasty(7, worldContent, 'Vorn');
   const pilot = st.characters[st.pilotId];
   assert.match(pilot.name, / Vorn$/);
-  assert.equal(st.crew.length, 1);
+  assert.equal(st.crew.length, 0);
   assert.deepEqual(st.resources, { credits: 300, fuel: 6, supplies: 10, spares: 3, cargo: 0 });
   assert.deepEqual(st.date, { year: 3100, month: 1, week: 0, day: 0 });
   assert.equal(st.dynasty.name, 'Vorn');
@@ -60,4 +60,14 @@ test('newDynasty sets up pilot, crew, ship and resources', () => {
 test('newDynasty survives save and load', () => {
   const st = newDynasty(7, worldContent, 'Vorn'); const s = memoryStorage();
   save(st, s); assert.deepEqual(load(s), st);
+});
+test('the captain starts alone, with the first name the player chose', () => {
+  const st = newDynasty(7, worldContent, 'Vorn', { firstName: '  Ana ' });
+  assert.equal(st.characters[st.pilotId].name, 'Ana Vorn');
+  assert.deepEqual(st.crew, []);
+  assert.equal(Object.keys(st.characters).length, 1);
+});
+test('a crew mate can still be asked for (tests and the author sandbox)', () => {
+  const st = newDynasty(7, worldContent, 'Vorn', { crew: 1 });
+  assert.equal(st.crew.length, 1);
 });

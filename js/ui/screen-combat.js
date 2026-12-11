@@ -1,6 +1,6 @@
 import { el, button, art, percent } from './dom.js';
 import { app, register, show, act } from './router.js';
-import { statusBar, whoPicker, checkSummary } from './common.js';
+import { statusBar, whoPicker, whoChoice, checkSummary } from './common.js';
 import { combatActions, combatTurn, describeIntent } from '../rules/combat.js';
 import { shipStats } from '../rules/ship.js';
 
@@ -25,7 +25,7 @@ register('combat', (data) => {
         const res = act((r, s, cc) => combatTurn(r, s, cc, combat, { action: a.id, whoId: picker.value }));
         show('combat', { combat, last: { lines: res.lines, check: res.check, action: a }, ...(res.end ? { end: res.end, lines: res.lines } : {}) });
       }),
-      el('span', { class: 'who-label' }, ' who: '), picker);
+      whoChoice(st, picker));
   });
   return el('section', {}, statusBar(st),
     el('div', { class: 'scene' }, art(`art/enemies/${combat.enemyId}.png`, enemy.name),

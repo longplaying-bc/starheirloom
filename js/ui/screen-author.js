@@ -26,7 +26,7 @@ const settings = { traits: new Set(), age: 30, credits: 300, memories: '', place
 let selected = null;
 
 function sandbox(content) {
-  const st = newDynasty(12345, content, 'Sandbox');
+  const st = newDynasty(12345, content, 'Sandbox', { crew: 1 });
   const mate = st.characters[st.crew[0]];
   mate.traits = [...settings.traits];
   st.characters[st.pilotId].born.year = st.date.year - Number(settings.age);

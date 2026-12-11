@@ -1,6 +1,6 @@
 import { el, button, art, firstName } from './dom.js';
 import { app, register, show, act } from './router.js';
-import { statusBar, crewLine, nav, messages } from './common.js';
+import { statusBar, crewLine, nav, messages, traitItem } from './common.js';
 import { placeActions, doAction, inTrouble, defaultRescue, PRICES, shopStock } from '../rules/travel.js';
 import { pickEvent } from '../rules/events.js';
 import { talk } from '../rules/interactions.js';
@@ -55,7 +55,7 @@ register('place', (data) => {
       placeActions(st, c).map((a) => button(LABELS[a] ?? a, () => runAction(a))),
       button('Depart', () => show('travel'), { class: 'primary' })),
     crewLine(st, talkTo),
-    el('p', { class: 'hint' }, 'Click a crew member to talk (2 days, once per stop).'),
+    st.crew.length ? el('p', { class: 'hint' }, 'Click a crew member to talk (2 days, once per stop).') : null,
     nav());
 });
 
@@ -84,7 +84,7 @@ register('recruit', (data) => {
     offer.candidates.length ? offer.candidates.map((p, i) => el('div', { class: 'box' },
       el('h3', {}, p.name),
       el('p', {}, Object.entries(p.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')),
-      el('p', {}, 'Traits: ', p.traits.map((t) => c.traits[t]?.name ?? t).join(', ') || 'none'),
+      p.traits.length ? el('ul', { class: 'traits' }, p.traits.map((t) => traitItem(c, t))) : el('p', {}, 'No traits.'),
       button(`Hire for ${offer.price} credits`, () => {
         const res = act((r, s, cc) => doAction(r, s, cc, 'recruit', { index: i }));
         show('recruit', { messages: [res.text, ...(res.messages ?? [])] });

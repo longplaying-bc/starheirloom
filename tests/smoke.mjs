@@ -15,8 +15,41 @@ try {
   page.on('pageerror', (e) => errors.push(String(e)));
 
   await page.goto(base);
-  await page.fill('input[type=text]', 'Smoke');
+  await page.fill('input[aria-label="First name"]', 'Ana');
+  await page.fill('input[aria-label="Family name"]', 'Smoke');
   await page.click('text=Begin');
+  await page.waitForSelector('.scene h2');
+  assert.match(await page.textContent('.crewline'), /Ana \(captain\)$/, 'the captain has the chosen name and starts alone');
+  assert.match(await page.textContent('.status'), /month 1, day 1/, 'the day of the month is shown');
+
+  // The departure screen shows a map with the reachable stops.
+  await page.click('text=Depart');
+  await page.waitForSelector('svg.starmap');
+  const reachable = await page.$$eval('svg.starmap .reachable', (l) => l.length);
+  const listed = await page.$$eval('.destinations li', (l) => l.length);
+  assert.equal(reachable, listed, 'every destination is marked on the map');
+  assert.ok(await page.$('svg.starmap .here'), 'the map marks where you are');
+  await page.click('text=Stay');
+  await page.waitForSelector('.scene h2');
+
+  // Give the captain a crew mate (the game starts alone) for the next checks.
+  await page.evaluate(() => {
+    const st = JSON.parse(localStorage.getItem('heirs.save.v1'));
+    const p = st.characters[st.pilotId];
+    st.characters.mate = { ...p, id: 'mate', name: 'Kara Doe', traits: ['silver_tongue'], relations: {}, bonds: {}, children: [], parents: [] };
+    st.crew = ['mate'];
+    localStorage.setItem('heirs.save.v1', JSON.stringify(st));
+  });
+  await page.reload();
+  await page.waitForSelector('.crewline');
+
+  // Traits show only their name; the numbers are in the hover text.
+  await page.click('nav >> text=Crew');
+  await page.waitForSelector('.traits li');
+  const traitText = await page.$$eval('.traits li', (l) => l.map((x) => x.textContent).join(' | '));
+  assert.ok(!/[+−-]\d/.test(traitText), `trait bonuses are hidden: ${traitText}`);
+  assert.match(await page.getAttribute('.person:nth-of-type(2) .traits li', 'title'), /charm \+2 on negotiate/, 'bonuses show on hover');
+  await page.click('text=Back');
   await page.waitForSelector('.scene h2');
   const stop = await page.textContent('.scene h2');
   assert.ok(stop.length > 0, 'a stop name is shown');
