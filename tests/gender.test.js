@@ -19,19 +19,24 @@ test('names are read from men, women and neutral files', async () => {
   const c = await loadContent(async (p) => files[p], index);
   assert.deepEqual(c.names, names);
 });
-test('every new person has a gender and a name that fits it', () => {
-  for (let seed = 1; seed < 40; seed++) {
+test('people are men or women, half and half; names come from their own list', () => {
+  const count = { man: 0, woman: 0 };
+  for (let seed = 1; seed < 400; seed++) {
     const c = createCharacter(createRandom(seed), content, { age: 30 }, { year: 3100, month: 1 });
-    assert.ok(['man', 'woman', 'nonbinary'].includes(c.gender));
-    const ok = { man: ['Bram', 'Wren'], woman: ['Kara', 'Wren'], nonbinary: ['Wren'] }[c.gender];
-    assert.ok(ok.includes(c.name), `${c.gender} named ${c.name}`);
+    count[c.gender]++;
+    assert.equal(c.name, c.gender === 'man' ? 'Bram' : 'Kara', `${c.gender} named ${c.name}`);
   }
+  assert.equal(count.man + count.woman, 399);
+  assert.ok(count.man > 150 && count.woman > 150, JSON.stringify(count));
   assert.equal(createCharacter(createRandom(1), content, { age: 30, gender: 'woman' }, { year: 3100, month: 1 }).gender, 'woman');
+});
+test('neutral names are kept for later (nonbinary people, e.g. aliens)', () => {
+  assert.equal(createCharacter(createRandom(1), content, { age: 30, gender: 'nonbinary' }, { year: 3100, month: 1 }).name, 'Wren');
 });
 test('the player chooses the captain\'s gender', () => {
   const st = newDynasty(7, content, 'Vorn', { gender: 'woman' });
   assert.equal(st.characters[st.pilotId].gender, 'woman');
-  assert.match(st.characters[st.pilotId].name, /^(Kara|Wren) Vorn$/);
+  assert.equal(st.characters[st.pilotId].name, 'Kara Vorn');
 });
 test('pronouns in text follow each person\'s gender', () => {
   const st = testState();
@@ -67,4 +72,8 @@ test('old saves get a gender from the name lists', () => {
   migrateState(st, content);
   assert.equal(p.gender, 'man');
   assert.equal(k.gender, 'woman');
+  const other = st.characters[st.crew[0]];
+  delete other.gender; other.name = 'Zzz';
+  migrateState(st, content);
+  assert.ok(['man', 'woman'].includes(other.gender), 'an unknown name becomes a man or a woman, never nonbinary');
 });

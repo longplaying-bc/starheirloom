@@ -7,7 +7,7 @@ register('title', () => {
   const saved = app.state ?? load(app.storage);
   const firstInput = el('input', { type: 'text', placeholder: 'Your first name, e.g. Ana', maxlength: 20, 'aria-label': 'First name' });
   const genderSelect = el('select', { 'aria-label': 'Captain' },
-    el('option', { value: 'woman' }, 'she/her'), el('option', { value: 'man' }, 'he/him'), el('option', { value: 'nonbinary' }, 'they/them'));
+    el('option', { value: 'woman' }, 'she/her'), el('option', { value: 'man' }, 'he/him'));
   const nameInput = el('input', { type: 'text', placeholder: 'Family name, e.g. Vorn', maxlength: 24, 'aria-label': 'Family name' });
   const error = el('p', { class: 'error' });
   const start = () => {

@@ -1,6 +1,7 @@
 // Gender: which name list a person's name comes from, and the pronouns events use ({crew:he}).
 export const GENDERS = ['man', 'woman', 'nonbinary'];
-const WEIGHTS = { man: 0.45, woman: 0.45, nonbinary: 0.10 };
+// For now people are born men or women, half and half. Nonbinary and neutral names are kept for later (aliens?).
+const WEIGHTS = { man: 0.5, woman: 0.5, nonbinary: 0 };
 
 export const PRONOUNS = {
   man: { he: 'he', him: 'him', his: 'his', is: 'is', was: 'was', has: 'has' },
@@ -16,22 +17,22 @@ export function rollGender(random) {
   return 'nonbinary';
 }
 
-// A first name that fits: men and women may also get neutral names; nonbinary people get neutral ones.
+// A first name from the person's own list: men.txt, women.txt, or neutral.txt for nonbinary people.
 export function pickName(random, names, gender) {
   const list = (k) => names?.[k] ?? [];
-  let pool = gender === 'man' ? [...list('men'), ...list('neutral')]
-    : gender === 'woman' ? [...list('women'), ...list('neutral')]
-    : list('neutral');
+  let pool = list(gender === 'man' ? 'men' : gender === 'woman' ? 'women' : 'neutral');
   if (!pool.length) pool = list('people');
   return pool.length ? random.pick(pool) : 'Nobody';
 }
 
-// For saves from before genders existed: guess from the name lists.
+// For saves from before genders existed: guess from the name lists; any other name gets
+// a man or a woman, always the same one for the same name.
 export function genderFromName(names, fullName) {
   const firstName = fullName.split(' ')[0];
   if ((names?.women ?? []).includes(firstName)) return 'woman';
   if ((names?.men ?? []).includes(firstName)) return 'man';
-  return 'nonbinary';
+  const sum = [...firstName].reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  return sum % 2 ? 'man' : 'woman';
 }
 
 // "he" → she/he/they for this person; "He" keeps the capital.
