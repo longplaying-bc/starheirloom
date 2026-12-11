@@ -41,8 +41,8 @@ export function parseEvent(text, file) {
   for (const l of lines) {
     for (const m of l.content.matchAll(/\{(\w+):([^}]*)\}/g)) {
       const who = m[1].toLowerCase();
-      if (!['pilot', 'crew', 'target'].includes(who) || !PRONOUN_FORMS.includes(m[2].toLowerCase())) {
-        const w = ['pilot', 'crew', 'target'].includes(who) ? who : 'crew';
+      if (!['pilot', 'crew', 'target', 'leader'].includes(who) || !PRONOUN_FORMS.includes(m[2].toLowerCase())) {
+        const w = ['pilot', 'crew', 'target', 'leader'].includes(who) ? who : 'crew';
         err(l.number, `didn't understand ${m[0]} — use ${PRONOUN_FORMS.map((f) => `{${w}:${f}}`).join(', ')} (capitalize for the start of a sentence: {${w}:He})`);
       }
     }

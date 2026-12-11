@@ -8,7 +8,7 @@ import { inBand } from './bands.js';
 import { pickEvent } from './events.js';
 import { log, leaveCrew } from './characters.js';
 import { captivityDesertions } from './captivity.js';
-import { mutinyChance, mutinySides, mutinyFallback } from './mutiny.js';
+import { mutinyChance, startMutiny, mutinyFallback } from './mutiny.js';
 
 export const CHANCES = { theft: 0.05, fight: 0.08, romance: 0.05, desertion: 0.15 };
 const first = (c) => c.name.split(' ')[0];
@@ -91,7 +91,7 @@ export function nextHappening(random, state, content) {
     const h = state.queue.shift();
     if (!stillFits(state, content, h)) continue;
     if (h.kind === 'mutiny') {
-      state.mutiny = { ...mutinySides(state, content), retakePending: false };
+      startMutiny(state, content);
       const event = pickEvent(random, state, content, 'mutiny', { crew: state.mutiny.leaderId });
       return event ?? { text: mutinyFallback(random, state, content) };
     }

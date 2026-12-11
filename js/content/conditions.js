@@ -30,6 +30,8 @@ const rules = [
   [/^captor is (not )?(.+)$/i, (m) => ({ type: 'captor', captor: key(m[2]), negate: !!m[1] })],
   [new RegExp(`^prison weeks\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'prisonWeeks', op: m[1], value: Number(m[2]) })],
   [/^(mutineers outnumber loyal|loyal outnumber mutineers)$/i, (m) => ({ type: 'outnumber', who: m[1].toLowerCase().split(' ')[0] })],
+  [/^(crew|target) was (not )?a mutineer$/i, (m) => ({ type: 'wasMutineer', who: m[1].toLowerCase(), negate: !!m[2] })],
+  [/^(crew|target) is the mutiny leader$/i, (m) => ({ type: 'mutinyLeader', who: m[1].toLowerCase() })],
   [/^(crew|target) is (not )?a mutineer$/i, (m) => ({ type: 'mutineer', who: m[1].toLowerCase(), negate: !!m[2] })],
   [new RegExp(`^mutineers\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'mutineers', op: m[1], value: Number(m[2]) })],
   [/^(pilot|crew|target) is (not )?(a man|a woman|nonbinary)$/i, (m) => ({ type: 'gender', who: m[1].toLowerCase(), gender: m[3].toLowerCase().replace(/^a /, ''), negate: !!m[2] })],
@@ -153,6 +155,14 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       return a.length > b.length ? yes() : no;
     }
     case 'mutineers': return state.mutiny && compare(activeSides(state).mutineers.length, cond.op, cond.value) ? yes() : no;
+    case 'wasMutineer': return withRoles([cond.who], { state, bindings, random }, (id) => {
+      const c = state.characters[id(cond.who)];
+      return alive(c) && !!c.wasMutineer !== cond.negate;
+    });
+    case 'mutinyLeader': {
+      const leader = state.mutiny?.leaderId ?? state.memories?.mutiny?.about;
+      return withRoles([cond.who], { state, bindings, random }, (id) => !!leader && id(cond.who) === leader);
+    }
     case 'mutineer': {
       if (!state.mutiny) return no;
       const ids = activeSides(state).mutineers;

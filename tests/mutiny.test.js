@@ -298,3 +298,44 @@ test('review: the retake picks a living leader', () => {
   const res = startRetake(fixedRandom(0), st, content);
   assert.equal(res.event.bindings.crew, 'b');
 });
+
+// ---- Remembering how a mutiny ended (for revenge later) ----
+import { fillText } from '../js/rules/events.js';
+import { parseEvent } from '../js/content/parse-event.js';
+test('each ending of a mutiny is remembered, with the leader', () => {
+  const cases = [['mutineers leave', 'mutineers_expelled'], ['mutineers die', 'mutineers_executed'], ['forgive mutineers', 'mutineers_forgiven'], ['lose ship', 'ship_lost_to_mutiny'], ['{pilot} imprisoned by mutineers', 'imprisoned_by_mutineers']];
+  for (const [effect, memory] of cases) {
+    const st = midMutiny();
+    chooseOneEffect(st, effect);
+    assert.equal(st.memories[memory]?.about, 'a', `${effect} → ${memory}`);
+    for (const [, other] of cases) if (other !== memory) assert.ok(!st.memories[other], `${effect} should not set ${other}`);
+  }
+});
+test('mutineers are marked for good, and the leader can be named later', () => {
+  const st = midMutiny();
+  chooseOneEffect(st, 'forgive mutineers');
+  assert.ok(st.characters.a.wasMutineer && st.characters.b.wasMutineer && !st.characters.c.wasMutineer);
+  const ev = (c, b = {}) => evaluate(parseCondition(c), { state: st, bindings: b, content: none });
+  assert.deepEqual(parseCondition('crew was a mutineer'), { type: 'wasMutineer', who: 'crew', negate: false });
+  assert.deepEqual(parseCondition('crew is the mutiny leader'), { type: 'mutinyLeader', who: 'crew' });
+  assert.ok(ev('crew was a mutineer').ok);
+  assert.ok(!ev('crew was a mutineer', { crew: 'c' }).ok);
+  assert.equal(ev('crew is the mutiny leader').bindings.crew, 'a');
+  st.characters.a.gender = 'woman';
+  assert.equal(fillText('{leader} is back. {leader:He} wants {leader:his} share.', st, {}), 'A is back. She wants her share.');
+  assert.deepEqual(parseEvent('# R\nplace: station\n\n{leader:he} waits.\n\n* Ok\n  - credits +1\n', 'r.txt').errors, []);
+});
+test('{leader} with no mutiny yet reads "someone"', () => {
+  const st = crewOf(1);
+  assert.equal(fillText('{leader} waits.', st, {}), 'someone waits.');
+});
+test('a new mutiny replaces the memories of the last one', () => {
+  const st = midMutiny();
+  chooseOneEffect(st, 'mutineers leave');
+  assert.ok(st.memories.mutineers_expelled);
+  st.memories.mutiny.since.year -= 2;
+  set(st, 'c', st.pilotId, -8); add(st, 'd'); set(st, 'd', st.pilotId, -8);
+  st.queue = [{ kind: 'mutiny' }];
+  nextHappening(fixedRandom(2, false), st, none);
+  assert.ok(!st.memories.mutineers_expelled || st.memories.mutineers_expelled.about !== 'a');
+});

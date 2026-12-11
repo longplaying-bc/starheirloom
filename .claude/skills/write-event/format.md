@@ -121,6 +121,17 @@ week that they simply walk free.
   may desert. A rescue is just a prison event, e.g. `condition: crew is close to pilot`.
 - If the captain dies held by mutineers, they keep the ship; the heir starts in the small one.
 
+**Remembering the mutiny (revenge, a second betrayal...).** The game remembers how the latest
+mutiny ended, as memories you can check with `remembers X` (a new mutiny replaces them; they last
+across generations until an event says `forget: X`):
+`mutiny` (any mutiny), `mutineers_expelled`, `mutineers_executed`, `mutineers_forgiven`,
+`ship_lost_to_mutiny`, `imprisoned_by_mutineers` (also kept if the captain later got out).
+`{leader}` names the leader of that mutiny anywhere in the text, even if they are long gone
+(pronouns: `{leader:he}`, `{leader:his}`...). Everyone who took part is marked for good:
+`condition: crew was a mutineer` (or `was not a mutineer`), and `condition: crew is the mutiny
+leader` picks the leader if they are aboard (say, forgiven). Example:
+`content/events/station/the-mutineer-returns.txt`.
+
 ### Conditions
 | Write | Meaning |
 |---|---|
@@ -147,6 +158,7 @@ week that they simply walk free.
 | `mutineers outnumber loyal` / `loyal outnumber mutineers` | during a mutiny |
 | `crew is a mutineer` / `target is not a mutineer` | during a mutiny |
 | `mutineers >= 3` | how many mutineers are still aboard |
+| `crew was a mutineer` / `crew is the mutiny leader` | after a mutiny (see "Remembering the mutiny") |
 | `captor is police` / `captor is not mutineers` | in prison: who holds the captain |
 | `prison weeks >= 10` | in prison: how long so far |
 

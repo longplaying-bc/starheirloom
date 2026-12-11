@@ -1,3 +1,4 @@
+import { MUTINY_MEMORIES } from '../rules/mutiny.js';
 // Checks that every name an event or sheet mentions really exists,
 // suggesting the closest existing name when it looks like a typo.
 
@@ -54,7 +55,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
     }
   }
   for (const [id, where] of read) {
-    if (!written.has(id) && id !== 'regency') warnings.push({ ...where, message: `memory "${id}" is checked here but no event ever remembers it` });
+    if (!written.has(id) && id !== 'regency' && !MUTINY_MEMORIES.includes(id)) warnings.push({ ...where, message: `memory "${id}" is checked here but no event ever remembers it` });
   }
   for (const [id, where] of written) {
     if (!read.has(id)) warnings.push({ ...where, message: `memory "${id}" is remembered but no event ever checks it (fine if it's for later)` });

@@ -5,7 +5,7 @@ import { ageOf } from '../core/time.js';
 import { log, leaveCrew } from './characters.js';
 import { relationOf, isLoyal } from './relations.js';
 import { inBand } from './bands.js';
-import { mutinySides } from './mutiny.js';
+import { startMutiny, rememberMutiny } from './mutiny.js';
 import { spendDays, destinations } from './travel.js';
 import { pickEvent } from './events.js';
 
@@ -17,10 +17,11 @@ export const captorName = (captor) => captor.replace(/_/g, ' ');
 export function imprison(state, content, captor) {
   const pilot = state.characters[state.pilotId];
   if (!alive(pilot) || state.captivity) return null;
-  if (captor === 'mutineers' && !state.mutiny) state.mutiny = { ...mutinySides(state, content), retakePending: false };
+  if (captor === 'mutineers' && !state.mutiny) startMutiny(state, content);
   state.captivity = { captor, since: { ...state.date }, weeks: 0, stopId: state.location, news: [] };
   pilot.whereabouts = 'prison';
   state.queue = [];
+  if (captor === 'mutineers') rememberMutiny(state, 'imprisoned_by_mutineers');
   log(state, `Imprisoned by ${captorName(captor)}.`, 'chronicle');
   return `${pilot.name.split(' ')[0]} is imprisoned by ${captorName(captor)}`;
 }

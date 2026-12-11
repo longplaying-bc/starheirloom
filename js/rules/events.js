@@ -85,12 +85,14 @@ export function startEvent(random, state, content, id, bindings = {}) {
 
 export function fillText(text, state, bindings) {
   const name = (id) => (id && state.characters[id] ? first(state.characters[id].name) : 'someone');
-  const ids = { pilot: state.pilotId, crew: bindings.crew, target: bindings.target };
+  const leader = state.mutiny?.leaderId ?? state.memories?.mutiny?.about;
+  const ids = { pilot: state.pilotId, crew: bindings.crew, target: bindings.target, leader };
   return text
-    .replace(/\{(pilot|crew|target):(\w+)\}/gi, (m, who, form) => pronoun(state.characters[ids[who.toLowerCase()]]?.gender, form) ?? m)
+    .replace(/\{(pilot|crew|target|leader):(\w+)\}/gi, (m, who, form) => pronoun(state.characters[ids[who.toLowerCase()]]?.gender, form) ?? m)
     .replace(/\{pilot\}/g, name(state.pilotId))
     .replace(/\{crew\}/g, name(bindings.crew))
     .replace(/\{target\}/g, name(bindings.target))
+    .replace(/\{leader\}/g, name(leader))
     .replace(/\{place\}/g, state.world.stops[state.location]?.name ?? 'here');
 }
 

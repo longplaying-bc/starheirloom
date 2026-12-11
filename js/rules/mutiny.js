@@ -56,15 +56,32 @@ export function mutinyChance(state, content) {
 
 export { activeSides } from './sides.js';
 
+// Memories the game itself writes, so later events can look back (revenge, a second betrayal...).
+// Each one is "about" the leader, whom events can name as {leader}.
+export const MUTINY_MEMORIES = ['mutiny', 'mutineers_expelled', 'mutineers_executed', 'mutineers_forgiven', 'ship_lost_to_mutiny', 'imprisoned_by_mutineers'];
+
+// A new mutiny: the sides are fixed now, and only this mutiny will be remembered.
+export function startMutiny(state, content) {
+  for (const k of MUTINY_MEMORIES) delete state.memories[k];
+  state.mutiny = { ...mutinySides(state, content), retakePending: false };
+  return state.mutiny;
+}
+
+export function rememberMutiny(state, key) {
+  state.memories[key] = { since: { year: state.date.year, month: state.date.month }, ...(state.mutiny?.leaderId ? { about: state.mutiny.leaderId } : {}) };
+}
+
 export function endMutiny(state) {
+  for (const id of state.mutiny?.mutineers ?? []) if (state.characters[id]) state.characters[id].wasMutineer = true;
+  rememberMutiny(state, 'mutiny');
   state.mutiny = null;
-  state.memories.mutiny = { since: { year: state.date.year, month: state.date.month } };
 }
 
 export function mutineersLeave(state) {
   if (!state.mutiny) return null;
   const { mutineers } = activeSides(state);
   for (const id of mutineers) leaveCrew(state, id, `${state.characters[id].name} was thrown off the ship after a mutiny.`);
+  rememberMutiny(state, 'mutineers_expelled');
   endMutiny(state);
   return mutineers.length ? 'The mutineers are thrown off the ship' : null;
 }
@@ -73,6 +90,7 @@ export function mutineersDie(state) {
   if (!state.mutiny) return null;
   const { mutineers } = activeSides(state);
   for (const id of mutineers) kill(state, id, 'was executed after a mutiny');
+  rememberMutiny(state, 'mutineers_executed');
   endMutiny(state);
   return mutineers.length ? 'The mutineers are executed' : null;
 }
@@ -86,6 +104,7 @@ export function forgiveMutineers(state) {
     state.characters[state.pilotId].relations[id] = v;
   }
   log(state, 'Forgave the mutineers.', 'chronicle');
+  rememberMutiny(state, 'mutineers_forgiven');
   endMutiny(state);
   return 'The mutineers are forgiven';
 }
@@ -120,6 +139,7 @@ export function abandonShip(random, state, content) {
   if (state.ship) log(state, `Lost ${theShip(state.ship.name)} to a mutiny led by ${leader ? leader.name : 'the crew'}.`, 'chronicle');
   state.ship = precariousShip(random, content);
   Object.assign(state.resources, { fuel: 2, supplies: 4, credits: 0, cargo: 0, spares: 0 });
+  rememberMutiny(state, 'ship_lost_to_mutiny');
   endMutiny(state);
 }
 

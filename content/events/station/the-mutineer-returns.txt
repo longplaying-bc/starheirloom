@@ -1,0 +1,29 @@
+# The Mutineer Returns
+place: station, planet
+condition: remembers mutineers_expelled
+weight: 6
+
+The face at the end of the dock is thinner now, but you'd know it anywhere. {leader}, the one who led the mutiny against you, and {leader:he} has friends this time.
+"You put me off your ship with nothing, Captain. I've come to collect."
+
+* Pay {leader:him} off
+  - credits -150
+  - forget: mutineers_expelled
+  success: {leader} counts it slowly, then spits on the dock and walks away. Probably for good.
+
+* Stand your ground  [test: Toughness 4]
+  success: It's a short fight. {leader}'s friends lose interest fast; {leader} loses some teeth.
+    - forget: mutineers_expelled
+    - chronicle: Beat {leader}, the old mutineer, on the docks of {place}.
+  failure: They leave you bleeding on the dock and take what they can carry.
+    - {pilot} wounded
+    - credits -100
+    - forget: mutineers_expelled
+
+* "Let me buy you a drink. We both made mistakes."  [test: Charm 5]
+  success: A long silence. Then {leader} sits down. By the third round you're both laughing about the cook.
+    - forget: mutineers_expelled
+    - chronicle: Made peace with {leader}, years after the mutiny.
+  failure: "Mistakes?" {leader} laughs. "Mine was not finishing the job."
+    - {pilot} wounded
+    - forget: mutineers_expelled

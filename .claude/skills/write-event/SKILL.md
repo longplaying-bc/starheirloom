@@ -40,7 +40,10 @@ Portuguese), but **everything you write into the game is in English**.
     "retomar a nave" → `place: retake`; "preso por X" → `- {pilot} imprisoned by X`; "libertado / solto /
     foge da cela" → `- {pilot} freed`; "expulsa / mata / perdoa os amotinados" → `- mutineers leave` /
     `- mutineers die` / `- forgive mutineers`; "foge numa nave precária" → `- lose ship`;
-    "sequela" → `- {pilot} gains trait "Bad Leg"` (sequelas são traços em content/traits/)
+    "sequela" → `- {pilot} gains trait "Bad Leg"` (sequelas são traços em content/traits/);
+    "vingança / o amotinado volta" → `condition: remembers mutineers_expelled` (ou `mutineers_executed`,
+    `mutineers_forgiven`, `ship_lost_to_mutiny`, `imprisoned_by_mutineers`), com `{leader}` = o líder do
+    motim; "foi amotinado" → `condition: crew was a mutineer`
    - "se forem amigos / próximos / devotos / se não gostar / se odiar" → band conditions
      (`crew is friends with pilot`, `crew dislikes target`, …); "o tripulante ajuda" at +8 → an option
      with `if: crew is devoted to pilot`
