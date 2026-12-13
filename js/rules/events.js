@@ -3,7 +3,7 @@
 import { evaluate, aboardCrew, alive } from '../content/conditions.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { createCharacter, passTime, kill, log, aboard, ageOf, leaveCrew } from './characters.js';
-import { adjustRelation, setBond, areRelatives } from './relations.js';
+import { adjustRelation, setBond, areRelatives, relationOf } from './relations.js';
 import { breakPart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
@@ -88,13 +88,15 @@ export function startEvent(random, state, content, id, bindings = {}) {
 export function fillText(text, state, bindings) {
   const name = (id) => (id && state.characters[id] ? first(state.characters[id].name) : 'someone');
   const leader = state.mutiny?.leaderId ?? state.memories?.mutiny?.about;
-  const ids = { pilot: state.pilotId, crew: bindings.crew, target: bindings.target, leader };
+  const lost = state.memories?.left_crew_behind?.about;
+  const ids = { pilot: state.pilotId, crew: bindings.crew, target: bindings.target, leader, lost };
   return text
-    .replace(/\{(pilot|crew|target|leader):(\w+)\}/gi, (m, who, form) => pronoun(state.characters[ids[who.toLowerCase()]]?.gender, form) ?? m)
+    .replace(/\{(pilot|crew|target|leader|lost):(\w+)\}/gi, (m, who, form) => pronoun(state.characters[ids[who.toLowerCase()]]?.gender, form) ?? m)
     .replace(/\{pilot\}/g, name(state.pilotId))
     .replace(/\{crew\}/g, name(bindings.crew))
     .replace(/\{target\}/g, name(bindings.target))
     .replace(/\{leader\}/g, name(leader))
+    .replace(/\{lost\}/g, name(lost))
     .replace(/\{place\}/g, state.world.stops[state.location]?.name ?? 'here');
 }
 
@@ -130,10 +132,11 @@ export function destroyShip(state, cause = 'went down with the ship', random = n
   const podSlot = state.ship && content && pilot?.whereabouts === 'ship'
     ? Object.entries(state.ship.slots).find(([, s]) => s && !s.broken && content.parts[s.part]?.escapePod)?.[0] : null;
   const shipName = state.ship?.name;
+  const lost = [];
   for (const id of [state.pilotId, ...state.crew]) {
     const c = state.characters[id];
     if (podSlot && id === state.pilotId) continue;
-    if (alive(c) && c.whereabouts === 'ship') kill(state, id, cause);
+    if (alive(c) && c.whereabouts === 'ship') { kill(state, id, cause); lost.push(id); }
   }
   state.ship = null;
   if (!podSlot) return null;
@@ -141,6 +144,14 @@ export function destroyShip(state, cause = 'went down with the ship', random = n
   pilot.wounded = true;
   state.ship = precariousShip(random, content);
   Object.assign(state.resources, { fuel: 2, supplies: 4, credits: 0, cargo: 0, spares: 0 });
+  // Remembered for later events (a ghost, a survivor's guilt...): {lost} is whoever was closest.
+  const since = { year: state.date.year, month: state.date.month };
+  state.memories.escaped_in_pod = { since, ship: shipName };
+  delete state.memories.left_crew_behind;
+  if (lost.length) {
+    const closest = [...lost].sort((a, b) => relationOf(state, b, state.pilotId) - relationOf(state, a, state.pilotId))[0];
+    state.memories.left_crew_behind = { since, about: closest, lost, ship: shipName };
+  }
   log(state, `Escaped alone in an escape pod when ${theShip(shipName)} was lost.`, 'chronicle');
   return `The escape pod fires. ${first(pilot.name)} drifts away alone, hurt, and is picked up days later by a scrap tug that sells ${pilot.gender === 'woman' ? 'her' : 'him'} ${theShip(state.ship.name)}`;
 }

@@ -226,6 +226,12 @@ captain alone survives, wounded, in a small battered ship (hull 5 of 8, fuel 2, 
 credits). Everyone else aboard is lost, and the pod is used up. A captain who is in prison isn't
 aboard, so they survive anyway.
 
+**After an escape (ghosts, survivor's guilt...).** The game remembers `escaped_in_pod` (always)
+and `left_crew_behind` (if anyone died in the ship). `{lost}` names the one of them who was
+closest to the captain, with pronouns `{lost:he}`, `{lost:his}`... Check with
+`condition: remembers left_crew_behind`; end the haunting with `forget: left_crew_behind`.
+Example: `content/events/travel/the-voice-in-the-vents.txt`.
+
 ## Enemies — `content/enemies/<name>.txt`
 ```
 # Thug

@@ -60,3 +60,27 @@ test('an imprisoned captain is not aboard: the pod does not matter, the captain 
   assert.ok(!st.characters[st.pilotId].died);
   assert.equal(st.ship, null);
 });
+
+import { fillText } from '../js/rules/events.js';
+import { parseEvent } from '../js/content/parse-event.js';
+import { relationOf } from '../js/rules/relations.js';
+test('the escape is remembered, and so is who was left behind', () => {
+  const st = withPod();
+  st.characters.a.relations[st.pilotId] = 2; st.characters[st.pilotId].relations.a = 2;
+  st.characters.b.relations[st.pilotId] = 7; st.characters[st.pilotId].relations.b = 7;
+  st.characters.b.gender = 'woman';
+  destroyShip(st, 'went down with the ship', fixedRandom(0), content);
+  assert.ok(st.memories.escaped_in_pod);
+  assert.equal(st.memories.left_crew_behind.about, 'b', 'the one closest to the captain');
+  assert.deepEqual(st.memories.left_crew_behind.lost.sort(), ['a', 'b']);
+  assert.equal(fillText('{lost} whispers. {lost:He} is cold.', st, {}), 'B whispers. She is cold.');
+  assert.deepEqual(parseEvent('# G\nplace: travel\ncondition: remembers left_crew_behind\n\n{lost:he} waits.\n\n* Ok\n  - forget: left_crew_behind\n', 'g.txt').errors, []);
+});
+test('escaping alone with nobody else aboard leaves no one behind', () => {
+  const st = crewOf(1, content); st.ship.slots.utility1 = { part: 'escape_pod', broken: false };
+  st.crew = []; 
+  destroyShip(st, 'went down with the ship', fixedRandom(0), content);
+  assert.ok(st.memories.escaped_in_pod);
+  assert.ok(!st.memories.left_crew_behind);
+  assert.equal(fillText('{lost}', st, {}), 'someone');
+});

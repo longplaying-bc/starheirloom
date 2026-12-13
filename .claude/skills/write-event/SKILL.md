@@ -43,7 +43,9 @@ Portuguese), but **everything you write into the game is in English**.
     "sequela" → `- {pilot} gains trait "Bad Leg"` (sequelas são traços em content/traits/);
     "vingança / o amotinado volta" → `condition: remembers mutineers_expelled` (ou `mutineers_executed`,
     `mutineers_forgiven`, `ship_lost_to_mutiny`, `imprisoned_by_mutineers`), com `{leader}` = o líder do
-    motim; "foi amotinado" → `condition: crew was a mutineer`
+    motim; "foi amotinado" → `condition: crew was a mutineer`;
+    "fantasma / quem ficou para trás na cápsula de fuga" → `condition: remembers left_crew_behind`, com
+    `{lost}` = o tripulante perdido mais próximo do capitão (`remembers escaped_in_pod` = usou a cápsula)
    - "se forem amigos / próximos / devotos / se não gostar / se odiar" → band conditions
      (`crew is friends with pilot`, `crew dislikes target`, …); "o tripulante ajuda" at +8 → an option
      with `if: crew is devoted to pilot`

@@ -1,0 +1,20 @@
+# The Voice in the Vents
+place: travel
+condition: remembers left_crew_behind
+weight: 8
+
+Third night out, the vents start talking. It's {lost}'s voice, no doubt about it, humming the song {lost:he} always hummed on night shift aboard the old ship.
+"You had room in that pod," the voice says. "You had room."
+
+* Talk back. Say you're sorry.  [test: Charm 3]
+  success: The humming stops mid-note. In the morning there's frost on the vent grille, shaped like a handprint, and then never again.
+    - forget: left_crew_behind
+    - {pilot} mood +2
+    - chronicle: Made peace with the ghost of {lost}.
+  failure: The voice laughs. It doesn't stop for weeks.
+    - {pilot} gains trait "Nightmares"
+
+* Seal the vents and fly faster
+  - fuel -1
+  - {pilot} mood -1
+  success: You don't sleep until the next port. The voice doesn't follow you off the ship. Probably.
