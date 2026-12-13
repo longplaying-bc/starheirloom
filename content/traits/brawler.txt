@@ -2,6 +2,6 @@
 bonus: toughness +1 on shoot
 likes: Hothead
 when chosen: violent +2
-birth chance: 3
+birth chance: 2
 
 Thinks a bar fight is a kind of handshake.

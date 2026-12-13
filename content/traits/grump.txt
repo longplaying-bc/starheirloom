@@ -1,6 +1,6 @@
 # Grump
 bonus: charm -1
 clashes: Gentle, Gambler
-birth chance: 3
+birth chance: 2
 
 Hates mornings. There are no mornings in space. Hates that too.

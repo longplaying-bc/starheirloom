@@ -1,6 +1,6 @@
 # Cheerful
 mood floor: 3
 clashes: Grump
-birth chance: 3
+birth chance: 2
 
 Whistles during hull breaches. Nobody has managed to stop it.

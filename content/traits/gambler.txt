@@ -1,8 +1,9 @@
 # Gambler
 bonus: charm +1
 likes: Reckless
-birth chance: 8
 when chosen: gamble +2
 when refused: gamble -2
+inheritable: no
+recruits: yes
 
 Will bet on anything, including things that have already happened.

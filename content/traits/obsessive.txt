@@ -2,5 +2,7 @@
 bonus: tech +1 on repair
 clashes: Reckless
 when chosen: careful +2, risky -2
+inheritable: no
+recruits: yes
 
 Has labelled every bolt aboard. Twice.

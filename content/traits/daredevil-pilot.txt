@@ -1,6 +1,7 @@
 # Daredevil Pilot
 bonus: piloting +1
 when refused: risky -2
-birth chance: 3
+inheritable: no
+recruits: yes
 
 Flies like the ship owes them money.

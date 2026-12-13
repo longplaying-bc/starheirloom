@@ -2,5 +2,6 @@
 bonus: tech +1
 bonus: piloting +1
 likes: Gentle
+birth chance: 3
 
 Can name every star and tell you which ones are lying.

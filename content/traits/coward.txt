@@ -1,6 +1,7 @@
 # Coward
 bonus: piloting +2 on flee
 bonus: toughness -1
-birth chance: 8
+inheritable: no
+recruits: yes
 
 Has survived everything by never being there when it happened.

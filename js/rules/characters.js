@@ -21,8 +21,9 @@ export function createCharacter(random, content, { age, traits, parents = [], na
   const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, random.int(1, 5)]));
   let chosen = traits;
   if (!chosen) {
-    // Traits that aren't inherited (scars, sequels) are earned in life: nobody starts with them.
-    const pool = random.shuffle(Object.keys(content.traits).filter((t) => content.traits[t].inheritable !== false));
+    // Recruits can come with any trait that is inherited, or that says "recruits: yes". Scars and
+    // sequels (not inherited, no "recruits: yes") are earned in life: nobody starts with them.
+    const pool = random.shuffle(Object.keys(content.traits).filter((t) => content.traits[t].recruits ?? content.traits[t].inheritable !== false));
     chosen = pool.slice(0, random.int(2, 3));
   }
   const g = gender ?? rollGender(random);

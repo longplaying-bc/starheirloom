@@ -233,6 +233,8 @@ likes: Gambler                  ← relations improve while both are aboard
 inheritable: yes                ← can children get it? (default yes). "no" = earned in life (scars,
                                    sequels): never inherited, never born with, new recruits never start with it
 birth chance: 10                ← % of newborns that get it fresh, besides inheriting it (default 5)
+recruits: yes                   ← new recruits may start with it even if it isn't inherited (a learned
+                                   trait like Gunner). Default: only inherited traits come with recruits
 loyal: yes                      ← never steals, deserts or leaves with a new captain (default no)
 when chosen: gamble +2           ← mood of everyone aboard with this trait when the captain picks an
                                    option tagged gamble (several: "kind +2, cruel -2")

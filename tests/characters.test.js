@@ -100,3 +100,18 @@ test('birth chance is the real chance a newborn gets that trait fresh', () => {
   for (let i = 0; i < 1000; i++) if (makeChild(r, c2, a, b, { year: 3100, month: 1 }).traits.includes('rare')) got++;
   assert.ok(got > 330 && got < 470, `got ${got}/1000`);
 });
+
+test('a trait can be kept from children but still come with recruits (recruits: yes)', () => {
+  const t = { ...traits, drifter: { id: 'drifter', name: 'Drifter', bonuses: [], clashes: [], likes: [], inheritable: false, recruits: true, birthChance: 0 } };
+  const c2 = testContent({ traits: t });
+  const r = createRandom(6);
+  let seen = false;
+  for (let i = 0; i < 200; i++) {
+    const c = createCharacter(r, c2, { age: 30 }, { year: 3100, month: 1 });
+    assert.ok(!c.traits.includes('cursed'));
+    if (c.traits.includes('drifter')) seen = true;
+  }
+  assert.ok(seen);
+  const a = testCharacter({ id: 'a', traits: ['drifter'] }), b = testCharacter({ id: 'b', traits: ['drifter'] });
+  for (let i = 0; i < 100; i++) assert.ok(!makeChild(r, c2, a, b, { year: 3100, month: 1 }).traits.includes('drifter'));
+});

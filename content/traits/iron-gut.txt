@@ -1,4 +1,5 @@
 # Iron Gut
 bonus: toughness +1
+birth chance: 3
 
 Has eaten things that were still deciding whether to be alive.

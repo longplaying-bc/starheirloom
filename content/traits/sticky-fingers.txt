@@ -1,6 +1,7 @@
 # Sticky Fingers
 clashes: Loyal
 when chosen: theft +2
-birth chance: 3
+inheritable: no
+recruits: yes
 
 Things just end up in their pockets. Small things. Usually.

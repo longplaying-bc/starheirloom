@@ -1,5 +1,6 @@
 # Natural Leader
 leader: yes
-birth chance: 3
+inheritable: no
+recruits: yes
 
 People just do what they say. Even the cat, and there is no cat.

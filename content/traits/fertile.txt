@@ -1,5 +1,5 @@
 # Fertile
 fertility: 3
-birth chance: 3
+birth chance: 2
 
 Comes from a family so big it has its own ship.

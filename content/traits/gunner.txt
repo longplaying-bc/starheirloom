@@ -1,4 +1,6 @@
 # Gunner
 bonus: toughness +1 on shoot
+inheritable: no
+recruits: yes
 
 Talks to the cannons. The cannons seem to listen.

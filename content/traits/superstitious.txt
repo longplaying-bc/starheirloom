@@ -1,5 +1,5 @@
 # Superstitious
 superstitious: yes
-birth chance: 3
+birth chance: 2
 
 Knocks on the hull for luck. The hull is not wood. It doesn't matter.

@@ -1,5 +1,5 @@
 # Silver Tongue
 better prices: 10
-birth chance: 6
+birth chance: 3
 
 Once talked a customs drone into a refund.

@@ -1,5 +1,5 @@
 # Lucky
 reroll: yes
-birth chance: 5
+birth chance: 2
 
 Things just tend to work out. It is deeply annoying to everyone else.
