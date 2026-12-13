@@ -1,20 +1,33 @@
 # The Hermit of the Belt
 place: asteroids
 
-A one-room habitat clings to a rock. An old miner waves a shotgun and a teapot at the same time.
+A lone old man sits outside a one-room habitat clinging to a rock. When he sees you, he waves with a warm smile, a teapot in his hand.
 
-* Accept the tea
-  - time +1 weeks
-  - {pilot} mood +1
-  success: He talks for a week straight. Somewhere in there was advice about fuel lines.
+* Accept the tea and listen to a story
+  - time +2 days
+  random: He spends an hour on the care and feeding of fuel lines. More than you wanted to know, and some of it is useful.
+    - fuel +1
+  random: Before you go, he digs through his heavy pack and presses a few ration bars into your hands.
+    - supplies +1
+  random: It's a story about his daughter, and it doesn't end well. The tea goes cold.
+    - {pilot} mood -1
+  random: It's a ridiculous story about a smuggler, a goat and a customs officer. You laugh until it hurts.
+    - {pilot} mood +1
+
+* Offer to trade
+  if: supplies >= 2
+  random: He eyes your supplies, then pulls a box of spare parts out from under his cot.
+    - supplies -2
+    - spares +1
+  random: "Fuel," he says. "Got more than I'll ever burn."
+    - supplies -2
     - fuel +1
 
-* Offer to take him away from here
-  - recruit
-  success: He packs one bag, his teapot, and his shotgun.
-
-* Mine his rock while he naps  [test: Piloting 4]
-  success: You fill the cargo bay with ore and leave before he wakes.
-    - cargo +3
-  failure: He wakes.
-    - hull -2
+* {pilot} spikes the tea  [test: Toughness 3]
+  - supplies -1
+  - time +3 days
+  - everyone mood +1
+  - relation everyone +1
+  success: It turns into a party. Someone finds an accordion. The hermit dances on the table.
+  failure: It turns into a party, and then into the worst morning of your life.
+    - {pilot} wounded

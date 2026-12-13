@@ -42,6 +42,9 @@ const rules = [
   [/^recruit$/i, () => ({ type: 'recruit' })],
   [/^gain part\s+"?([^"]+)"?$/i, (m) => ({ type: 'gainPart', part: key(m[1]) })],
   [/^break random part$/i, () => ({ type: 'breakPart' })],
+  [/^time\s+\+?(\d+)\s+days?$/i, (m) => ({ type: 'time', days: Number(m[1]) })],
+  [/^everyone\s+mood\s+([+-]\d+)$/i, (m) => ({ type: 'everyoneMood', delta: Number(m[1]) })],
+  [/^relation\s+everyone\s+([+-]\d+)$/i, (m) => ({ type: 'relationAll', delta: Number(m[1]) })],
   [/^time\s+\+?(\d+)\s+(months?|weeks?)$/i, (m) => ({ type: 'time', weeks: Number(m[1]) * (/^month/i.test(m[2]) ? 4 : 1) })],
   [/^(?:→|->)\s*(combat|event):\s*(.+)$/i, (m) => ({ type: m[1].toLowerCase() === 'combat' ? 'goCombat' : 'goEvent', id: key(m[2]) })],
 ];

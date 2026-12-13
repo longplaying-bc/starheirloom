@@ -43,6 +43,21 @@ Effects that happen either way go **above** `success:` / `failure:`:
     - {pilot} wounded
 ```
 
+For "one of these things happens, by chance", use `random:` blocks instead of a test. One of them
+is picked (each equally likely); effects above them happen whatever is picked. `random:` can't be
+mixed with a test or with `success:` / `failure:` in the same option.
+
+```
+* Accept the tea
+  - time +2 days            ← happens whatever is picked
+  random: He talks about fuel lines for an hour.
+    - fuel +1
+  random: The story is sad.
+    - {pilot} mood -1
+```
+
+To make one outcome likelier, write it twice.
+
 ### Places
 `station`, `planet`, `moon`, `merchant_ship`, `ruin`, `asteroids` (stop types),
 `travel` (between stops), `any` (any stop or travel), `desperate` (out of fuel or
@@ -190,7 +205,9 @@ interactions, so the option never shows up for them at all.
 | `chronicle: Paid an old debt.` | a line for this life's chronicle |
 | `recruit` / `recruit with trait Gambler` | a new crew member joins (if there's a berth) |
 | `gain part Old Cannon` / `break random part` | |
-| `time +2 months` / `time +3 weeks` | |
+| `time +2 months` / `time +3 weeks` / `time +2 days` | days add up into weeks and months like travel does |
+| `everyone mood +1` | everyone aboard (0..10) |
+| `relation everyone +1` | every pair of people aboard, captain included |
 | `{pilot} imprisoned by police` / `{pilot} freed` | prison (see "Mutiny and prison") |
 | `mutineers leave` / `mutineers die` / `forgive mutineers` | how a mutiny ends |
 | `retake ship` / `lose ship` | in a `place: retake` event |

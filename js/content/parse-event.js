@@ -84,7 +84,7 @@ export function parseEvent(text, file) {
     if (!option) return;
     const o = option;
     if (o.test && (!o.success || !o.failure)) err(o.line, "an option with a test needs both 'success:' and 'failure:'");
-    else if (!o.test && !o.effects.length && !o.success && !o.failure) err(o.line, `option "${o.text}" doesn't say what happens`);
+    else if (!o.test && !o.effects.length && !o.success && !o.failure && !o.random) err(o.line, `option "${o.text}" doesn't say what happens`);
     delete o.resultIndent;
     event.options.push(o);
   };
@@ -121,8 +121,19 @@ export function parseEvent(text, file) {
     }
     if (!option) { err(l.number, `this line is outside any option: "${l.content}"`); continue; }
     if (result && l.indent <= result.indent) result = null;
+    const rnd = l.content.match(/^random\s*:\s*(.*)$/i);
+    if (rnd) {
+      if (option.test || option.success || option.failure) err(l.number, "random: can't be mixed with a test or success:/failure: in the same option — use one or the other");
+      const block = { text: '', effects: [] };
+      block.text = splitArrow(l, rnd[1], block.effects);
+      (option.random ??= []).push(block);
+      option.resultIndent = l.indent;
+      result = { block, indent: l.indent };
+      continue;
+    }
     const rm = l.content.match(/^(success|failure)\s*:\s*(.*)$/i);
     if (rm) {
+      if (option.random) err(l.number, "random: can't be mixed with a test or success:/failure: in the same option — use one or the other");
       const block = { text: '', effects: [] };
       block.text = splitArrow(l, rm[2], block.effects);
       option[rm[1].toLowerCase()] = block;

@@ -92,7 +92,7 @@ function checkCaptivity(parsedEvents, warnings) {
     const ends = (effects) => effects.some((e) => MUTINY_ENDS.has(e.type) && (e.type !== 'die' || e.who === 'pilot'));
     for (const o of event.options) {
       const branches = [o.success, o.failure].filter(Boolean);
-      const ok = ends(o.effects) || (o.test ? branches.length === 2 && branches.every((b) => ends(b.effects)) : branches.some((b) => ends(b.effects)));
+      const ok = ends(o.effects) || (o.random ? o.random.every((b) => ends(b.effects)) : o.test ? branches.length === 2 && branches.every((b) => ends(b.effects)) : branches.some((b) => ends(b.effects)));
       if (!ok) warnings.push({ file: path, line: o.line, message: `option "${o.text}" doesn't end the mutiny (mutineers leave / mutineers die / forgive mutineers / {pilot} imprisoned by mutineers / {pilot} dies) — it will just fizzle out` });
     }
   }

@@ -11,6 +11,7 @@ import { makePromise, keepPromise } from './promises.js';
 import { pronoun } from './gender.js';
 import { imprison, free } from './captivity.js';
 import { precariousShip } from './inheritance.js';
+import { spendDays } from './travel.js';
 import { theShip } from './mutiny.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
 
@@ -229,7 +230,17 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       return `Gained ${content.parts[e.part]?.name ?? e.part}`;
     }
     case 'breakPart': { if (!state.ship) return null; const n = breakPart(random, state.ship, content); return n ? `${n} breaks` : null; }
-    case 'time': { const msgs = passTime(random, state, content, e.weeks); return [`${e.weeks >= 4 ? `${Math.round(e.weeks / 4)} month(s)` : `${e.weeks} week(s)`} pass`, ...msgs].join('. '); }
+    case 'everyoneMood': {
+      for (const c of aboard(state)) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
+      return `Everyone's mood ${signed(e.delta)}`;
+    }
+    case 'relationAll': {
+      const people = aboard(state);
+      for (let i = 0; i < people.length; i++) for (let j = i + 1; j < people.length; j++) adjustRelation(state, people[i].id, people[j].id, e.delta);
+      return people.length > 1 ? `Everyone aboard: relation ${signed(e.delta)}` : null;
+    }
+    case 'time': {
+      if (e.days) { const msgs = spendDays(random, state, content, e.days); return [`${e.days} day${e.days === 1 ? '' : 's'} pass`, ...msgs].join('. '); } const msgs = passTime(random, state, content, e.weeks); return [`${e.weeks >= 4 ? `${Math.round(e.weeks / 4)} month(s)` : `${e.weeks} week(s)`} pass`, ...msgs].join('. '); }
     default: return null;
   }
 }
@@ -251,7 +262,7 @@ export function chooseOption(random, state, content, { event, bindings }, index,
     check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any' }), whoId: who };
   }
   run(option.effects);
-  const result = check ? (check.success ? option.success : option.failure) : (option.success ?? null);
+  const result = check ? (check.success ? option.success : option.failure) : option.random?.length ? random.pick(option.random) : (option.success ?? null);
   if (result) { text = fillText(result.text, state, bindings); run(result.effects); }
   // A mutiny or retake that ended without saying what happens to the mutineers: a mutiny just
   // fizzles out; after a retake they are thrown off. Not if the story goes on in another event,

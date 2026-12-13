@@ -32,6 +32,9 @@ Portuguese), but **everything you write into the game is in English**.
    - "fica mais leal" / "pontos de amizade" → `relation {crew} {pilot} +N` (there is no loyalty: one relation number)
    - "ele lembra que você pagou" → `remember: some_key` (short, lowercase, underscores)
    - "se der certo / se der errado" with a skill → `[test: Attribute N]` + `success:` / `failure:`
+   - "chance de A; ou B; ou C" (sem teste) → one `random:` block per outcome
+   - "passa N dias / semanas / meses" → `- time +N days` / `weeks` / `months`
+   - "todo mundo fica mais feliz" → `- everyone mood +1`; "melhora a relação de todos" → `- relation everyone +1`
    - "quando clicar no tripulante / interação / conversa" → `place: crew` (add `condition: crew age >= 16`,
      or `crew age < 16` for children); "recusa / está ocupado" → `place: busy`
    - "rouba" → `place: theft`; "deserta / abandona a nave" → `place: desertion` (with `- {crew} leaves`);
