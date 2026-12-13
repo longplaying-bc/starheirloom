@@ -220,6 +220,11 @@ price: 200
 
 Hums. Sometimes screams.
 ```
+`escape pod: yes` makes a part an escape pod (see `content/parts/escape-pod.txt`): when the ship
+is destroyed (hull 0 in an event, or lost in combat) and the pod is installed and not broken, the
+captain alone survives, wounded, in a small battered ship (hull 5 of 8, fuel 2, supplies 4, no
+credits). Everyone else aboard is lost, and the pod is used up. A captain who is in prison isn't
+aboard, so they survive anyway.
 
 ## Enemies — `content/enemies/<name>.txt`
 ```

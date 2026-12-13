@@ -12,7 +12,7 @@ const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
 
 const KEYS = {
   trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal'],
-  part: ['slot', 'effect', 'bonus', 'risk', 'price'],
+  part: ['slot', 'effect', 'bonus', 'risk', 'price', 'escape_pod'],
   place: ['type', 'actions', 'names'],
   enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable'],
 };
@@ -43,7 +43,7 @@ export function parseSheet(text, file, kind) {
   const id = key(name); // events refer to sheets by name, e.g. "Unstable Reactor" -> unstable_reactor
   const defaults = {
     trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 10, loyal: false },
-    part: { slot: null, effects: [], bonuses: [], risk: null, price: 100 },
+    part: { slot: null, effects: [], bonuses: [], risk: null, price: 100, escapePod: false },
     place: { type: id, actions: [], names: [] },
     enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false },
   }[kind];
@@ -83,6 +83,7 @@ export function parseSheet(text, file, kind) {
         break;
       }
       case 'part.price': sheet.price = num(); break;
+      case 'part.escape_pod': sheet.escapePod = yes(v); break;
       case 'place.type': sheet.type = key(v); break;
       case 'place.actions':
         for (const a of list(v).map(key)) {

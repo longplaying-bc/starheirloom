@@ -24,7 +24,7 @@ test('part sheet', () => {
   assert.deepEqual(sheet, {
     id: 'unstable_reactor', name: 'Unstable Reactor', description: 'Hums. Sometimes screams.', slot: 'utility',
     effects: [{ field: 'engine', value: 1 }], bonuses: [{ attribute: 'tech', value: 2, action: 'repair' }],
-    risk: { chance: 0.15, result: 'internal damage', when: 'repair' }, price: 200,
+    risk: { chance: 0.15, result: 'internal damage', when: 'repair' }, price: 200, escapePod: false,
   });
 });
 test('weapon damage effect', () => {

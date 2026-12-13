@@ -10,6 +10,8 @@ import { revealClue } from './world.js';
 import { makePromise, keepPromise } from './promises.js';
 import { pronoun } from './gender.js';
 import { imprison, free } from './captivity.js';
+import { precariousShip } from './inheritance.js';
+import { theShip } from './mutiny.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
@@ -121,12 +123,26 @@ export function bestFor(state, content, attribute, action = 'any', difficulty = 
 
 const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 
-export function destroyShip(state, cause = 'went down with the ship') {
+// The ship is gone, and everyone aboard with it. A working escape pod saves the captain alone,
+// wounded, in a small battered ship with almost nothing. Returns a line to show, or null.
+export function destroyShip(state, cause = 'went down with the ship', random = null, content = null) {
+  const pilot = state.characters[state.pilotId];
+  const podSlot = state.ship && content && pilot?.whereabouts === 'ship'
+    ? Object.entries(state.ship.slots).find(([, s]) => s && !s.broken && content.parts[s.part]?.escapePod)?.[0] : null;
+  const shipName = state.ship?.name;
   for (const id of [state.pilotId, ...state.crew]) {
     const c = state.characters[id];
+    if (podSlot && id === state.pilotId) continue;
     if (alive(c) && c.whereabouts === 'ship') kill(state, id, cause);
   }
   state.ship = null;
+  if (!podSlot) return null;
+  state.crew = state.crew.filter((id) => alive(state.characters[id]));
+  pilot.wounded = true;
+  state.ship = precariousShip(random, content);
+  Object.assign(state.resources, { fuel: 2, supplies: 4, credits: 0, cargo: 0, spares: 0 });
+  log(state, `Escaped alone in an escape pod when ${theShip(shipName)} was lost.`, 'chronicle');
+  return `The escape pod fires. ${first(pilot.name)} drifts away alone, hurt, and is picked up days later by a scrap tug that sells ${pilot.gender === 'woman' ? 'her' : 'him'} ${theShip(state.ship.name)}`;
 }
 
 export function applyEffect(random, state, content, e, bindings, source = 'an event') {
@@ -137,7 +153,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       if (e.resource === 'hull') {
         if (!state.ship) return null;
         state.ship.hull = Math.max(0, Math.min(state.ship.hullMax, state.ship.hull + e.delta));
-        if (state.ship.hull === 0) { destroyShip(state); return 'The ship breaks apart!'; }
+        if (state.ship.hull === 0) { const pod = destroyShip(state, undefined, random, content); return pod ? `The ship breaks apart! ${pod}` : 'The ship breaks apart!'; }
       } else {
         state.resources[e.resource] = Math.max(0, state.resources[e.resource] + e.delta);
       }

@@ -1,0 +1,6 @@
+# Escape Pod
+slot: utility
+escape pod: yes
+price: 150
+
+A tin can with one seat, one blanket and a beacon. If the ship goes down, the captain doesn't, though nobody else fits. Used up once it fires.

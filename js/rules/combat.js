@@ -91,7 +91,8 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
     }
     if (state.ship.hull <= 0) {
       lines.push('The ship breaks apart.');
-      destroyShip(state, `went down with the ship, fighting a ${enemy.name}`);
+      const pod = destroyShip(state, `went down with the ship, fighting a ${enemy.name}`, random, content);
+      if (pod) lines.push(`${pod}.`);
       return end(state, combat, check, lines, 'defeat');
     }
   } else if (intent.type === 'charge') {
