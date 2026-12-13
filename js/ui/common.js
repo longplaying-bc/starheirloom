@@ -68,7 +68,13 @@ export function traitItem(content, id) {
   const t = content.traits[id];
   if (!t) return el('li', {}, id);
   const bonuses = t.bonuses.map((b) => `${b.attribute} ${b.value > 0 ? '+' : ''}${b.value}${b.action !== 'any' ? ` on ${b.action}` : ''}`);
-  return el('li', { title: [t.description, bonuses.join(', ')].filter(Boolean).join('\n') }, t.name);
+  const sign = (n) => `${n > 0 ? '+' : ''}${n}`;
+  const powers = [
+    ...(t.reactions ?? []).map((r) => r.when === 'chosen' ? `mood ${sign(r.delta)} when the captain chooses ${r.tag.replace(/_/g, ' ')}` : `mood ${sign(r.delta)} when the captain turns down ${r.tag.replace(/_/g, ' ')}`),
+    t.reroll ? 'rerolls one failed test a year' : null,
+    t.betterPrices ? `prices ${t.betterPrices}% better while aboard` : null,
+  ].filter(Boolean);
+  return el('li', { title: [t.description, bonuses.join(', '), ...powers].filter(Boolean).join('\n') }, t.name);
 }
 
 export function modifierList(state, content, mods) {

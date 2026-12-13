@@ -50,7 +50,7 @@ try {
   assert.match(await page.textContent('.person h3'), /Ana Smoke \(he\/him\)/, 'the captain shows the chosen pronouns');
   const traitText = await page.$$eval('.traits li', (l) => l.map((x) => x.textContent).join(' | '));
   assert.ok(!/[+−-]\d/.test(traitText), `trait bonuses are hidden: ${traitText}`);
-  assert.match(await page.getAttribute('.person:nth-of-type(2) .traits li', 'title'), /charm \+2 on negotiate/, 'bonuses show on hover');
+  assert.match(await page.getAttribute('.person:nth-of-type(2) .traits li', 'title'), /prices 10% better/, 'trait powers show on hover');
   await page.click('text=Back');
   await page.waitForSelector('.scene h2');
   const stop = await page.textContent('.scene h2');
