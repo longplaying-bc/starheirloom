@@ -1,6 +1,6 @@
 # Asteroids
 type: asteroids
 actions: explore, rest
-names: The Shingle, Rattle Belt, Greyfield, The Teeth
+names: The Shingle, Rattle Belt, Greyfield, The Teeth, The Rocks, The Ridge, The Rockies, The Tables
 
 Tumbling rock, ice and the occasional miner who wants to be left alone.
