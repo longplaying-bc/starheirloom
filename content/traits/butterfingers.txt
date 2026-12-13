@@ -1,0 +1,5 @@
+# Butterfingers
+bonus: tech -1
+birth chance: 3
+
+Has never met a tool it couldn't drop into a vent.

@@ -1,0 +1,6 @@
+# Daredevil Pilot
+bonus: piloting +1
+when refused: risky -2
+birth chance: 3
+
+Flies like the ship owes them money.

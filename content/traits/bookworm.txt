@@ -1,0 +1,7 @@
+# Bookworm
+bonus: tech +1
+bonus: toughness -1
+likes: Stargazer
+birth chance: 3
+
+Has read the manual. All of it. For fun.

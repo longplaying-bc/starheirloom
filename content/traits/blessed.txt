@@ -1,0 +1,5 @@
+# Blessed
+reroll: yes
+inheritable: no
+
+A prophet laid hands on them once. Something stuck.

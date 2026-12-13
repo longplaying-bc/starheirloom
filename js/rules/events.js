@@ -12,6 +12,7 @@ import { pronoun } from './gender.js';
 import { imprison, free } from './captivity.js';
 import { precariousShip } from './inheritance.js';
 import { spendDays } from './travel.js';
+import { hasPower, settleMood } from './trait-powers.js';
 import { theShip } from './mutiny.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
 
@@ -286,6 +287,15 @@ export function chooseOption(random, state, content, { event, bindings }, index,
   // A mutiny or retake that ended without saying what happens to the mutineers: a mutiny just
   // fizzles out; after a retake they are thrown off. Not if the story goes on in another event,
   // if the captain is (back) in the hold, or dead (then the mutineers keep the ship).
+  // The superstitious read omens in other people's tests.
+  if (check) {
+    for (const c of aboard(state)) {
+      if (c.id === check.whoId || !hasPower(c, content, 'superstitious')) continue;
+      c.mood += check.success ? 1 : -1;
+      applied.push(`${c.name.split(' ')[0]} (superstitious) took it as a ${check.success ? 'good' : 'bad'} omen: mood ${check.success ? '+1' : '−1'}`);
+    }
+  }
+  for (const c of aboard(state)) settleMood(c, content);
   const m = state.mutiny;
   if (m && !state.captivity && !m.retakePending && alive(state.characters[state.pilotId]) && next?.type !== 'event') {
     if (m.phase === 'retake') { const line = mutineersLeave(state); if (line) applied.push(line); } else endMutiny(state);

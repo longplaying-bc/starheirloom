@@ -1,0 +1,5 @@
+# Natural Leader
+leader: yes
+birth chance: 3
+
+People just do what they say. Even the cat, and there is no cat.

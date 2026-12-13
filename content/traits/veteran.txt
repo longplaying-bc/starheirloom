@@ -1,0 +1,6 @@
+# Veteran
+bonus: toughness +1 on shoot
+bonus: piloting +1 on flee
+inheritable: no
+
+Has been in enough fights to know when to leave one.

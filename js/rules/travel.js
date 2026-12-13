@@ -5,10 +5,11 @@ import { shipStats, repairHull, partRisks } from './ship.js';
 import { distanceBetween, revealClue } from './world.js';
 import { pickEvent } from './events.js';
 import { rollDesertion } from './happenings.js';
+import { hasPower, appetite } from './trait-powers.js';
 
 export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
 
-const mouths = (state) => aboard(state).length;
+export const mouths = (state, content) => aboard(state).reduce((n, c) => n + appetite(c, content), 0);
 
 // A good haggler aboard (a trait with "better prices: 10") makes prices 10% better: cheaper to
 // buy, dearer to sell. The best one does the talking; it doesn't add up.
@@ -26,8 +27,8 @@ export function destinations(state, content) {
   });
 }
 
-function eat(random, state, months) {
-  const need = months * mouths(state);
+function eat(random, state, months, content) {
+  const need = Math.ceil(months * mouths(state, content));
   if (state.resources.supplies >= need) { state.resources.supplies -= need; return null; }
   state.resources.supplies = 0;
   const people = aboard(state);
@@ -42,7 +43,7 @@ export function travel(random, state, content, stopId) {
   if (!d.affordable) throw new Error(`Not enough fuel: the trip needs ${d.fuel}.`);
   state.resources.fuel -= d.fuel;
   const messages = [];
-  const hunger = eat(random, state, d.months);
+  const hunger = eat(random, state, d.months, content);
   if (hunger) messages.push(hunger);
   messages.push(...passTime(random, state, content, d.months * 4));
   state.location = stopId;
@@ -71,7 +72,7 @@ export function spendDays(random, state, content, days) {
   while (state.date.day >= 7) {
     state.date.day -= 7;
     messages.push(...passTime(random, state, content, 1));
-    if (state.date.week === 0) { const h = eat(random, state, 1); if (h) messages.push(h); }
+    if (state.date.week === 0) { const h = eat(random, state, 1, content); if (h) messages.push(h); }
     if (!alive(state.characters[state.pilotId])) break;
   }
   return messages;
@@ -144,9 +145,10 @@ export function doAction(random, state, content, action, args = {}) {
     }
     case 'rest': {
       const healed = [];
+      const medic = aboard(state).some((m) => hasPower(m, content, 'medic'));
       for (const c of aboard(state)) {
         c.mood = Math.min(10, c.mood + 1);
-        if (c.wounded && random.chance(0.5)) { c.wounded = false; healed.push(c.name.split(' ')[0]); }
+        if (c.wounded && (medic || random.chance(0.5))) { c.wounded = false; healed.push(c.name.split(' ')[0]); }
       }
       return { text: healed.length ? `Rested. ${healed.join(', ')} recovered.` : 'Rested a week.', ok: true, messages: spendWeek(random, state, content) };
     }

@@ -1,0 +1,5 @@
+# Glutton
+eats: 2
+birth chance: 3
+
+Eats for two. Sometimes for three, if nobody is watching the galley.

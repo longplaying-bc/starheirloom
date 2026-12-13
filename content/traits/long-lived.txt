@@ -1,0 +1,5 @@
+# Long-Lived
+lifespan: +10
+birth chance: 3
+
+Their grandmother lived to a hundred and twenty. They plan to beat her.

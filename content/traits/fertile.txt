@@ -1,0 +1,5 @@
+# Fertile
+fertility: 3
+birth chance: 3
+
+Comes from a family so big it has its own ship.

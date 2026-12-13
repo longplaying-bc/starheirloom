@@ -1,0 +1,5 @@
+# Pious
+when chosen: faith +2, cruel -2
+birth chance: 3
+
+Prays before every jump. So far, it works.

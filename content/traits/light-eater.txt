@@ -1,0 +1,5 @@
+# Light Eater
+eats: 0.5
+birth chance: 3
+
+Lives on tea and half a ration bar. Nobody knows how.

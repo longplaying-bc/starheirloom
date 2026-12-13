@@ -1,5 +1,6 @@
 // People: creation, aging, death, children and how traits pass to them.
 import { ageOf } from '../core/time.js';
+import { hasPower, sumPower, maxPower, settleMood } from './trait-powers.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation } from './relations.js';
 import { checkPromises } from './promises.js';
@@ -84,6 +85,19 @@ export function kill(state, id, cause) {
 function monthTick(random, state, content, messages) {
   messages.push(...checkPromises(state));
   const people = aboard(state);
+  for (const c of people) {
+    // Moods that drift (Melancholic), illness that comes on its own (Sickly).
+    c.mood += sumPower(c, content, 'monthlyMood');
+    const sick = maxPower(c, content, 'sickly');
+    if (sick && !c.wounded && random.chance(sick / 100)) { c.wounded = true; messages.push(`${c.name.split(' ')[0]} fell ill.`); }
+    // A medic aboard: the wounded may get better on their own.
+    if (c.wounded && people.some((m) => m !== c && hasPower(m, content, 'medic')) && random.chance(0.25)) c.wounded = false;
+  }
+  // A natural leader brings two people aboard a little closer every month.
+  if (people.length > 1 && people.some((c) => hasPower(c, content, 'leader'))) {
+    const [a, b] = random.shuffle(people);
+    adjustRelation(state, a.id, b.id, 1);
+  }
   // Traits that clash or get along change relations a little every month.
   for (let i = 0; i < people.length; i++) {
     for (let j = i + 1; j < people.length; j++) {
@@ -104,7 +118,7 @@ function monthTick(random, state, content, messages) {
       const a = people[i], b = people[j];
       if (a.bonds[b.id] !== 'married') continue;
       const ok = (c) => { const age = ageOf(c, state.date); return age >= 16 && age <= 45; };
-      if (ok(a) && ok(b) && random.chance(0.015)) {
+      if (ok(a) && ok(b) && random.chance(0.015 * Math.max(maxPower(a, content, 'fertility', 1), maxPower(b, content, 'fertility', 1)))) {
         const kid = makeChild(random, content, a, b, state.date);
         state.characters[kid.id] = kid;
         state.crew.push(kid.id);
@@ -120,11 +134,13 @@ function monthTick(random, state, content, messages) {
     if (!alive(c)) continue;
     const age = ageOf(c, state.date);
     if (age > 50 && c.born.month === state.date.month && age % 10 === 0) c.attributes.toughness = clamp(c.attributes.toughness - 1);
-    if (age >= 50 && random.chance((age - 50) * 0.0015)) {
+    const old = 50 + sumPower(c, content, 'lifespan'); // Long-Lived +10, Frail -10
+    if (age >= old && random.chance((age - old) * 0.0015)) {
       kill(state, id, 'died of old age');
       messages.push(`${c.name} died of old age.`);
     }
   }
+  for (const c of aboard(state)) settleMood(c, content);
   rollHappenings(random, state, content);
 }
 

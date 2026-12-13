@@ -1,0 +1,6 @@
+# Frail
+lifespan: -10
+bonus: toughness -1
+birth chance: 3
+
+Built like a paper lantern, and about as warm.

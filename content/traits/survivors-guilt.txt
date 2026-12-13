@@ -1,0 +1,6 @@
+# Survivor's Guilt
+bonus: charm -1
+when refused: kind -2
+inheritable: no
+
+They made it out. Others didn't.

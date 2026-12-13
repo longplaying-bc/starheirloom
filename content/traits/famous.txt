@@ -1,0 +1,5 @@
+# Famous
+better prices: 10
+inheritable: no
+
+People buy them drinks. Sometimes they buy them ships.

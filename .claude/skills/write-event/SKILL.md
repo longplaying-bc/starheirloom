@@ -34,7 +34,8 @@ Portuguese), but **everything you write into the game is in English**.
    - "se der certo / se der errado" with a skill → `[test: Attribute N]` + `success:` / `failure:`
    - "apostar" → `tags: gamble`; "ser gentil / bondoso" → `tags: kind`; "ser cruel / grosseiro" → `tags: cruel`;
      "partir pra briga" → `tags: violent`; "trair a confiança" → `tags: betrayal`; "vingança" → `tags: revenge`;
-     "com cuidado" → `tags: careful`; "arriscado" → `tags: risky`; "mexer na máquina" → `tags: tinker`
+     "com cuidado" → `tags: careful`; "arriscado" → `tags: risky`; "mexer na máquina" → `tags: tinker`;
+     "ganância / lucro" → `tags: greed`; "mentir / blefar" → `tags: lie`; "rezar / fé" → `tags: faith`; "roubar" → `tags: theft`
    - "chance de A; ou B; ou C" (sem teste) → one `random:` block per outcome
    - "passa N dias / semanas / meses" → `- time +N days` / `weeks` / `months`
    - "todo mundo fica mais feliz" → `- everyone mood +1`; "melhora a relação de todos" → `- relation everyone +1`

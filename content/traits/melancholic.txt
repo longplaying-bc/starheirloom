@@ -1,0 +1,5 @@
+# Melancholic
+monthly mood: -1
+birth chance: 3
+
+Stares out of the viewport a lot. The viewport stares back.

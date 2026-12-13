@@ -1,0 +1,6 @@
+# Shell-Shocked
+bonus: toughness -1 on shoot
+when chosen: violent -2
+inheritable: no
+
+Flinches at loud noises. Space is mostly quiet, which helps.

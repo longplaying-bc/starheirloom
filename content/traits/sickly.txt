@@ -1,0 +1,5 @@
+# Sickly
+sickly: 4
+birth chance: 3
+
+Catches every cold in the sector, and some from the next one over.

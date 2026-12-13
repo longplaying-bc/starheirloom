@@ -1,0 +1,7 @@
+# Honest
+likes: Loyal
+when chosen: lie -2
+when refused: lie +2
+birth chance: 3
+
+Physically unable to bluff. Terrible at cards.

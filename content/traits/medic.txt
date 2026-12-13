@@ -1,0 +1,5 @@
+# Medic
+medic: yes
+birth chance: 3
+
+Has stitched up worse. Will tell you about it while stitching.

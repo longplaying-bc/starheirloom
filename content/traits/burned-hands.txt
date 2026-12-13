@@ -1,0 +1,5 @@
+# Burned Hands
+bonus: tech -1
+inheritable: no
+
+The reactor was hotter than the manual said.

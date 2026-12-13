@@ -73,6 +73,15 @@ export function traitItem(content, id) {
     ...(t.reactions ?? []).map((r) => r.when === 'chosen' ? `mood ${sign(r.delta)} when the captain chooses ${r.tag.replace(/_/g, ' ')}` : `mood ${sign(r.delta)} when the captain turns down ${r.tag.replace(/_/g, ' ')}`),
     t.reroll ? 'rerolls one failed test a year' : null,
     t.betterPrices ? `prices ${t.betterPrices}% better while aboard` : null,
+    t.moodFloor ? `mood never below ${t.moodFloor}` : null,
+    t.monthlyMood ? `mood ${sign(t.monthlyMood)} every month` : null,
+    t.eats !== undefined && t.eats !== 1 ? `eats ${t.eats === 0.5 ? 'half' : `${t.eats}×`}` : null,
+    t.leader ? 'brings the crew closer every month' : null,
+    t.medic ? 'the wounded heal faster' : null,
+    t.sickly ? `${t.sickly}% chance a month of falling ill` : null,
+    t.lifespan ? `old age comes ${Math.abs(t.lifespan)} years ${t.lifespan > 0 ? 'later' : 'sooner'}` : null,
+    t.fertility && t.fertility !== 1 ? `children come ${t.fertility}× as often` : null,
+    t.superstitious ? "mood +1 / −1 when someone else's test succeeds / fails" : null,
   ].filter(Boolean);
   return el('li', { title: [t.description, bonuses.join(', '), ...powers].filter(Boolean).join('\n') }, t.name);
 }

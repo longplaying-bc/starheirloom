@@ -61,7 +61,7 @@ To make one outcome likelier, write it twice.
 ### Tags: options that go with or against a trait
 Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
 in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `revenge`, `careful`,
-`risky`, `tinker`. A tag no trait reacts to gets a note from the checker.
+`risky`, `tinker`, `greed`, `lie`, `faith`, `theft`. A tag no trait reacts to gets a note from the checker.
 
 ```
 * Bet the week's pay
@@ -239,6 +239,15 @@ when chosen: gamble +2           ← mood of everyone aboard with this trait whe
 when refused: gamble -2          ← …when an option tagged gamble was on offer and the captain picked another
 reroll: yes                      ← once a year, a failed test by this person is rolled again
 better prices: 10                ← with this person aboard, buying costs 10% less and selling pays 10% more
+mood floor: 3                    ← mood never drops below 3
+monthly mood: -1                 ← mood changes by this every month
+eats: 2                          ← supplies eaten per month (default 1; 0.5 = half)
+leader: yes                      ← every month two people aboard get +1 relation
+medic: yes                       ← rest always heals; the wounded aboard may heal on their own (25% a month)
+sickly: 4                        ← % chance a month of falling ill (wounded)
+lifespan: +10                    ← old age comes 10 years later (−10: sooner)
+fertility: 3                     ← married couples with this have children 3× as often
+superstitious: yes               ← mood +1 / −1 when someone else passes / fails a test in an event
 
 Talks to the cannons. The cannons seem to listen.
 ```

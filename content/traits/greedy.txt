@@ -1,0 +1,7 @@
+# Greedy
+clashes: Gentle
+when chosen: greed +2
+when refused: greed -2
+birth chance: 3
+
+Counts the credits twice, and yours three times.
