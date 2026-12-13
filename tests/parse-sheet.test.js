@@ -15,7 +15,7 @@ test('trait sheet', () => {
 test('trait defaults', () => {
   const { sheet } = parseSheet('# Gambler\n', 'traits/gambler.txt', 'trait');
   assert.equal(sheet.inheritable, true);
-  assert.equal(sheet.birthChance, 10);
+  assert.equal(sheet.birthChance, 5);
 });
 test('part sheet', () => {
   const src = '# Unstable Reactor\nslot: utility\neffect: engine +1\nbonus: tech +2 on repair\nrisk: 15% internal damage on repair\nprice: 200\n\nHums. Sometimes screams.\n';

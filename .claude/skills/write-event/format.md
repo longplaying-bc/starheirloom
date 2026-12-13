@@ -219,8 +219,9 @@ interactions, so the option never shows up for them at all.
 bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair, flee, negotiate (omit = always)
 clashes: Coward                 ← relations sour while both are aboard
 likes: Gambler                  ← relations improve while both are aboard
-inheritable: yes                ← can children get it? (default yes)
-birth chance: 10                ← % chance a newborn gets it fresh (default 10)
+inheritable: yes                ← can children get it? (default yes). "no" = earned in life (scars,
+                                   sequels): never inherited, never born with, new recruits never start with it
+birth chance: 10                ← % of newborns that get it fresh, besides inheriting it (default 5)
 loyal: yes                      ← never steals, deserts or leaves with a new captain (default no)
 
 Talks to the cannons. The cannons seem to listen.

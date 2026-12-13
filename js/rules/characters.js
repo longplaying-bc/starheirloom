@@ -20,7 +20,8 @@ export function createCharacter(random, content, { age, traits, parents = [], na
   const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, random.int(1, 5)]));
   let chosen = traits;
   if (!chosen) {
-    const pool = random.shuffle(Object.keys(content.traits));
+    // Traits that aren't inherited (scars, sequels) are earned in life: nobody starts with them.
+    const pool = random.shuffle(Object.keys(content.traits).filter((t) => content.traits[t].inheritable !== false));
     chosen = pool.slice(0, random.int(2, 3));
   }
   const g = gender ?? rollGender(random);
@@ -44,8 +45,10 @@ export function makeChild(random, content, a, b, date) {
       if (sheet && sheet.inheritable !== false && random.chance(0.5)) traits.add(t);
     }
   }
-  const fresh = random.shuffle(Object.values(content.traits)).find((t) => !traits.has(t.id) && t.inheritable !== false);
-  if (fresh && random.chance((fresh.birthChance ?? 10) / 100)) traits.add(fresh.id);
+  // Each trait rolls its own birth chance: "birth chance: 8" means 8% of newborns get it fresh.
+  for (const t of Object.values(content.traits)) {
+    if (!traits.has(t.id) && t.inheritable !== false && random.chance((t.birthChance ?? 5) / 100)) traits.add(t.id);
+  }
   const gender = rollGender(random);
   const first = pickName(random, content.names, gender).split(' ')[0];
   const family = surname(a.name) || surname(b.name);

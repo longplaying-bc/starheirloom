@@ -82,3 +82,21 @@ test('relations are symmetric and clamped', () => {
   adjustRelation(st, 'p', 'k', 25);
   assert.equal(relationOf(st, 'k', 'p'), 10);
 });
+
+test('new adults never start with traits that are earned in life (inheritable: no)', () => {
+  const r = createRandom(4);
+  for (let i = 0; i < 200; i++) {
+    const c = createCharacter(r, content, { age: 30 }, { year: 3100, month: 1 });
+    assert.ok(!c.traits.includes('cursed'));
+  }
+});
+test('birth chance is the real chance a newborn gets that trait fresh', () => {
+  const many = { ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`t${i}`, { id: `t${i}`, name: `T${i}`, bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 0 }])),
+    rare: { id: 'rare', name: 'Rare', bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 40 } };
+  const c2 = testContent({ traits: many });
+  const r = createRandom(11);
+  const a = testCharacter({ id: 'a', traits: [] }), b = testCharacter({ id: 'b', traits: [] });
+  let got = 0;
+  for (let i = 0; i < 1000; i++) if (makeChild(r, c2, a, b, { year: 3100, month: 1 }).traits.includes('rare')) got++;
+  assert.ok(got > 330 && got < 470, `got ${got}/1000`);
+});
