@@ -1,5 +1,7 @@
 # Resentful
 bonus: charm -1
 inheritable: no
+when chosen: revenge +2
+when refused: revenge -2
 
 Keeps a list. You are on it.

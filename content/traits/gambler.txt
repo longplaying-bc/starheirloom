@@ -1,7 +1,8 @@
 # Gambler
 bonus: charm +1
 likes: Reckless
-clashes: Obsessive
 birth chance: 8
+when chosen: gamble +2
+when refused: gamble -2
 
 Will bet on anything, including things that have already happened.

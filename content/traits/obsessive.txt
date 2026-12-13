@@ -1,5 +1,6 @@
 # Obsessive
 bonus: tech +1 on repair
 clashes: Reckless
+when chosen: careful +2, risky -2
 
 Has labelled every bolt aboard. Twice.

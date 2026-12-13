@@ -10,6 +10,13 @@ export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
 
 const mouths = (state) => aboard(state).length;
 
+// A good haggler aboard (a trait with "better prices: 10") makes prices 10% better: cheaper to
+// buy, dearer to sell. The best one does the talking; it doesn't add up.
+export function priceOf(state, content, base, op) {
+  const pct = Math.max(0, ...aboard(state).flatMap((c) => c.traits.map((t) => content.traits[t]?.betterPrices ?? 0)));
+  return op === 'sell' ? Math.floor(base * (1 + pct / 100)) : Math.ceil(base * (1 - pct / 100));
+}
+
 export function destinations(state, content) {
   const engine = state.ship ? shipStats(state.ship, content).engine : 1;
   return state.world.stops[state.location].links.map((stopId) => {
@@ -83,18 +90,20 @@ export function doAction(random, state, content, action, args = {}) {
   const fail = (text) => ({ text, ok: false });
   switch (action) {
     case 'trade': {
-      if (!args.op) return { stock: shopStock(random, state, content), prices: PRICES };
+      if (!args.op) return { stock: shopStock(random, state, content), prices: Object.fromEntries(Object.entries(PRICES).map(([k, v]) => [k, priceOf(state, content, v, 'buy')])) };
       const r = state.resources;
       if (args.op === 'buy' && PRICES[args.item] && args.item !== 'recruit') {
-        if (r.credits < PRICES[args.item]) return fail('Not enough credits.');
-        r.credits -= PRICES[args.item]; r[args.item] += 1;
+        const cost = priceOf(state, content, PRICES[args.item], 'buy');
+        if (r.credits < cost) return fail('Not enough credits.');
+        r.credits -= cost; r[args.item] += 1;
         return { text: `Bought 1 ${args.item}.`, ok: true, messages: spendWeek(random, state, content) };
       }
       if (args.op === 'buy') {
         const part = content.parts[args.item];
         if (!part || !shopStock(random, state, content).includes(args.item)) return fail('That is not for sale here.');
-        if (r.credits < part.price) return fail('Not enough credits.');
-        r.credits -= part.price; state.ship.hold.push(part.id);
+        const cost = priceOf(state, content, part.price, 'buy');
+        if (r.credits < cost) return fail('Not enough credits.');
+        r.credits -= cost; state.ship.hold.push(part.id);
         stop.stock = stop.stock.filter((p) => p !== part.id);
         return { text: `Bought ${part.name}. It is in the hold.`, ok: true, messages: spendWeek(random, state, content) };
       }
@@ -102,7 +111,7 @@ export function doAction(random, state, content, action, args = {}) {
         const at = state.ship.hold.indexOf(args.item);
         if (at === -1) return fail('That is not in the hold.');
         state.ship.hold.splice(at, 1);
-        const price = Math.floor((content.parts[args.item]?.price ?? 0) / 2);
+        const price = priceOf(state, content, Math.floor((content.parts[args.item]?.price ?? 0) / 2), 'sell');
         r.credits += price;
         return { text: `Sold ${content.parts[args.item]?.name ?? args.item} for ${price} credits.`, ok: true, messages: spendWeek(random, state, content) };
       }
@@ -123,12 +132,12 @@ export function doAction(random, state, content, action, args = {}) {
     }
     case 'recruit': {
       if (!stop.recruits) stop.recruits = [0, 1].map(() => createCharacter(random, content, { age: random.int(18, 45) }, state.date));
-      if (args.index === undefined) return { candidates: stop.recruits, price: PRICES.recruit };
+      if (args.index === undefined) return { candidates: stop.recruits, price: priceOf(state, content, PRICES.recruit, 'buy') };
       const c = stop.recruits[args.index];
       if (!c) return fail('That person is gone.');
-      if (state.resources.credits < PRICES.recruit) return fail('Not enough credits.');
+      if (state.resources.credits < priceOf(state, content, PRICES.recruit, 'buy')) return fail('Not enough credits.');
       if (aboardCrew(state).length >= shipStats(state.ship, content).berths) return fail('No free berth aboard.');
-      state.resources.credits -= PRICES.recruit;
+      state.resources.credits -= priceOf(state, content, PRICES.recruit, 'buy');
       state.characters[c.id] = c; state.crew.push(c.id);
       stop.recruits.splice(args.index, 1);
       return { text: `${c.name} joins the crew.`, ok: true, messages: spendWeek(random, state, content) };

@@ -36,7 +36,16 @@ export function predictChance(state, content, args) {
 
 export function rollCheck(random, state, content, args) {
   const modifiers = modifiersFor(state, content, args);
-  const roll = random.int(-2, 2);
-  const total = state.characters[args.whoId].attributes[args.attribute] + modifiers.reduce((s, m) => s + m.value, 0) + roll;
-  return { success: total >= args.difficulty, total, roll, chance: predictChance(state, content, args), modifiers };
+  const who = state.characters[args.whoId];
+  const base = who.attributes[args.attribute] + modifiers.reduce((s, m) => s + m.value, 0);
+  let roll = random.int(-2, 2), rerolledBy = null, firstRoll = null;
+  // A lucky trait turns one failed test a year into a second try.
+  const luck = who.traits.map((t) => content.traits[t]).find((s) => s?.reroll);
+  const year = state.date?.year ?? 0;
+  if (base + roll < args.difficulty && luck && who.rerolledYear !== year) {
+    who.rerolledYear = year; firstRoll = roll; rerolledBy = `${who.name} (${luck.name})`;
+    roll = random.int(-2, 2);
+  }
+  const total = base + roll;
+  return { success: total >= args.difficulty, total, roll, chance: predictChance(state, content, args), modifiers, rerolledBy, firstRoll };
 }

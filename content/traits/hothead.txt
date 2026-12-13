@@ -2,5 +2,7 @@
 bonus: toughness +1 on shoot
 bonus: charm -1 on negotiate
 clashes: Gentle, Coward
+when chosen: violent +2
+when refused: violent -2
 
 Solves problems at the speed of a punch.

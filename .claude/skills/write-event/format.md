@@ -58,6 +58,17 @@ mixed with a test or with `success:` / `failure:` in the same option.
 
 To make one outcome likelier, write it twice.
 
+### Tags: options that go with or against a trait
+Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
+in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `revenge`, `careful`,
+`risky`, `tinker`. A tag no trait reacts to gets a note from the checker.
+
+```
+* Bet the week's pay
+  tags: gamble, risky
+  - credits -20
+```
+
 ### Places
 `station`, `planet`, `moon`, `merchant_ship`, `ruin`, `asteroids` (stop types),
 `travel` (between stops), `any` (any stop or travel), `desperate` (out of fuel or
@@ -223,6 +234,11 @@ inheritable: yes                ← can children get it? (default yes). "no" = e
                                    sequels): never inherited, never born with, new recruits never start with it
 birth chance: 10                ← % of newborns that get it fresh, besides inheriting it (default 5)
 loyal: yes                      ← never steals, deserts or leaves with a new captain (default no)
+when chosen: gamble +2           ← mood of everyone aboard with this trait when the captain picks an
+                                   option tagged gamble (several: "kind +2, cruel -2")
+when refused: gamble -2          ← …when an option tagged gamble was on offer and the captain picked another
+reroll: yes                      ← once a year, a failed test by this person is rolled again
+better prices: 10                ← with this person aboard, buying costs 10% less and selling pays 10% more
 
 Talks to the cannons. The cannons seem to listen.
 ```

@@ -79,6 +79,7 @@ export function modifierList(state, content, mods) {
 export function checkSummary(state, content, check, { attribute, difficulty }) {
   const who = state.characters[check.whoId];
   return el('div', { class: 'check ' + (check.success ? 'ok' : 'bad') },
+    check.rerolledBy ? el('p', {}, `${check.rerolledBy} failed the first roll (${check.firstRoll >= 0 ? '+' : ''}${check.firstRoll}) and got a second try. Next one: in a year.`) : null,
     el('p', {}, `${who ? firstName(who) : 'You'} tried ${attribute} against ${difficulty}: rolled ${check.roll >= 0 ? '+' : ''}${check.roll}, total ${check.total} — ${check.success ? 'success' : 'failure'}.`),
     modifierList(state, content, check.modifiers));
 }

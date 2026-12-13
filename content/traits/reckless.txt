@@ -3,5 +3,7 @@ bonus: piloting +1 on flee
 bonus: toughness +1 on shoot
 clashes: Coward
 birth chance: 12
+when chosen: risky +2
+when refused: risky -2
 
 Believes caution is a rumor spread by old people.

@@ -9,7 +9,7 @@ test('trait sheet', () => {
   assert.deepEqual(sheet, {
     id: 'gunner', name: 'Gunner', description: 'Never misses twice.',
     bonuses: [{ attribute: 'toughness', value: 1, action: 'shoot' }, { attribute: 'tech', value: -1, action: 'any' }],
-    clashes: ['coward'], likes: ['reckless', 'gambler'], inheritable: false, birthChance: 5, loyal: false,
+    clashes: ['coward'], likes: ['reckless', 'gambler'], inheritable: false, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0,
   });
 });
 test('trait defaults', () => {

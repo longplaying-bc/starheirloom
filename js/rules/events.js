@@ -245,9 +245,28 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
   }
 }
 
+// People react to the captain's choice when it goes with or against their traits: a gambler
+// loves a bet and hates walking away from one; the gentle hate cruelty. "Refused" only counts
+// when an option with that tag was on offer and the captain picked another one.
+function traitReactions(state, content, event, bindings, index) {
+  const chosen = new Set(event.options[index].tags ?? []);
+  const offered = new Set(visibleOptions(event, state, bindings, content).filter((i) => i !== index).flatMap((i) => event.options[i].tags ?? []));
+  const lines = [];
+  for (const c of aboard(state)) {
+    for (const t of c.traits) {
+      const s = content.traits[t];
+      const delta = (s?.reactions ?? []).reduce((sum, r) => sum + (r.when === 'chosen' ? (chosen.has(r.tag) ? r.delta : 0) : (offered.has(r.tag) && !chosen.has(r.tag) ? r.delta : 0)), 0);
+      if (!delta) continue;
+      c.mood = Math.max(0, Math.min(10, c.mood + delta));
+      lines.push(`${c.name} (${s.name}) ${delta > 0 ? 'liked that' : 'hated that'}: mood ${signed(delta)}`);
+    }
+  }
+  return lines;
+}
+
 export function chooseOption(random, state, content, { event, bindings }, index, whoId = null) {
   const option = event.options[index];
-  const applied = [];
+  const applied = traitReactions(state, content, event, bindings, index);
   let next = null, text = '', check = null;
   const run = (effects) => {
     for (const e of effects) {

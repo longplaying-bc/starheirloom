@@ -1,5 +1,6 @@
 # Nightmares
 bonus: charm -1
 inheritable: no
+when chosen: violent -2, cruel -2
 
 Wakes up shouting about a small room and a bright lamp.

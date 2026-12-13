@@ -1,5 +1,7 @@
 # Loyal
 loyal: yes
 birth chance: 8
+when chosen: betrayal -2
+when refused: betrayal +2
 
 Gave their word once. Still keeping it, through gritted teeth if need be.

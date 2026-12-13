@@ -1,5 +1,7 @@
 # Tinkerer
 bonus: tech +1
 likes: Obsessive
+when chosen: tinker +2
+when refused: tinker -2
 
 Improves things. Sometimes they even still work afterwards.

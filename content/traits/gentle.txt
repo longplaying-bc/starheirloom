@@ -1,5 +1,6 @@
 # Gentle
 bonus: charm +1
 likes: Stargazer
+when chosen: kind +2, cruel -2
 
 Remembers everyone's birthday, even the ship's.
