@@ -6,11 +6,13 @@ condition: crew age < 16
 "Is there really a nebula shaped like a fish? Can we go see it?"
 
 * "One day. I promise."
+  tags: kind
   - promise: show_a_nebula within 6 months
   - relation pilot crew +2
   success: {crew} adds a very large fish to the floor.
 
 * Fix the map together  [test: Tech 3]
+  tags: tinker, kind
   success: By lights-out, the floor is almost accurate. {crew} falls asleep on Sector Nine.
     - relation pilot crew +2
     - {crew} tech +1
@@ -18,5 +20,6 @@ condition: crew age < 16
     - relation pilot crew +1
 
 * "Clean that up before someone slips."
+  tags: cruel
   - {crew} mood -2
   - relation pilot crew -1

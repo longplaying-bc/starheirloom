@@ -4,6 +4,7 @@ place: desperate
 The last ration bar is split {pilot}-ways and {crew}-ways and it's still just one bar.
 
 * Ration hard
+  tags: careful
   - supplies +2
   - {crew} mood -2
   - {pilot} mood -2

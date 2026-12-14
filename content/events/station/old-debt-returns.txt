@@ -13,6 +13,7 @@ He's older now. The bionic eye has been upgraded; it whirs when it looks at you.
   success: He counts it slowly, then tips his hat. "Pleasure doing business with the family."
 
 * Refuse
+  tags: betrayal, greed
   - forget: debt_active
   - → combat: Collector Frigate
   success: "Wrong answer," he says, and walks back to a very large ship.

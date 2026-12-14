@@ -20,5 +20,6 @@ The hatch opens a hand's width. A tray slides in: one heel of bread, one cup of 
     - {pilot} gains trait "Bad Leg"
 
 * Eat, and wait
+  tags: careful
   - {pilot} mood -1
   success: The bread is stale. The water tastes of the engine. Another week.

@@ -8,5 +8,6 @@ condition: crew age >= 16
   - {crew} mood +1
 
 * Hand them a wrench and stay
+  tags: kind, tinker
   - relation pilot crew +1
   success: Nobody talks. It's nice anyway.

@@ -4,6 +4,7 @@ place: desertion
 You find {crew} at the airlock before first shift, bag over one shoulder. "Don't make this a scene, Captain. I'm done."
 
 * "Stay. Tell me what's wrong."  [test: Charm 4]
+  tags: kind
   success: It takes an hour and most of a bottle. {crew} unpacks.
     - relation crew pilot +2
   failure: "That's the problem. You never asked before." The airlock hisses.

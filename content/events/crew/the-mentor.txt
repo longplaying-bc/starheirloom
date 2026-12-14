@@ -5,6 +5,7 @@ condition: crew size >= 2
 {crew} has been teaching {target} how the ship really works, the parts that aren't in any manual.
 
 * Give them time to learn
+  tags: kind
   - time +2 weeks
   - {target} tech +1
   - relation {crew} {target} +2

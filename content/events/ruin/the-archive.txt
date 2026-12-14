@@ -5,6 +5,7 @@ condition: does not remember archive_read
 A library of crystal slates, most of them shattered. A few still glow.
 
 * Read what you can  [test: Tech 3]
+  tags: careful
   success: One slate mentions the treasure, and a ship that never came home.
     - clue
     - remember: archive_read
@@ -12,6 +13,7 @@ A library of crystal slates, most of them shattered. A few still glow.
     - remember: archive_read
 
 * Take slates to sell
+  tags: greed
   - credits +70
   - remember: archive_read
   success: Collectors pay well for history. Historians would weep.

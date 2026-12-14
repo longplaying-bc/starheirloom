@@ -4,12 +4,14 @@ place: fight
 The argument about the last protein bar ends the way these things end: {crew} throws a punch, {target} throws a chair.
 
 * Step between them  [test: Toughness 3]
+  tags: kind
   success: You take one elbow to the ribs and both of them by the collar. It's over.
     - relation crew target +1
   failure: You take one elbow to the ribs, then several more things.
     - {pilot} wounded
 
 * Let them settle it
+  tags: violent
   - {crew} wounded
   - {target} wounded
   - relation crew target +1

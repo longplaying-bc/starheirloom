@@ -12,6 +12,7 @@ Two station guards stop you at the airlock. One holds up a tablet with your face
     - credits -150
 
 * {pilot} runs for the ship  [test: Piloting 4]
+  tags: risky
   success: You're through the docking clamps before the alarm finishes its first wail.
     - fuel -1
   failure: You make it as far as the second corridor.

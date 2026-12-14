@@ -5,11 +5,13 @@ The only bar on {place} serves something blue that hums.
 A drunk miner decides {crew} looked at him funny.
 
 * Buy him a drink
+  tags: kind
   - credits -20
   - {crew} mood +1
   success: He cries on {crew}'s shoulder about his ex-wife. You make a friend.
 
 * Let {crew} handle it  [test: Toughness 3]
+  tags: violent
   success: One punch. The bar applauds. Free drinks all night.
     - {crew} mood +2
     - credits +30
@@ -18,5 +20,6 @@ A drunk miner decides {crew} looked at him funny.
     - credits -40
 
 * Leave before it starts
+  tags: careful
   - {crew} mood -1
   success: Wise. Boring, but wise.

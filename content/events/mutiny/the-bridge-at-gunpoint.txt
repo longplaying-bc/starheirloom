@@ -11,6 +11,7 @@ You step onto the bridge and {crew} is in your chair, a flare pistol resting on 
     - {pilot} imprisoned by mutineers
 
 * Go for the pistol  [test: Toughness 4]
+  tags: violent, risky
   success: The flare goes off into the ceiling. When the smoke clears, {crew} is the one on the floor.
     - mutineers leave
     - chronicle: Put down a mutiny led by {crew} with bare hands.

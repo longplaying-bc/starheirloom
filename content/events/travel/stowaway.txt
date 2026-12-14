@@ -5,6 +5,7 @@ weight: 6
 A thump in the cargo bay. Behind the crates, a kid of maybe seventeen, holding a wrench like a sword.
 
 * Let them stay
+  tags: kind
   - recruit
   - supplies -1
   success: "I can fix things," they say. They can't, yet.

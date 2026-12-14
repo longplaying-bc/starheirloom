@@ -19,6 +19,7 @@ A small room, a bright lamp, and an officer who has all the time in the world.
   success: The officer counts the credits twice, then finds a clerical error in your file. You are free to go.
 
 * Confess to something you didn't do  [test: Charm 3]
+  tags: lie
   success: The story is so good they believe it, and so minor they let you go with a warning.
     - {pilot} freed
   failure: The story is good. Good enough for six more months.

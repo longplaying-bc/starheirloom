@@ -5,6 +5,7 @@ Deep in the ruin, a door opens on its own. The room beyond is clean. Too clean.
 Something in the ceiling is waiting.
 
 * Send {crew} in first  [test: Tech 4]
+  tags: cruel
   success: {crew} finds the trigger and disarms it. Behind it: salvage.
     - spares +2
     - relation {crew} {pilot} -1
@@ -14,6 +15,7 @@ Something in the ceiling is waiting.
     - relation {pilot} {crew} -2
 
 * Go in yourself  [test: Tech 4]
+  tags: risky
   success: Your hands are steady. The machine sleeps on. You leave richer.
     - spares +2
     - credits +60
@@ -21,4 +23,5 @@ Something in the ceiling is waiting.
     - {pilot} wounded
 
 * Seal the door and leave
+  tags: careful
   success: Some doors are closed for a reason.

@@ -14,5 +14,6 @@ The strongbox is lighter than it should be. {crew} has been buying rounds all we
     - remember: theft
 
 * Say nothing. Count the box more often.
+  tags: careful
   - credits -100
   - chronicle: Let {crew} get away with stealing from the ship.

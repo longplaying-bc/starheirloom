@@ -11,9 +11,11 @@ A man with a bionic eye blocks the ramp.
   - remember: debt_paid
 
 * Pretend not to know him  [test: Charm 4]
+  tags: lie, betrayal
   success: He hesitates, then walks off grumbling.
   failure: He draws a gun. → combat: thug
 
 * Let {crew} handle it alone
+  tags: betrayal
   - {crew} gains trait "Resentful"
   - remember: debt_active

@@ -7,6 +7,7 @@ Third night out, the vents start talking. It's {lost}'s voice, no doubt about it
 "You had room in that pod," the voice says. "You had room."
 
 * Talk back. Say you're sorry.  [test: Charm 3]
+  tags: kind
   success: The humming stops mid-note. In the morning there's frost on the vent grille, shaped like a handprint, and then never again.
     - forget: left_crew_behind
     - {pilot} mood +2

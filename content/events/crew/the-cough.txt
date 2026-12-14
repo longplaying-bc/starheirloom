@@ -6,11 +6,13 @@ condition: pilot age > 45
 {crew} has noticed.
 
 * See a doctor at the next station
+  tags: kind, careful
   - credits -80
   - {pilot} toughness +1
   success: Pills, rest, and a lecture. It helps.
 
 * Ignore it
+  tags: risky
   - {pilot} toughness -1
   success: You've survived worse. Probably.
 

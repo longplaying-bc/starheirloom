@@ -4,6 +4,7 @@ place: retake
 You come up through the maintenance crawlway with a wrench in your hand. {crew} is at the helm, flying your ship somewhere you never agreed to go.
 
 * Take the bridge  [test: Toughness 3]
+  tags: violent
   success: {crew} turns around just in time to see the wrench.
     - retake ship
   failure: They were waiting for you. You run for the shuttle bay instead.

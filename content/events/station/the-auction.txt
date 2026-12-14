@@ -5,12 +5,14 @@ condition: credits >= 150
 An auctioneer with three mechanical arms is selling a crate "of unknown but certainly tremendous value".
 
 * Bid on the crate
+  tags: gamble
   - credits -150
   success: Inside: a working pulse lance, wrapped in someone's wedding dress.
     - gain part Pulse Lance
     - chronicle: Won a mysterious crate at auction on {place}.
 
 * Bid on the crate, but let {crew} haggle  [test: Charm 4]
+  tags: gamble
   success: {crew} talks the price down to almost nothing.
     - credits -60
     - gain part Pulse Lance
@@ -19,4 +21,5 @@ An auctioneer with three mechanical arms is selling a crate "of unknown but cert
     - gain part Rust Shield
 
 * Just watch
+  tags: careful
   success: A man buys a jar of someone else's teeth. You leave thoughtful.

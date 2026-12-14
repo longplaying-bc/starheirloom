@@ -4,6 +4,7 @@ place: travel
 The instruments scream. An ion storm blooms ahead, purple and enormous.
 
 * Fly straight through  [test: Piloting 4]
+  tags: risky
   success: You thread the storm like a needle. It feels wonderful.
     - {pilot} mood +2
   failure: The storm takes its toll.
@@ -11,6 +12,7 @@ The instruments scream. An ion storm blooms ahead, purple and enormous.
     - break random part
 
 * Go around it
+  tags: careful
   - fuel -1
   - time +1 months
   success: Slow and safe.

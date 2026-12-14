@@ -24,6 +24,7 @@ A lone old man sits outside a one-room habitat clinging to a rock. When he sees 
     - fuel +1
 
 * {pilot} spikes the tea  [test: Toughness 3]
+  tags: risky
   - supplies -1
   - time +3 days
   - everyone mood +1

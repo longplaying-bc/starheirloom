@@ -6,12 +6,14 @@ condition: crew age >= 16
 {crew} is shuffling a deck that has clearly been marked. "One hand, Captain?"
 
 * Play along  [test: Charm 3]
+  tags: gamble
   success: You lose gracefully. {crew} laughs for the first time in weeks.
     - relation pilot crew +2
   failure: You catch the marked cards and say so. Loudly.
     - relation pilot crew -2
 
 * Invite {target} to the table
+  tags: gamble, kind
   if: crew is friends with target
   - relation pilot crew +1
   - relation crew target +1

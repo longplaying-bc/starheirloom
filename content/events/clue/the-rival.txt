@@ -5,6 +5,7 @@ Someone else got here first. A woman in a long coat holds a data spike and a pis
 "The treasure's mine," she says. "Has been for three generations."
 
 * Fight for it
+  tags: violent
   - → combat: Thug
   success: She runs. She drops the spike.
     - clue
