@@ -1,0 +1,56 @@
+# The Drifting Miner
+place: travel
+condition: remembers left_the_miner
+unique: yes
+
+Something taps against the hull. Then again. On the screen, a body in a miner's suit turns slowly in the dark. The beacon on its chest is still blinking.
+
+* Bring him aboard and give him an honorable farewell
+  - time +1 day
+  - everyone without trait Pious or Gentle or Honest or Blessed or Ex-Military or Veteran or Melancholic or Noble or Peacemaker or Reckless or Greedy or Grump or Instigator or Ruthless or Pyromaniac mood +1
+  - everyone with trait Pious or Gentle or Honest or Blessed or Ex-Military or Veteran or Melancholic or Noble or Peacemaker mood +2
+  - relation {pilot} everyone with trait Pious or Gentle or Honest or Blessed or Ex-Military or Veteran or Melancholic or Noble or Peacemaker +2
+  - everyone with trait Reckless or Greedy or Grump or Instigator or Ruthless mood -1
+  - everyone with trait Pyromaniac mood +3
+  success: You wrap him in a clean tarp and give him to a star. Nobody says much. Nobody needs to.
+    - forget: left_the_miner
+    - remember: miner_laid_to_rest
+
+* Use him for target practice  [test: Piloting 2]
+  if: someone aboard has trait Ruthless or Gunner
+  if: pilot does not have trait Gentle
+  if: pilot does not have trait Pious
+  - everyone with trait Gentle or Polite or Survivor's Guilt mood -1
+  - relation {pilot} everyone with trait Gentle or Polite or Survivor's Guilt -1
+  - everyone with trait Ruthless or Gunner or Pyromaniac mood +1
+  - relation {pilot} everyone with trait Ruthless or Gunner or Pyromaniac +1
+  success: One shot. Where the body was, there's only a little cloud of glitter.
+    - everyone with trait Ruthless or Gunner or Pyromaniac mood +1
+  failure: You miss. Twice. The body keeps turning, slowly, as if it were watching you.
+    - everyone with trait Pious or Veteran or Ex-Military mood -1
+
+* {crew} goes through his pockets
+  if: crew has trait Klepto or Sticky Fingers or Ex-Convict or Greedy
+  tags: theft, greed
+  - everyone with trait Honest or Pious or Gentle mood -2
+  - everyone with trait Greedy mood +1
+  success: Forty credits, wrapped in a photo of somebody's kid. {crew} keeps the credits.
+    - credits +40
+
+* {crew} reads his last log entry
+  if: crew has trait Academic or Bookworm or Multilingual
+  random: The last line is your ship's name, followed by a word nobody repeats.
+    - everyone mood -1
+    - everyone with trait Survivor's Guilt mood -2
+    - everyone with trait Melancholic mood +1
+  random: Coordinates. A rich vein he never got to mine. "Somebody should," he wrote.
+    - credits +100
+  random: A poem about his last hours: the cold, the stars, the beacon blinking for no one. {crew} reads it aloud, and the bridge goes very quiet.
+    - everyone with trait Melancholic or Artist or Romantic mood +2
+
+* {crew} won't let it aboard: "Bad omen. Leave it."
+  if: crew has trait Superstitious
+  - everyone with trait Superstitious mood +2
+  - everyone with trait Pious mood -1
+  success: You fly on. Behind you, the beacon keeps blinking.
+    - remember: miner_still_drifting
