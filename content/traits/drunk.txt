@@ -1,6 +1,4 @@
 # Drunk
-bonus: tech -1
-bonus: toughness +1
 when chosen: drink +2
 when refused: drink -2
 inheritable: no
