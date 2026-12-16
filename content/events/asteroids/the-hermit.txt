@@ -54,5 +54,5 @@ A lone old man sits outside a one-room habitat clinging to a rock. When he sees 
   success: It turns out he served too, on the other side of a war nobody remembers. They talk until the tea is gone and the stars have moved.
 
 * Thank him, but you have no time for tea
-  tags: rude
+  tags: rude, careful
   success: His smile slips, just a little. He waves anyway as you leave.

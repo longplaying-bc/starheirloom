@@ -49,6 +49,7 @@ On a bare rock in the middle of the belt, where nothing has any right to live, a
     - {crew} mood +2
 
 * Leave it in peace
+  tags: careful
   - everyone with trait Botanist or Stargazer mood +1
   - relation {pilot} everyone with trait Botanist or Stargazer +1
   - everyone with trait Coward mood +1
