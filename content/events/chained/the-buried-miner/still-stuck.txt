@@ -3,7 +3,7 @@ place: chained
 
 The slab settles back with a crunch. The miner's breathing is getting shallow. "Okay. Okay. Plan B?"
 
-* {crew} throws everything into one more heave  [test: Toughness 4]
+* {crew} throws everything into one more heave  [test: Toughness 3]
   if: crew has trait Hothead or Reckless
   tags: risky
   success: Something in the stone gives before {crew} does. → event: the-miner-is-free
