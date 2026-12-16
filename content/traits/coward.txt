@@ -1,6 +1,7 @@
 # Coward
 bonus: piloting +2 on flee
 bonus: toughness -1
+when chosen: careful +2
 inheritable: no
 recruits: yes
 

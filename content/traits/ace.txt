@@ -1,0 +1,6 @@
+# Ace
+bonus: piloting +1
+inheritable: no
+recruits: yes
+
+Has never met a gap too narrow. Has met a few that were too narrow for the ship.
