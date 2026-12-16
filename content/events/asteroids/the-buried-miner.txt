@@ -10,7 +10,7 @@ A distress beacon blinks on a rock barely bigger than your ship. Under a slab of
   success: Stone by stone, the slab gives way. → event: the-miner-is-free
   failure: The slab shifts, then settles back down. Harder. → event: still-stuck
 
-* "Rescue isn't free. What's it worth to you?"
+* "Of course we can help you For a price."
   if: pilot does not have trait Gentle
   tags: greed, rude
   - everyone with trait Ruthless mood +1
