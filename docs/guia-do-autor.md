@@ -1,0 +1,428 @@
+# Guia do autor — Heirs of the Stars
+
+Tudo o que você pode escrever para o jogo, com exemplos.
+
+**Como mandar:** escreva do seu jeito, em português, na conversa. Eu converto para o formato do jogo, em inglês. Este guia serve para você saber **o que é possível**. Não precisa decorar a sintaxe.
+
+Os exemplos em `código` são como o texto fica dentro do jogo.
+
+---
+
+## 1. O que existe para escrever
+
+| Tipo | O que é | Pasta |
+|---|---|---|
+| **Evento** | uma cena com texto e opções | `content/events/` |
+| **Traço** (trait) | uma característica de uma pessoa | `content/traits/` |
+| **Peça** (part) | um equipamento da nave | `content/parts/` |
+| **Inimigo** | um adversário de combate | `content/enemies/` |
+| **Lugar** | um tipo de parada (estação, planeta…) | `content/places/` |
+| **Nomes** | listas de nomes de pessoas e naves | `content/names/` |
+
+---
+
+## 2. Eventos
+
+### 2.1 Categorias: onde e quando um evento acontece
+
+Cada evento diz em que **lugar** (`place:`) pode aparecer.
+
+**Paradas** (o evento aparece ao explorar a parada):
+
+| Lugar | Em português |
+|---|---|
+| `station` | estação espacial |
+| `planet` | planeta |
+| `moon` | lua |
+| `asteroids` | cinturão de asteroides |
+| `ruin` | ruína |
+| `merchant_ship` | nave mercante |
+
+**Outros momentos:**
+
+| Lugar | Quando acontece |
+|---|---|
+| `travel` | durante uma viagem entre paradas |
+| `any` | em qualquer parada ou viagem |
+| `desperate` | sem combustível ou sem comida |
+| `clue` | ao investigar uma parada que esconde uma pista do tesouro |
+
+**A tripulação** (o jogo escolhe o momento):
+
+| Lugar | Quando | Quem é `{crew}` / `{target}` |
+|---|---|---|
+| `crew` | você clica num tripulante e ele aceita conversar | quem foi clicado / outra pessoa a bordo |
+| `busy` | você clica e ele recusa (texto curto) | quem foi clicado |
+| `theft` | alguém que **odeia** o capitão rouba (5% ao mês) | o ladrão |
+| `desertion` | alguém que **não gosta** do capitão, ou está **muito infeliz**, quer ir embora | quem vai desertar |
+| `fight` | dois que se **odeiam** brigam (8% ao mês) | os dois |
+| `romance` | dois adultos **próximos** se apaixonam (só a partir dos 18) | o casal |
+
+**Motim e prisão:**
+
+| Lugar | Quando | `{crew}` |
+|---|---|---|
+| `mutiny` | a tripulação se volta contra o capitão | o líder do motim |
+| `prison` | uma vez por semana enquanto o capitão está preso | alguém da tripulação que pode aparecer |
+| `retake` | o capitão saiu da cela, mas os amotinados ainda têm a nave | o líder |
+
+Um evento pode ter vários lugares: `place: station, planet`.
+
+### 2.2 Cabeçalho do evento
+
+```
+# The Hermit of the Belt        ← título
+place: asteroids                ← onde
+condition: crew has trait Medic ← só acontece se for verdade (opcional, pode repetir)
+weight: 10                      ← quão comum (opcional, padrão 10; 20 = o dobro)
+unique: yes                     ← acontece uma vez só por dinastia (opcional)
+```
+
+### 2.3 Opções: o que pode acontecer quando o jogador escolhe
+
+**Uma opção simples, com efeitos:**
+```
+* Pay the debt
+  - credits -300
+```
+
+**Com teste de habilidade** (dá certo ou errado):
+```
+* Pretend not to know him  [test: Charm 4]
+  success: He walks off grumbling.
+  failure: He draws a gun. → combat: thug
+```
+As habilidades vão de 1 a 5:
+- **Piloting:** pilotar, fugir.
+- **Toughness:** brigar, atirar, aguentar.
+- **Tech:** consertar, ciência, decifrar.
+- **Charm:** conversar, negociar.
+
+O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de −2 a +2. O jogador escolhe quem faz o teste.
+
+**Com sorteio** ("chance de A, ou B, ou C"):
+```
+* Accept the tea
+  - time +2 days                ← acontece sempre
+  random: He talks about fuel lines.
+    - fuel +1
+  random: The story is sad.
+    - {pilot} mood -1
+```
+Para deixar uma saída mais provável, escreva-a duas vezes.
+
+**Opção que só aparece às vezes:**
+```
+* Offer to trade
+  if: supplies >= 2
+```
+
+**Opção que mexe com os traços (tags):**
+```
+* Bet the week's pay
+  tags: gamble, risky
+```
+Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
+
+| Tag | Significa | Quem reage |
+|---|---|---|
+| `gamble` | apostar | Gambler |
+| `kind` | ser gentil | Gentle, Peacemaker, Survivor's Guilt |
+| `cruel` | ser cruel | Gentle, Nightmares, Pious |
+| `violent` | partir para a briga | Hothead, Brawler, Peacemaker, Nightmares, Shell-Shocked |
+| `betrayal` | trair a confiança | Loyal |
+| `revenge` | vingança | Resentful |
+| `careful` | agir com cuidado | Obsessive |
+| `risky` | arriscar | Reckless, Obsessive, Daredevil Pilot |
+| `tinker` | mexer em máquinas | Tinkerer |
+| `greed` | ganância, lucro | Greedy |
+| `lie` | mentir, blefar | Honest |
+| `faith` | fé, rezar | Pious |
+| `theft` | roubar | Sticky Fingers |
+
+**Continuar em outra coisa:**
+- `→ combat: thug` começa um combate;
+- `→ event: old-debt-returns` emenda outro evento.
+
+### 2.4 Nomes e pronomes no texto
+
+| Escreva | Vira |
+|---|---|
+| `{pilot}` | o capitão |
+| `{crew}` | um tripulante (o que se encaixa na condição) |
+| `{target}` | outro tripulante |
+| `{place}` | a parada atual |
+| `{leader}` | o líder do último motim (mesmo que já tenha ido embora) |
+| `{lost}` | quem ficou para trás quando a cápsula de fuga foi usada |
+
+**Pronomes:** `{crew:he}`, `{crew:him}`, `{crew:his}` viram he/she/they conforme a pessoa. `{crew:is}`, `{crew:was}` e `{crew:has}` acertam o verbo. Funciona com `pilot`, `crew`, `target`, `leader` e `lost`. Com letra maiúscula no começo da frase: `{crew:He}`.
+
+### 2.5 Condições (quando o evento ou a opção acontece)
+
+**Pessoas**
+
+| Condição | Significa |
+|---|---|
+| `crew has trait Gambler or Reckless` | alguém a bordo tem o traço |
+| `pilot has trait Lucky` | o capitão tem o traço |
+| `crew age >= 18`, `pilot age > 50` | idade |
+| `crew is a woman` / `crew is a man` | gênero |
+| `crew is family` / `crew is not family` | parente do capitão |
+| `crew is loyal` | alguém leal |
+| `crew is lover` / `crew is spouse` | o amor ou o cônjuge do capitão |
+| `pilot in romance` / `pilot not in romance` | |
+
+**Relações** (de −10 a +10)
+
+| Condição | Significa |
+|---|---|
+| `crew is devoted to pilot` (+8) | |
+| `crew is close to pilot` (+6) | |
+| `crew is friends with pilot` (+3) | |
+| `crew is neutral to pilot` | |
+| `crew dislikes pilot` (−3) | |
+| `crew hates pilot` (−7) | |
+| `relation crew pilot >= 5` | o número exato |
+
+**Humor** (de 0 a 10; 5 é o normal)
+
+| Condição | Significa |
+|---|---|
+| `crew mood <= 3` | alguém triste (também `pilot mood`, `target mood`) |
+| `ship mood >= 7` | a média da nave |
+
+**Recursos e progresso**
+
+| Condição | Significa |
+|---|---|
+| `credits >= 100` | também `fuel`, `supplies`, `spares`, `cargo`, `hull` |
+| `crew size >= 3` | quantas pessoas a bordo além do capitão |
+| `clues >= 2` | pistas do tesouro encontradas |
+| `has part Old Cannon` | a nave tem a peça |
+
+**Memória e promessas**
+
+| Condição | Significa |
+|---|---|
+| `remembers debt_paid` / `does not remember debt_paid` | algo que um evento anterior marcou; dura entre gerações |
+| `promised see_homeworld` | o capitão prometeu isso a alguém |
+| `crew broke promise see_homeworld` | o capitão quebrou essa promessa |
+
+**Motim e prisão**
+
+| Condição | Significa |
+|---|---|
+| `mutineers outnumber loyal` / `loyal outnumber mutineers` | durante um motim |
+| `crew is a mutineer`, `mutineers >= 3` | durante um motim |
+| `crew was a mutineer`, `crew is the mutiny leader` | depois de um motim |
+| `captor is police` / `captor is not mutineers` | na prisão: quem prendeu |
+| `prison weeks >= 10` | na prisão: há quanto tempo |
+
+### 2.6 Efeitos (o que muda no jogo)
+
+**Recursos**
+
+| Efeito | Significa |
+|---|---|
+| `credits -300`, `fuel +1`, `supplies +2`, `spares +1`, `cargo +1` | |
+| `hull -2` | dano na nave; casco 0 destrói a nave |
+
+**Pessoas**
+
+| Efeito | Significa |
+|---|---|
+| `{crew} mood +2` | humor |
+| `{pilot} charm +1` | habilidade (piloting, toughness, tech, charm) |
+| `{crew} gains trait "Battle Scar"` / `{crew} loses trait "Resentful"` | |
+| `{crew} wounded` / `{crew} dies` | |
+| `{crew} leaves` | sai da tripulação e fica na parada |
+| `recruit` / `recruit with trait Medic` | alguém novo entra na tripulação |
+
+**Relações e todos a bordo**
+
+| Efeito | Significa |
+|---|---|
+| `relation {pilot} {crew} +2` | |
+| `everyone mood +1` | todo mundo a bordo |
+| `relation everyone +1` | todos com todos |
+| `romance {pilot} {crew}` / `marry {pilot} {crew}` | só a partir dos 18 e nunca entre parentes |
+
+**Promessas e memória**
+
+| Efeito | Significa |
+|---|---|
+| `promise: see_homeworld within 6 months` | uma promessa a `{crew}` |
+| `keep promise: see_homeworld` | cumpre a promessa |
+| `remember: debt_paid` / `forget: debt_paid` | memória do mundo |
+| `chronicle: Paid an old debt.` | uma linha na crônica da vida do capitão |
+
+**Nave e tempo**
+
+| Efeito | Significa |
+|---|---|
+| `gain part Old Cannon` / `break random part` | |
+| `time +2 days` / `time +3 weeks` / `time +2 months` | o tempo passa |
+| `clue` | encontra a próxima pista do tesouro |
+
+**Prisão e motim**
+
+| Efeito | Significa |
+|---|---|
+| `{pilot} imprisoned by police` | prisão, com qualquer captor: police, pirates, the Hive… |
+| `{pilot} freed` | libertado (em eventos de prisão) |
+| `mutineers leave` / `mutineers die` / `forgive mutineers` | como o motim termina |
+| `retake ship` / `lose ship` | em eventos de retomada |
+
+### 2.7 Sistemas que você pode usar em histórias
+
+- **Motim.** Acontece quando pelo menos metade dos adultos está infeliz ou não gosta do capitão. Todo evento de motim precisa terminar o motim em todas as opções: expulsar, executar, perdoar, o capitão é preso ou o capitão morre.
+- **Prisão.** Qualquer evento ou inimigo pode prender o capitão. Toda semana aparece um evento `prison`. Neles dá para ferir, deixar sequelas (`gains trait "Bad Leg"`), matar ou libertar. Um amigo pode aparecer para resgatar, com `condition: crew is close to pilot`.
+- **Vingança.** O jogo lembra como terminou o último motim, com estas memórias: `mutineers_expelled`, `mutineers_executed`, `mutineers_forgiven`, `ship_lost_to_mutiny`, `imprisoned_by_mutineers`. Exemplo: o amotinado que volta para se vingar.
+- **Cápsula de fuga.** Se a nave é destruída e tem a peça Escape Pod, só o capitão sobrevive. Ficam as memórias `escaped_in_pod` e `left_crew_behind`, com `{lost}` = quem ficou para trás. Bom para fantasmas e culpa.
+
+---
+
+## 3. Traços
+
+```
+# Gambler
+bonus: charm +1                  ← bônus em habilidade
+when chosen: gamble +2           ← humor quando o capitão escolhe uma opção com essa tag
+when refused: gamble -2          ← humor quando a opção estava lá e o capitão não escolheu
+
+Will bet on anything, including things that have already happened.
+```
+
+Tudo o que um traço pode ter:
+
+**Habilidades e relações**
+
+| Linha | Faz |
+|---|---|
+| `bonus: toughness +1` | bônus sempre |
+| `bonus: toughness +1 on shoot` | só numa ação: `shoot`, `repair`, `flee` ou `negotiate` |
+| `likes: Gambler` | a relação melhora quando os dois estão a bordo |
+| `clashes: Coward` | a relação piora quando os dois estão a bordo |
+| `loyal: yes` | nunca rouba, deserta nem se amotina |
+
+**Herança**
+
+| Linha | Faz |
+|---|---|
+| `inheritable: no` | não passa para os filhos (aprendido ou adquirido) |
+| `recruits: yes` | recrutas podem vir com ele, mesmo não sendo hereditário |
+| `birth chance: 3` | % de bebês que nascem com ele sem herdar |
+
+**Humor e reações**
+
+| Linha | Faz |
+|---|---|
+| `when chosen: kind +2, cruel -2` | reage às escolhas do capitão |
+| `when refused: gamble -2` | reage quando o capitão recusa |
+| `mood floor: 3` | o humor nunca cai abaixo de 3 |
+| `mood drifts to: 2` | o humor tende a 2 em vez de 5 |
+| `superstitious: yes` | humor +1 ou −1 quando o teste de outra pessoa dá certo ou errado |
+
+**Poderes especiais**
+
+| Linha | Faz |
+|---|---|
+| `reroll: yes` | uma vez por ano, rola de novo um teste falhado |
+| `better prices: 10` | preços 10% melhores com ele a bordo |
+| `leader: yes` | todo mês, duas pessoas a bordo ficam mais próximas |
+| `medic: yes` | descansar sempre cura; feridos melhoram sozinhos |
+
+**Corpo e família**
+
+| Linha | Faz |
+|---|---|
+| `eats: 2` / `eats: 0.5` | come o dobro ou a metade |
+| `sickly: 4` | 4% de chance por mês de adoecer |
+| `lifespan: +10` / `lifespan: -10` | a velhice chega 10 anos depois ou antes |
+| `fertility: 3` | o casal tem filhos 3× mais vezes |
+
+Se você quiser um efeito que não está na lista, descreva. Eu programo a regra nova.
+
+---
+
+## 4. Peças da nave
+
+```
+# Unstable Reactor
+slot: utility                    ← weapon, engine, shield ou utility
+effect: engine +1                ← damage, shield, engine, berths (leitos), cargo
+bonus: tech +2 on repair         ← bônus para quem usa
+risk: 15% internal damage on repair   ← risco ao usar
+price: 200
+escape pod: yes                  ← (opcional) é uma cápsula de fuga
+
+Hums. Sometimes screams.
+```
+
+---
+
+## 5. Inimigos
+
+```
+# Thug
+hull: 4                          ← vida
+damage: 1                        ← dano por tiro
+shield: 0                        ← escudo
+intents: shoot, board, shoot     ← o que ele faz, em ordem sorteada
+reward: credits +80, spares +1   ← o que você ganha se vencer
+negotiable: yes                  ← dá para negociar
+defeat: prison by thugs          ← se você perder: "prison by X" ou "death"
+
+A hired gun in a borrowed skiff.
+```
+
+**O que o inimigo pode fazer em cada turno:**
+- `shoot`: atira;
+- `charge`: carrega, e o próximo tiro dobra;
+- `repair`: se conserta;
+- `board`: aborda a nave e fere alguém.
+
+**Se você perder:**
+- `defeat: prison by pirates`: eles saqueiam metade dos créditos e levam o capitão. Os eventos de prisão podem usar `captor is pirates`.
+- `defeat: death`: a nave é destruída, e todos morrem, a menos que haja uma cápsula de fuga.
+
+Inimigos de hoje: Thug (prisão), Pirate Cutter (prisão), Collector Frigate (prisão), Void Leech (morte).
+
+---
+
+## 6. Lugares
+
+```
+# Station
+type: station
+actions: trade, repair, recruit, rest, explore
+names: Kessa Port, Glass Ring, Anchorage Nine
+
+Rings of steel, docks that smell of fuel and fried noodles.
+```
+
+O que dá para fazer em cada lugar (`actions`):
+- `trade`: comprar e vender;
+- `repair`: consertar a nave;
+- `recruit`: contratar;
+- `rest`: descansar, que cura e melhora o humor;
+- `explore`: explorar, que é quando aparecem os eventos.
+
+Dá para criar tipos novos de parada, como um cemitério de naves ou um mosteiro. Cada tipo novo ganha sua própria categoria de eventos.
+
+---
+
+## 7. Nomes
+
+`men.txt`, `women.txt`, `neutral.txt` (cerca de 1 pessoa em 4 recebe um nome daqui) e `ships.txt`. Um nome por linha.
+
+---
+
+## 8. Como o jogo funciona (para escrever em cima)
+
+- **Humor** (0 a 10): a cada 3 meses volta um passo em direção a 5.
+  - **2 ou menos:** −1 nos testes, pode desertar, conta para motim.
+  - **9 ou mais:** +1 nos testes.
+- **Filhos:** qualquer casal a bordo, a partir dos 18. Casados têm o dobro de chance. A fertilidade cai depois dos 35 e acaba aos 50. Há pelo menos 1 ano entre um filho e outro.
+- **Herdeiros:** quando o capitão morre, um herdeiro assume a nave.
+- **Traços adquiridos na vida** (Veteran, Famous, Blessed, Burned Hands, Shell-Shocked, Survivor's Guilt, Bad Leg, Nightmares, Resentful, Battle Scar) só aparecem quando um evento os dá. Hoje quase nenhum evento faz isso.

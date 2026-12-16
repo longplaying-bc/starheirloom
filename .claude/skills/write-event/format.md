@@ -197,8 +197,8 @@ hates. On screen: ♥ devoted/close, ☺ friends, · neutral, ☹ dislikes, ✖ 
 helping hand on an option with `if: crew is devoted to pilot`. An option `if:` that names
 `{target}` makes the game choose a `{target}` who fits it, when someone does.
 
-`romance` and `marry` never work between relatives or with anyone under 16, whatever the event
-says, but still add `condition: crew is not family` and `condition: pilot age >= 16` to romantic
+`romance` and `marry` never work between relatives or with anyone under 18, whatever the event
+says, but still add `condition: crew is not family` and `condition: crew age >= 18` to romantic
 interactions, so the option never shows up for them at all.
 
 ### Effects
@@ -212,7 +212,7 @@ interactions, so the option never shows up for them at all.
 | `{crew} leaves` | they leave the crew and stay at this stop |
 | `promise: see_homeworld within 6 months` | a promise to `{crew}`; kept: +3 relation, +2 mood; broken (month passes): −3, −2 mood, a chronicle line |
 | `keep promise: see_homeworld` | keeps it (use with `condition: promised see_homeworld`) |
-| `romance {pilot} {crew}` / `marry {pilot} {crew}` | married couples aboard can have children |
+| `romance {pilot} {crew}` / `marry {pilot} {crew}` | couples aboard can have children (married ones twice as often); only from 18 |
 | `remember: debt_paid` / `forget: debt_paid` | world memory; lasts across generations |
 | `clue` | the player finds the next clue toward the treasure |
 | `chronicle: Paid an old debt.` | a line for this life's chronicle |
@@ -305,8 +305,8 @@ names: Kessa Port, Glass Ring, Anchorage Nine
 Rings of steel, docks that smell of fuel and fried noodles.
 ```
 
-## Names — `content/names/people.txt`, `content/names/ships.txt`
-One name per line.
+## Names — `content/names/men.txt`, `women.txt`, `neutral.txt`, `ships.txt`
+One name per line. About one person in four gets a name from `neutral.txt`, whatever their gender.
 
 ## How the game treats mood, children and defeat (for writing events around them)
 - **Mood** (0..10) drifts one step every 3 months back toward 5. At 2 or less a person is miserable: −1 on
