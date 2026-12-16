@@ -55,6 +55,7 @@ function bindPeople(random, state, content, event, bindings) {
     const fitting = others.filter((c) => tests.some((t) => evaluate(t, { state, bindings: { ...b, target: c.id }, content }).ok));
     b.target = random.pick(fitting.length ? fitting : others).id;
   }
+  if (event.showMax && !b.shown) pickShown(random, state, content, event, b);
   return b;
 }
 
@@ -118,7 +119,26 @@ export function fillText(text, state, bindings) {
 // captain included (so a Drunk and a Klepto aboard can both get their own option). A {crew} the
 // place gave (the one clicked, the thief...) is never swapped.
 export function optionBindings(event, state, bindings, content, index) {
+  const assigned = bindings.optionCrew?.[index];
+  if (assigned) return { ...bindings, crew: assigned };
   return bindFor(event.options[index].showIf, state, bindings, content);
+}
+
+// "show: 3": of the options that ask for a trait ("if: crew has trait Economist"), at most 3 are
+// offered, at random, each by a different person; options for everyone are always there.
+function pickShown(random, state, content, event, b) {
+  const people = [...aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16), state.characters[state.pilotId]].filter(alive);
+  const fits = (conds, crew) => conds.every((c) => evaluate(c, { state, bindings: { ...b, crew }, content }).ok);
+  const asksTrait = (o) => o.showIf.some((c) => PICKS_CREW.has(c.type));
+  const shown = event.options.map((o, i) => i).filter((i) => !asksTrait(event.options[i]));
+  const used = new Set(), assign = {};
+  for (const i of random.shuffle(event.options.map((o, k) => k).filter((k) => asksTrait(event.options[k])))) {
+    if (Object.keys(assign).length >= event.showMax) break;
+    const who = random.shuffle(people.filter((p) => !used.has(p.id) && fits(event.options[i].showIf, p.id)))[0];
+    if (!who) continue;
+    assign[i] = who.id; used.add(who.id); shown.push(i);
+  }
+  b.shown = shown.sort((x, y) => x - y); b.optionCrew = assign;
 }
 
 // The same for a random: outcome with its own if: lines ("crew has trait Artist", "crew is partner").
@@ -133,7 +153,7 @@ function bindFor(conds, state, bindings, content) {
 }
 
 export function visibleOptions(event, state, bindings, content) {
-  return event.options.map((o, i) => i).filter((i) => {
+  return event.options.map((o, i) => i).filter((i) => !bindings.shown || bindings.shown.includes(i)).filter((i) => {
     const b = optionBindings(event, state, bindings, content, i);
     return event.options[i].showIf.every((c) => evaluate(c, { state, bindings: b, content }).ok);
   });
@@ -293,7 +313,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     }
     case 'groupRelation': {
       const other = whoId(e.who);
-      const who = aboard(state).filter((c) => c.id !== other && c.traits.some((t) => e.traits.includes(t)));
+      const who = aboard(state).filter((c) => c.id !== other && c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without));
       for (const c of who) adjustRelation(state, other, c.id, e.delta);
       return who.length ? `${first(person(e.who).name)} & ${who.map((c) => first(c.name)).join(', ')}: relation ${signed(e.delta)}` : null;
     }
@@ -380,7 +400,8 @@ export function chooseOption(random, state, content, { event, bindings: given },
   if (m && !state.captivity && !m.retakePending && alive(state.characters[state.pilotId]) && next?.type !== 'event') {
     if (m.phase === 'retake') { const line = mutineersLeave(state); if (line) applied.push(line); } else endMutiny(state);
   }
-  return { text, check, applied, next, bindings: resultBindings };
+  const { shown, optionCrew, ...passOn } = resultBindings; // the next event picks its own
+  return { text, check, applied, next, bindings: passOn };
 }
 
 // One random: outcome, among those whose if: lines (if any) are true.

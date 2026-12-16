@@ -14,6 +14,7 @@ const BANDS = { 'is devoted to': 'devoted', 'is close to': 'close', 'is friends 
 const rules = [
   [/^crew has trait (.+)$/i, (m) => ({ type: 'crewTrait', traits: splitOr(m[1]) })],
   [/^(someone aboard has|nobody aboard has) traits? (.+)$/i, (m) => ({ type: 'someoneTrait', traits: splitOr(m[2]), negate: /^nobody/i.test(m[1]) })],
+  [/^(someone in the crew has|nobody in the crew has) traits? (.+)$/i, (m) => ({ type: 'someoneTrait', traits: splitOr(m[2]), negate: /^nobody/i.test(m[1]), crewOnly: true })],
   [/^someone is wounded$/i, () => ({ type: 'someoneWounded' })],
   [/^crew is (not )?the captain$/i, (m) => ({ type: 'crewIsCaptain', negate: !!m[1] })],
   [/^pilot has trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]) })],
@@ -126,7 +127,7 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
     }
     case 'someoneTrait': {
       // Anyone aboard, the captain included; nobody is named.
-      const people = [pilot, ...aboardCrew(state)].filter((c) => alive(c) && c.whereabouts === 'ship');
+      const people = [...(cond.crewOnly ? [] : [pilot]), ...aboardCrew(state)].filter((c) => alive(c) && c.whereabouts === 'ship' && (!cond.crewOnly || ageOf(c, state.date) >= 16));
       return people.some((c) => c.traits.some((t) => cond.traits.includes(t))) !== !!cond.negate ? yes() : no;
     }
     case 'crewIsCaptain': return (bindings.crew === state.pilotId) !== cond.negate ? yes() : no;

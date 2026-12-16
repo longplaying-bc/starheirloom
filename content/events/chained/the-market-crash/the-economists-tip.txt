@@ -1,0 +1,21 @@
+# The Economist's Tip
+place: chained
+
+{crew} has a chart, a theory, and a very confident face. "150 credits. Trust me."
+
+* Trust {crew}: invest 150 credits  [test: Tech 3]
+  if: crew has trait Economist
+  if: credits >= 150
+  - credits -150
+  - relation {pilot} {crew} +2
+  success: The bounce comes, right on schedule. {crew} doesn't say "I told you so". {crew:He} doesn't have to.
+    - credits +450 to 550
+    - {crew} mood +2
+  failure: The bounce never comes. {crew} stares at the screen for a long time.
+    - {crew} mood -1
+
+* "Not today."
+  - relation {pilot} {crew} -1
+  - everyone with trait Coward or Strategist or Obsessive or Ex-Military mood +1
+  - relation {pilot} everyone with trait Coward or Strategist or Obsessive or Ex-Military +1
+  success: {crew} closes the chart with a sigh. The cautious ones look relieved.

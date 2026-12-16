@@ -1,0 +1,69 @@
+# The Market Crash
+place: station
+
+A giant screen over the concourse flashes red. The station's stock index is falling off a cliff. Traders shout into their wrists, a man drops his coffee, and a woman simply sits down on the floor.
+
+* "Shame. Let's keep moving."
+  - everyone with trait Ruthless or Anarchist mood +1
+  - relation {pilot} everyone with trait Ruthless or Anarchist +1
+  - relation {pilot} everyone with trait Economist -1
+  success: You walk on past the red screen. Someone else's problem.
+
+* Buy the dip: 100 credits says it bounces back
+  if: credits >= 100
+  tags: gamble, greed
+  - credits -100
+  random: The market roars back! Your 100 credits come home as 300.
+    - credits +300
+    - everyone with trait Gambler mood +1
+    - relation {pilot} everyone with trait Gambler +1
+    - everyone with trait Reckless or Instigator or Economist or Strategist or Lucky mood +1
+    - relation {pilot} everyone with trait Strategist +1
+    - everyone with trait Grump mood -1
+    - everyone with trait Greedy mood +2
+    - relation {pilot} everyone with trait Greedy +1
+  random: It keeps falling. And falling. Your 100 credits are gone.
+    if: credits >= 100
+    - everyone with trait Anarchist mood +2
+    - everyone with trait Economist or Greedy mood -1
+    - everyone with trait Gambler mood +1
+    - relation {pilot} everyone with trait Gambler +1
+  random: It keeps falling. And falling. Your 100 credits are gone, and they were nearly all you had.
+    if: credits < 100
+    - everyone with trait Anarchist mood +2
+    - everyone with trait Economist or Greedy mood -1
+    - everyone with trait Gambler mood +1
+    - relation {pilot} everyone with trait Gambler +1
+    - everyone without trait Gambler or Reckless mood -2
+    - relation {pilot} everyone without trait Gambler or Reckless -2
+  random: After a few nervous hours, the market levels out. You sell, and get your money back.
+    - credits +100
+    - everyone with trait Economist or Academic or Bookworm mood +2
+    - relation {pilot} everyone with trait Economist or Academic or Bookworm +2
+
+* Ask the crew what they make of it
+  if: someone in the crew has trait Economist or Multilingual or Ex-Smuggler or Noble or Academic or Anarchist or Drunk or Bookworm or Klepto or Sticky Fingers or Ex-Convict or Instigator or Ruthless or Veteran or Ex-Military or Natural Leader
+  - everyone with trait Peacemaker mood +1
+  - relation {pilot} everyone with trait Peacemaker +1
+  success: You find a quiet table at a café and let everyone talk. → event: the-crew-weighs-in
+
+* Bet against it: 100 credits says it falls further
+  if: credits >= 100
+  tags: gamble, greed
+  - credits -100
+  random: It keeps on falling, and you're on the right side of it. 250 credits.
+    - credits +250
+    - everyone with trait Instigator or Ruthless mood +2
+  random: It bounces back hard. Your 100 credits are gone, and somewhere an economist is smiling.
+    - everyone with trait Economist mood +1
+  random: It levels out. You close the bet and get your money back.
+    - credits +100
+
+* Help the ruined broker on the kerb
+  if: credits >= 30
+  tags: kind
+  - credits -30
+  - everyone without trait Gentle or Polite mood +1
+  - everyone with trait Polite mood +1
+  success: He's crying in front of the screen, tie undone. You press 30 credits into his hand. He stares at you as if you'd handed him a star. "I won't forget this. I won't."
+    - remember: helped_the_broker

@@ -177,3 +177,42 @@ test('crew is (not) the captain; everyone with a trait and a child aboard', () =
   chooseOption(fixedRandom(), st, base, { event: ev, bindings: {} }, 0);
   assert.equal(kara.mood, 4); assert.equal(pilot.mood, 5);
 });
+test('show: N — at most N trait options, each from a different person, plus the ones for everyone', async () => {
+  const { startEvent, visibleOptions, optionBindings } = await import('../js/rules/events.js');
+  const T2 = { ...traits, economist: T('economist', 'Economist'), academic: T('academic', 'Academic') };
+  const SRC = '# W\nplace: chained\nshow: 2\n\nx\n\n'
+    + '* {crew} says A\n  if: crew has trait Economist\n  if: crew is not the captain\n  success: ok\n\n'
+    + '* {crew} says B\n  if: crew has trait Economist or Academic\n  if: crew is not the captain\n  success: ok\n\n'
+    + '* {crew} says C\n  if: crew has trait Academic\n  if: crew is not the captain\n  success: ok\n\n'
+    + '* None of that\n  success: ok\n';
+  const { event, errors } = parseEvent(SRC, 'chained/x/w.txt');
+  assert.deepEqual(errors, []); assert.equal(event.showMax, 2);
+  const c = { ...base, traits: T2, events: { ...base.events, w: { ...event, id: 'w' } } };
+  const { st, pilot, kara, add } = setup(c);
+  pilot.traits = ['economist', 'academic']; kara.traits = ['economist'];
+  for (let seed = 0; seed < 20; seed++) {
+    const r = { ...fixedRandom(), shuffle: (l) => { const a = [...l]; for (let i = 0; i < seed % 4; i++) a.push(a.shift()); return a; } };
+    const ev = startEvent(r, st, c, 'w', {});
+    const shown = visibleOptions(ev.event, st, ev.bindings, c);
+    assert.ok(shown.includes(3), 'the option for everyone is always there');
+    const people = shown.filter((i) => i < 3).map((i) => optionBindings(ev.event, st, ev.bindings, c, i).crew);
+    assert.equal(people.length, 1, 'only Kara can speak (the captain does not), so just one of her options');
+    assert.deepEqual(people, [kara.id]);
+  }
+  const a = add('aca', ['academic']);
+  const ev = startEvent(fixedRandom(), st, c, 'w', {});
+  const shown = visibleOptions(ev.event, st, ev.bindings, c).filter((i) => i < 3);
+  assert.equal(shown.length, 2);
+  assert.deepEqual(new Set(shown.map((i) => optionBindings(ev.event, st, ev.bindings, c, i).crew)), new Set([kara.id, a.id]));
+});
+test('someone in the crew has a trait: the captain does not count', () => {
+  const { st, pilot, kara } = setup();
+  const cond = parseCondition('someone in the crew has trait Medic');
+  pilot.traits = ['medic'];
+  assert.equal(evaluate(cond, { state: st, bindings: {}, content: base }).ok, false);
+  kara.traits = ['medic'];
+  assert.equal(evaluate(cond, { state: st, bindings: {}, content: base }).ok, true);
+});
+test('relation with everyone without a trait', () => {
+  assert.deepEqual(parseEffect('relation {pilot} everyone without trait Gambler or Reckless -2'), { type: 'groupRelation', who: 'pilot', traits: ['gambler', 'reckless'], without: true, delta: -2 });
+});

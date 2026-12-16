@@ -22,6 +22,7 @@ const rules = [
   [new RegExp(`^everyone with traits?\\s+(.+?)\\s+and a child aboard\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), childAboard: true, delta: Number(m[2]) })],
   [new RegExp(`^everyone with traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), delta: Number(m[2]) })],
   [new RegExp(`^everyone without traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), without: true, delta: Number(m[2]) })],
+  [new RegExp(`^relation\\s+${ANY_WHO}\\s+everyone without traits?\\s+(.+?)\\s+${N}$`, 'i'), (m) => ({ type: 'groupRelation', who: m[1].toLowerCase(), traits: traitList(m[2]), without: true, delta: Number(m[3]) })],
   [new RegExp(`^relation\\s+${ANY_WHO}\\s+everyone with traits?\\s+(.+?)\\s+${N}$`, 'i'), (m) => ({ type: 'groupRelation', who: m[1].toLowerCase(), traits: traitList(m[2]), delta: Number(m[3]) })],
   [/^heal someone wounded$/i, () => ({ type: 'healOne' })],
   [new RegExp(`^${WHO}\\s+(${Object.keys(OLD_ATTRIBUTES).join('|')})\\s+${N}$`, 'i'), (m) => ({ error: attributeError(m[2]) })],

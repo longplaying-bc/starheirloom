@@ -1,0 +1,13 @@
+# The Fired Banker
+place: chained
+
+The banker has a good suit, a bad morning, and nowhere to go. "I can read a ledger in my sleep. I'll work for almost nothing."
+
+* Hire them for 40 credits
+  if: credits >= 40
+  - credits -40
+  - recruit, trait "Economist", mood 2
+  success: They follow you to the ship, clutching a box of desk things.
+
+* "Good luck out there."
+  success: They nod, and go back to staring at the glass.

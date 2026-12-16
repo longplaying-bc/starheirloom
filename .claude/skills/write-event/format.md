@@ -12,6 +12,7 @@ place: station                              ← where it can happen (see below)
 condition: crew has trait Ex-Smuggler or Gambler   ← optional, repeatable
 weight: 10                                  ← optional: how common (default 10)
 unique: yes                                 ← optional: happens only once per dynasty
+show: 3                                     ← optional: at most 3 of the trait options ("if: crew has trait X"), at random, each from a different person; the other options always show
 
 A man with a bionic eye blocks the ramp.    ← the story text (any length)
 "{crew}, long time no see. You still owe me 300 credits."
@@ -188,6 +189,7 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 | `pilot has trait X` | the captain has the trait |
 | `pilot does not have trait X` | also `crew does not have trait X` |
 | `someone aboard has trait X or Y` / `nobody aboard has trait X` | anyone aboard, captain included; names nobody |
+| `someone in the crew has trait X or Y` / `nobody in the crew has trait X` | the same, without the captain (and without children) |
 | `someone is wounded` | anyone aboard |
 | `crew is the captain` / `crew is not the captain` | after an option or outcome picks `{crew}` by trait, whether it landed on the captain |
 | `crew is partner` | the captain's lover or spouse (becomes `{crew}`) |
@@ -251,6 +253,7 @@ interactions, so the option never shows up for them at all.
 | `everyone mood +1` | everyone aboard (0..10) |
 | `everyone with trait Pious or Blessed mood +2` | everyone aboard with one of the traits, captain included |
 | `relation {pilot} everyone with trait Botanist -1` | between the captain and everyone with the trait |
+| `relation {pilot} everyone without trait Gambler or Reckless -2` | between the captain and everyone else aboard WITHOUT the traits |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | everyone aboard EXCEPT those with one of the traits, captain included |
 | `everyone with trait Gambler on good terms with {crew} mood +2` | those with the trait whose relation to {crew} is above 0 (`bad terms` = below 0) |
 | `everyone with trait Protective Parent and a child aboard mood -1` | those with the trait who have a child of their own aboard |

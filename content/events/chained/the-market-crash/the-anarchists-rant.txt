@@ -1,0 +1,18 @@
+# The Anarchist's Rant
+place: chained
+
+"Numbers on a screen, deciding who eats. And everyone just accepts it." {crew} is getting louder.
+
+* "You're right."
+  - everyone with trait Anarchist mood +2
+  - relation {pilot} everyone with trait Anarchist +2
+  - everyone with trait Economist mood -1
+  - relation {pilot} everyone with trait Economist -1
+  success: {crew} slams the table, delighted. The economists aboard look at their shoes.
+
+* "It's not that simple."
+  - everyone with trait Anarchist mood -1
+  - relation {pilot} everyone with trait Anarchist -1
+  - everyone with trait Economist mood +2
+  - relation {pilot} everyone with trait Economist +2
+  success: {crew} mutters something about sheep. The economists aboard nod gravely.

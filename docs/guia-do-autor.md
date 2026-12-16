@@ -77,6 +77,7 @@ place: asteroids                ← onde
 condition: crew has trait Medic ← só acontece se for verdade (opcional, pode repetir)
 weight: 10                      ← quão comum (opcional, padrão 10; 20 = o dobro)
 unique: yes                     ← acontece uma vez só por dinastia (opcional)
+show: 3                         ← mostra no máximo 3 das opções de traço ("if: crew has trait X"), sorteadas, cada uma de uma pessoa diferente; as outras opções aparecem sempre (opcional)
 ```
 
 ### 2.3 Opções: o que pode acontecer quando o jogador escolhe
@@ -181,6 +182,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `pilot has trait Lucky` | o capitão tem o traço |
 | `pilot does not have trait Melancholic` | o capitão não tem o traço (também `crew`) |
 | `someone aboard has trait Pious or Blessed` | alguém a bordo tem, inclusive o capitão (sem nomear ninguém) |
+| `someone in the crew has trait Pious or Blessed` | igual, mas sem contar o capitão (nem crianças) |
 | `nobody aboard has trait Botanist` | ninguém a bordo tem |
 | `someone is wounded` | alguém a bordo está ferido |
 | `crew is the captain` / `crew is not the captain` | se o `{crew}` escolhido pelo traço é (ou não é) o capitão |
@@ -270,6 +272,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `romance {pilot} {crew}` / `marry {pilot} {crew}` | só a partir dos 18 e nunca entre parentes |
 | `everyone with trait Pious or Blessed mood +2` | todos a bordo com o traço |
 | `relation {pilot} everyone with trait Botanist -1` | relação do capitão com todos que têm o traço |
+| `relation {pilot} everyone without trait Gambler or Reckless -2` | relação do capitão com todos MENOS quem tem os traços |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | todos a bordo, MENOS quem tem um dos traços |
 | `everyone with trait Gambler on good terms with {crew} mood +2` | quem tem o traço e gosta de {crew} (relação acima de 0; `bad terms` = abaixo de 0) |
 | `everyone with trait Protective Parent and a child aboard mood -1` | quem tem o traço e um filho a bordo |

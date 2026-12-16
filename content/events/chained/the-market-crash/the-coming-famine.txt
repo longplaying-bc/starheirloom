@@ -1,0 +1,22 @@
+# The Coming Famine
+place: chained
+
+Food is already worth more than it was this morning. By tomorrow it'll be worth more than credits.
+
+* Sell 2 crates of supplies while the price is high
+  - supplies -2
+  - credits +150
+  - everyone with trait Noble or Economist mood -1
+  - relation {pilot} everyone with trait Noble or Economist +2
+  - everyone with trait Anarchist or Gentle or Glutton mood -1
+  - relation {pilot} everyone with trait Anarchist or Gentle or Glutton -1
+  - everyone with trait Light Eater mood +1
+  - everyone with trait Ruthless or Greedy mood +1
+  - relation {pilot} everyone with trait Ruthless or Greedy +1
+  success: A merchant pays three times the usual price and doesn't haggle.
+
+* Give 2 crates to the hungry
+  - supplies -2
+  - everyone without trait Ruthless or Greedy mood +2
+  - relation {pilot} everyone with trait Noble or Gentle +2
+  success: The crates are empty in minutes. A child waves at your ship as you leave.

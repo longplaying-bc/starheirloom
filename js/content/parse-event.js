@@ -5,7 +5,7 @@ import { parseEffect, ATTRIBUTES, attributeError } from './effects.js';
 import { key } from '../core/key.js';
 import { PRONOUN_FORMS } from '../rules/gender.js';
 
-const HEADERS = ['place', 'condition', 'weight', 'unique'];
+const HEADERS = ['place', 'condition', 'weight', 'unique', 'show'];
 // Records what an event refers to (traits, parts, enemies, events, memories) and on which line,
 // so the verifier can point at the exact line when a name doesn't exist.
 export function refsOf(obj) {
@@ -71,6 +71,10 @@ export function parseEvent(text, file) {
       const w = Number(value);
       if (!(w > 0)) err(l.number, `weight must be a positive number, got "${value}"`); else event.weight = w;
     } else if (name === 'unique') event.unique = /^(yes|true|sim)$/i.test(value);
+    else if (name === 'show') {
+      const n = Number(value.replace(/\s*options?$/i, ''));
+      if (!(n >= 1)) err(l.number, `show must be a number, e.g. "show: 3" (at most 3 of the trait options, each from a different person)`); else event.showMax = n;
+    }
   }
 
   // Body text until the first option.

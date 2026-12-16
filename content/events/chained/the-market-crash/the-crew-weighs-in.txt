@@ -1,0 +1,97 @@
+# The Crew Weighs In
+place: chained
+show: 3
+
+Everyone has a theory. Some of them are even good.
+
+* {crew} leans in: "It's just a trend. It'll bounce. Let me put money on it."
+  if: crew has trait Economist
+  if: crew is not the captain
+  success: {crew} is already pulling up charts. → event: the-economists-tip
+
+* {crew} overheard foreign analysts: too many ship parts, not enough buyers. Spares are dirt cheap today.
+  if: crew has trait Multilingual
+  if: crew is not the captain
+  if: credits >= 30
+  success: You buy three spares for the price of one.
+    - credits -30
+    - spares +3
+    - everyone with trait Multilingual or Greedy or Tinkerer or Obsessive or Silver Tongue mood +2
+    - relation {pilot} everyone with trait Multilingual or Greedy or Tinkerer or Obsessive or Silver Tongue +2
+
+* {crew} says it's a fuel crisis. Anyone selling fuel today names their price.
+  if: crew has trait Economist or Ex-Smuggler
+  if: crew is not the captain
+  if: fuel >= 3
+  success: You sell three units of fuel to a desperate freighter captain.
+    - fuel -3
+    - credits +120
+    - everyone with trait Economist or Ex-Smuggler or Greedy or Silver Tongue mood +2
+    - relation {pilot} everyone with trait Economist or Ex-Smuggler or Greedy or Silver Tongue +2
+
+* {crew} explains: the great trading houses have broken their alliances. Food prices will soar. Famine is coming.
+  if: crew has trait Noble or Economist or Academic
+  if: crew is not the captain
+  if: supplies >= 2
+  success: Outside, the queues at the food stalls are already growing. → event: the-coming-famine
+
+* {crew} raises a cup: "To hell with the market! Let's celebrate its fall!"
+  if: crew has trait Anarchist or Drunk
+  if: crew is not the captain
+  if: supplies >= 1
+  success: You throw a party in the cargo hold. Somebody sings. Somebody else regrets it tomorrow.
+    - supplies -1
+    - everyone without trait Economist mood +1
+    - relation {pilot} everyone with trait Anarchist or Drunk or Cheerful or Melancholic +1
+
+* {crew} says a crash like this means a recession is coming. Save everything you can.
+  if: crew has trait Academic or Bookworm
+  if: crew is not the captain
+  - everyone with trait Academic or Bookworm or Pious or Coward mood +2
+  - relation {pilot} everyone with trait Academic or Bookworm or Pious or Coward +2
+  random: You cut corners everywhere. It adds up to 15 credits.
+    - credits +15
+  random: The economist aboard finds savings nobody else would. 25 credits.
+    if: someone aboard has trait Economist
+    - credits +25
+  random: The tinkerer patches old parts instead of throwing them out. One more spare.
+    if: someone aboard has trait Tinkerer
+    - spares +1
+  random: You fly a little slower, a little smarter. One more unit of fuel left in the tank.
+    - fuel +1
+  random: Leftovers become meals. One more crate of supplies.
+    if: someone aboard has trait Cook or Protective Parent
+    - supplies +1
+  random: You skip the clinic and let the medic handle it. Someone's wound gets better.
+    if: someone aboard has trait Medic
+    if: someone is wounded
+    - heal someone wounded
+
+* {crew} grins: "Everyone in the financial district is staring at that screen. Nobody's watching their pockets."  [test: Tech 3]
+  if: crew has trait Klepto or Sticky Fingers or Ex-Convict or Instigator or Ruthless
+  if: crew is not the captain
+  tags: theft
+  - everyone with trait Gentle or Honest mood -2
+  - relation {pilot} everyone with trait Pious or Honest -2
+  - everyone with trait Klepto or Sticky Fingers or Ex-Convict or Instigator or Ruthless mood +1
+  - relation {pilot} everyone with trait Klepto or Sticky Fingers or Ex-Convict or Instigator or Ruthless +1
+  success: {crew} comes back with 50 credits and the look of someone who enjoyed it.
+    - credits +50
+    - everyone with trait Klepto or Sticky Fingers mood +2
+  failure: Somebody was watching their pockets. {crew} comes back bruised.
+    - {crew} wounded
+    - everyone with trait Pious mood +1
+
+* {crew} points at the bars: "Half the bankers here just got fired. Good place to find a new hand."
+  if: crew has trait Veteran or Ex-Military or Natural Leader
+  if: crew is not the captain
+  - everyone with trait Veteran or Ex-Military or Natural Leader or Gentle mood +1
+  success: You find one at the end of the bar, staring into an empty glass. → event: the-fired-banker
+
+* {crew} snorts: "The market's a scam anyway."
+  if: crew has trait Anarchist
+  if: crew is not the captain
+  success: {crew} looks at you, waiting for an answer. → event: the-anarchists-rant
+
+* "Thanks, everyone. We'll keep our heads down."
+  success: The theories keep flying long after you've left the café.

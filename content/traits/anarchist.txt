@@ -1,0 +1,7 @@
+# Anarchist
+clashes: Noble, Ex-Military
+when chosen: greed -2
+inheritable: no
+recruits: yes
+
+No gods, no masters, no docking fees.
