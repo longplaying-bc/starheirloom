@@ -313,6 +313,16 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 
 ---
 
+### O jogador vê o que é certo antes de escolher
+
+Embaixo de cada opção, o jogo mostra o que **com certeza** acontece:
+- custos (`−100 credits`), tempo (`2 days pass`), feridos e quem sai da tripulação;
+- 😊 quem vai gostar e 😠 quem não vai gostar. Isso vem dos efeitos de humor, da relação com o capitão e das reações dos traços às tags da opção, por exemplo "Ana (Gambler)".
+
+O que vem depois de um teste (`success:`/`failure:`) ou de um sorteio (`random:`) continua sendo surpresa.
+
+Ao escrever: coloque um efeito **acima** do `success:` quando o jogador deve pesar isso antes de escolher, e **embaixo** quando deve ser surpresa.
+
 ## 3. Traços
 
 ```

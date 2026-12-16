@@ -1,7 +1,7 @@
 import { el, button, art, percent } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar, whoPicker, whoChoice, checkSummary, messages } from './common.js';
-import { fillText, visibleOptions, chooseOption, startEvent, optionBindings, namedTesters } from '../rules/events.js';
+import { fillText, visibleOptions, chooseOption, startEvent, optionBindings, namedTesters, previewOption } from '../rules/events.js';
 import { predictChance } from '../rules/checks.js';
 import { startCombat } from '../rules/combat.js';
 
@@ -39,14 +39,17 @@ register('event', (data) => {
     const o = event.options[i];
     const ob = optionBindings(event, st, bindings, c, i);
     const text = fillText(o.text, st, ob);
+    const p = previewOption(st, c, event, bindings, i);
+    const parts = [...p.costs, p.likes.length ? `😊 ${p.likes.join(', ')}` : null, p.dislikes.length ? `😠 ${p.dislikes.join(', ')}` : null].filter(Boolean);
+    const preview = parts.length ? el('div', { class: 'preview' }, parts.join(' · ')) : null;
     if (!o.test) {
-      return el('div', { class: 'option' }, button(text, () => choose(i, null)));
+      return el('div', { class: 'option' }, button(text, () => choose(i, null)), preview);
     }
     const named = o.text.includes('{crew}') ? ob.crew : o.text.includes('{target}') ? ob.target : o.text.includes('{pilot}') ? st.pilotId : null;
     const picker = whoPicker(st, c, { ...o.test, tags: o.tags, help: o.help }, named, /\{(crew|pilot)\}/.test(o.text) ? namedTesters(event, st, bindings, c, i) : null);
     return el('div', { class: 'option' },
       button(`${text}  [${ATTR(o.test.attribute)} ${o.test.difficulty}]`, () => choose(i, picker.value)),
-      whoChoice(st, picker));
+      whoChoice(st, picker), preview);
   });
   function choose(index, whoId) {
     const res = act((r, s, cc) => chooseOption(r, s, cc, { event, bindings }, index, whoId));

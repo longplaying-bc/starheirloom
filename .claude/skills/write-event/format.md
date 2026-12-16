@@ -32,6 +32,13 @@ A man with a bionic eye blocks the ramp.    ← the story text (any length)
   success: He pockets it and leaves.        ← text shown after an option without a test
 ```
 
+**The player sees the sure things before choosing.** Under each option the game shows what
+surely happens: costs, time, wounds, who leaves, and who aboard will like or hate it (mood
+and relation with the captain, from effects and from trait reactions to the option's tags).
+Effects under a test's `success:`/`failure:` or under `random:` stay a surprise; so do the
+effects under `success:` of an option without a test only when it has `random:` blocks.
+Put an effect above `success:` when the player should weigh it; under it when it should surprise.
+
 Effects can also go under `success:` / `failure:` — indent them more than that line.
 Effects that happen either way go **above** `success:` / `failure:`:
 

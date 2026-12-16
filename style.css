@@ -22,6 +22,7 @@ input, select { font: inherit; background: var(--panel); color: var(--text); bor
 .box.warn { border-color: var(--bad); }
 .actions { margin: 12px 0; }
 .option { margin: 6px 0; }
+.option .preview { color: var(--dim); font-size: 13px; margin: 2px 0 8px 4px; }
 .who-label { color: var(--dim); }
 .messages, .applied, .log { color: var(--dim); padding-left: 18px; }
 .applied li { color: var(--accent); }

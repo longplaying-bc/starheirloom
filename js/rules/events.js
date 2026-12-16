@@ -223,6 +223,77 @@ export function destroyShip(state, cause = 'went down with the ship', random = n
   return `The escape pod fires. ${first(pilot.name)} drifts away alone, hurt, and is picked up days later by a scrap tug that sells ${pilot.gender === 'woman' ? 'her' : 'him'} ${theShip(state.ship.name)}`;
 }
 
+// Who an "everyone with trait X ... mood" effect touches.
+function groupMoodWho(state, e, whoId) {
+  const toward = e.terms && whoId(e.terms.who);
+  // "on good terms" = relation above 0, "on bad terms" = below 0, toward that person.
+  const onTerms = (c) => !e.terms || (c.id !== toward && (e.terms.good ? relationOf(state, c.id, toward) > 0 : relationOf(state, c.id, toward) < 0));
+  return aboard(state).filter((c) => c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without) && onTerms(c)
+    && (!e.childAboard || aboard(state).some((k) => k.parents?.includes(c.id))));
+}
+
+// What the player can see before choosing: what surely happens (costs, time, wounds...) and
+// who aboard will like or hate it. What a test or a random: outcome brings stays a surprise.
+export function previewOption(state, content, event, given, index) {
+  const option = event.options[index];
+  const b = optionBindings(event, state, given, content, index);
+  const whoId = (w) => (w === 'pilot' ? state.pilotId : b[w]);
+  const nameOf = (id) => (state.characters[id] ? first(state.characters[id].name) : null);
+  const sure = [...option.effects, ...(!option.test && !option.random?.length ? option.success?.effects ?? [] : [])];
+  const costs = [];
+  const mood = new Map();
+  const feel = (c, delta, reason) => {
+    if (!c || !delta) return;
+    const m = mood.get(c.id) ?? { delta: 0, reasons: new Map() };
+    m.delta += delta; if (reason) m.reasons.set(reason, (m.reasons.get(reason) ?? 0) + delta); mood.set(c.id, m);
+  };
+  const traitName = (c, traits) => content.traits[c.traits.find((t) => traits.includes(t))]?.name;
+  for (const e of sure) {
+    switch (e.type) {
+      case 'resource': costs.push(`${signed(e.delta)}${e.upTo ? ` to ${e.upTo}` : ''} ${e.resource}`); break;
+      case 'time': costs.push(e.days ? `${e.days} day${e.days === 1 ? ' passes' : 's pass'}` : e.weeks >= 4 ? `${Math.round(e.weeks / 4)} month(s) pass` : `${e.weeks} week(s) pass`); break;
+      case 'wound': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} is wounded`); break; }
+      case 'leave': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} leaves`); break; }
+      case 'die': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} dies`); break; }
+      case 'recruit': costs.push('someone joins the crew'); break;
+      case 'stat': if (e.field === 'mood') feel(state.characters[whoId(e.who)], e.delta); break;
+      case 'everyoneMood': for (const c of aboard(state)) feel(c, e.delta); break;
+      case 'groupMood': for (const c of groupMoodWho(state, e, whoId)) feel(c, e.delta, e.without ? null : traitName(c, e.traits)); break;
+      // How people feel about the captain counts too.
+      case 'groupRelation': if (whoId(e.who) === state.pilotId) for (const c of aboard(state)) {
+        if (c.id !== state.pilotId && c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without)) feel(c, e.delta, e.without ? null : traitName(c, e.traits));
+      } break;
+      case 'relation': {
+        const [a, z] = [whoId(e.a), whoId(e.b)];
+        if (a !== z && (a === state.pilotId || z === state.pilotId)) feel(state.characters[a === state.pilotId ? z : a], e.delta);
+        break;
+      }
+      default: break;
+    }
+  }
+  // The same reactions chooseOption applies (traitReactions).
+  const chosen = new Set(option.tags ?? []);
+  const offered = new Set(visibleOptions(event, state, given, content).filter((i) => i !== index).flatMap((i) => event.options[i].tags ?? []));
+  for (const c of aboard(state)) {
+    for (const t of c.traits) {
+      const s = content.traits[t];
+      const d = (s?.reactions ?? []).reduce((sum, r) => sum + (r.when === 'chosen' ? (chosen.has(r.tag) ? r.delta : 0) : (offered.has(r.tag) && !chosen.has(r.tag) ? r.delta : 0)), 0);
+      feel(c, d, s?.name);
+    }
+  }
+  // Only the traits that pull the way the person ends up feeling.
+  const label = (id, m) => {
+    const why = [...m.reasons].filter(([, d]) => Math.sign(d) === Math.sign(m.delta)).map(([r]) => r);
+    return `${nameOf(id)}${why.length ? ` (${why.join(', ')})` : ''}`;
+  };
+  const people = [...mood];
+  return {
+    costs,
+    likes: people.filter(([, m]) => m.delta > 0).map(([id, m]) => label(id, m)),
+    dislikes: people.filter(([, m]) => m.delta < 0).map(([id, m]) => label(id, m)),
+  };
+}
+
 export function applyEffect(random, state, content, e, bindings, source = 'an event') {
   const whoId = (w) => (w === 'pilot' ? state.pilotId : bindings[w]);
   const person = (w) => state.characters[whoId(w)];
@@ -303,11 +374,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     }
     case 'breakPart': { if (!state.ship) return null; const n = breakPart(random, state.ship, content); return n ? `${n} breaks` : null; }
     case 'groupMood': {
-      const toward = e.terms && whoId(e.terms.who);
-      // "on good terms" = relation above 0, "on bad terms" = below 0, toward that person.
-      const onTerms = (c) => !e.terms || (c.id !== toward && (e.terms.good ? relationOf(state, c.id, toward) > 0 : relationOf(state, c.id, toward) < 0));
-      const who = aboard(state).filter((c) => c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without) && onTerms(c)
-        && (!e.childAboard || aboard(state).some((k) => k.parents?.includes(c.id))));
+      const who = groupMoodWho(state, e, whoId);
       for (const c of who) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
       return who.length ? `${who.map((c) => first(c.name)).join(', ')}: mood ${signed(e.delta)}` : null;
     }
