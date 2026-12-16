@@ -10,6 +10,13 @@ function modifiersFor(state, content, { whoId, attribute, action, tags = [], hel
     const sheet = content.traits[t];
     for (const b of sheet?.bonuses ?? []) if (applies(b)) mods.push({ source: `${who.name} (${sheet.name})`, value: b.value });
   }
+  // "ship bonus:" traits (Strategist) help everyone aboard, themselves included.
+  if (who.whereabouts === 'ship') {
+    for (const c of [state.characters[state.pilotId], ...state.crew.map((id) => state.characters[id])]) {
+      if (!c || c.died || c.whereabouts !== 'ship') continue;
+      for (const t of c.traits) for (const b of content.traits[t]?.shipBonuses ?? []) if (applies(b)) mods.push({ source: `${c.name} (${content.traits[t].name})`, value: b.value });
+    }
+  }
   if (state.ship && who.whereabouts === 'ship') {
     for (const item of Object.values(state.ship.slots)) {
       if (!item || item.broken) continue;

@@ -1,0 +1,8 @@
+# Instigator
+instigator: yes
+when chosen: violent +2
+clashes: Peacemaker
+inheritable: no
+recruits: yes
+
+Never starts a fight. Just mentions, casually, what someone said about someone else.

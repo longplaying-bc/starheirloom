@@ -352,6 +352,9 @@ Tudo o que um traço pode ter:
 | `better prices: 10` | preços 10% melhores com ele a bordo |
 | `leader: yes` | todo mês, duas pessoas a bordo ficam mais próximas |
 | `medic: yes` | descansar sempre cura; feridos melhoram sozinhos |
+| `interest: 2` | os créditos rendem 2% ao mês com ele a bordo |
+| `ship bonus: toughness +1 on shoot` | bônus para todo mundo a bordo, ele incluído |
+| `instigator: yes` | todo mês, duas pessoas a bordo se desentendem (−1 relação) |
 
 **Corpo e família**
 

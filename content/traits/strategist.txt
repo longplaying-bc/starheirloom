@@ -1,0 +1,7 @@
+# Strategist
+ship bonus: toughness +1 on shoot
+when chosen: careful +2
+inheritable: no
+recruits: yes
+
+Has a plan. Has a plan for when the plan fails. Has a diagram.

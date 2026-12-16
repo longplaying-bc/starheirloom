@@ -101,6 +101,14 @@ function monthTick(random, state, content, messages) {
     // A medic aboard: the wounded may get better on their own.
     if (c.wounded && people.some((m) => m !== c && hasPower(m, content, 'medic')) && random.chance(0.25)) c.wounded = false;
   }
+  // An economist aboard makes the credits grow a little every month (the best one counts).
+  const interest = Math.max(0, ...people.map((c) => maxPower(c, content, 'interest')));
+  if (interest && state.resources) state.resources.credits += Math.floor(state.resources.credits * interest / 100);
+  // An instigator sets two people aboard against each other every month.
+  if (people.length > 1 && people.some((c) => hasPower(c, content, 'instigator'))) {
+    const [a, b] = random.shuffle(people);
+    adjustRelation(state, a.id, b.id, -1);
+  }
   // A natural leader brings two people aboard a little closer every month.
   if (people.length > 1 && people.some((c) => hasPower(c, content, 'leader'))) {
     const [a, b] = random.shuffle(people);

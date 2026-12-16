@@ -93,3 +93,27 @@ test('the superstitious cheer when someone else passes a test, and fret when it 
   chooseOption(fixedRandom(-2), st, content, { event: hard, bindings: {} }, 0, pilot.id);
   assert.equal(kara.mood, 5);
 });
+
+test('economist, strategist, instigator powers', async () => {
+  const { rollCheck } = await import('../js/rules/checks.js');
+  const eco = sheet('# Economist\ninterest: 2\n\nx');
+  const strat = sheet('# Strategist\nship bonus: toughness +1 on shoot\n\nx');
+  const inst = sheet('# Instigator\ninstigator: yes\n\nx');
+  assert.equal(eco.interest, 2);
+  assert.deepEqual(strat.shipBonuses, [{ attribute: 'toughness', value: 1, action: 'shoot' }]);
+  assert.equal(inst.instigator, true);
+  const c2 = { ...content, traits: { ...traits, economist: eco, strategist: strat, instigator: inst } };
+  // economist: credits grow 2% a month
+  let s = testState(c2, { traits: ['economist'], resources: { credits: 500 } }); s.characters[s.pilotId].traits = [];
+  passTime(fixedRandom(), s, c2, 4);
+  assert.equal(s.resources.credits, 510);
+  // strategist: everyone aboard shoots better, not other actions
+  s = testState(c2, { traits: ['strategist'] }); s.characters[s.pilotId].traits = [];
+  const shoot = rollCheck(fixedRandom(), s, c2, { whoId: s.pilotId, attribute: 'toughness', difficulty: 3, action: 'shoot' }).modifiers;
+  assert.ok(shoot.some((m) => m.value === 1 && /Strategist/.test(m.source)));
+  assert.ok(!rollCheck(fixedRandom(), s, c2, { whoId: s.pilotId, attribute: 'toughness', difficulty: 3, action: 'any' }).modifiers.some((m) => /Strategist/.test(m.source)));
+  // instigator: two people aboard drift apart every month
+  s = testState(c2, { traits: ['instigator'] }); s.characters[s.pilotId].traits = [];
+  passTime(fixedRandom(), s, c2, 4);
+  assert.equal(s.characters[s.crew[0]].relations[s.pilotId], -1);
+});

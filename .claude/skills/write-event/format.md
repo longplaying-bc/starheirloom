@@ -274,6 +274,9 @@ sickly: 4                        ← % chance a month of falling ill (wounded)
 lifespan: +10                    ← old age comes 10 years later (−10: sooner)
 fertility: 3                     ← married couples with this have children 3× as often
 superstitious: yes               ← mood +1 / −1 when someone else passes / fails a test in an event
+interest: 2                      ← with this person aboard, credits grow 2% a month
+ship bonus: toughness +1 on shoot ← like bonus:, but for everyone aboard (themselves included)
+instigator: yes                  ← every month two people aboard get −1 relation
 
 Talks to the cannons. The cannons seem to listen.
 ```

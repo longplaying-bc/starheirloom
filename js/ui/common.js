@@ -81,6 +81,9 @@ export function traitItem(content, id) {
     t.sickly ? `${t.sickly}% chance a month of falling ill` : null,
     t.lifespan ? `old age comes ${Math.abs(t.lifespan)} years ${t.lifespan > 0 ? 'later' : 'sooner'}` : null,
     t.fertility && t.fertility !== 1 ? `children come ${t.fertility}× as often` : null,
+    t.interest ? `credits grow ${t.interest}% a month while aboard` : null,
+    ...(t.shipBonuses ?? []).map((b) => `everyone aboard: ${b.attribute} ${b.value > 0 ? '+' : ''}${b.value}${b.action !== 'any' ? ` on ${b.action}` : ''}`),
+    t.instigator ? 'sets two people against each other every month' : null,
     t.superstitious ? "mood +1 / −1 when someone else's test succeeds / fails" : null,
   ].filter(Boolean);
   return el('li', { title: [t.description, bonuses.join(', '), ...powers].filter(Boolean).join('\n') }, t.name);

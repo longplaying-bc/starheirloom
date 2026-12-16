@@ -1,0 +1,7 @@
+# Economist
+interest: 2
+likes: Academic
+inheritable: no
+recruits: yes
+
+Keeps the ship's books in three currencies, and has opinions about all of them.
