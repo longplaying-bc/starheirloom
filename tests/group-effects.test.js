@@ -73,7 +73,7 @@ test('place: chained events only come through → event:', () => {
   assert.ok(startEvent(fixedRandom(), st, content, 'next'));
 });
 
-test('help: someone else aboard with the trait adds to the test', async () => {
+test('help: anyone aboard with the trait, the tester included, adds to the test', async () => {
   const { rollCheck } = await import('../js/rules/checks.js');
   const SRC = '# D\nplace: asteroids\n\nx\n\n* Dig  [test: Tech 3]\n  help: Botanist +1\n  success: ok\n  failure: no\n';
   const { event, errors } = parseEvent(SRC, 'asteroids/d.txt');
@@ -84,7 +84,8 @@ test('help: someone else aboard with the trait adds to the test', async () => {
   assert.ok(!rollCheck(fixedRandom(), st, base, args(pilot.id)).modifiers.some((m) => /helps/.test(m.source)));
   kara.traits = ['botanist'];
   assert.ok(rollCheck(fixedRandom(), st, base, args(pilot.id)).modifiers.some((m) => m.value === 1 && /helps/.test(m.source)));
-  assert.ok(!rollCheck(fixedRandom(), st, base, args(kara.id)).modifiers.some((m) => /helps/.test(m.source)), 'no helping yourself');
+  assert.ok(rollCheck(fixedRandom(), st, base, args(kara.id)).modifiers.some((m) => m.value === 1 && /Botanist/.test(m.source)), 'the tester counts too');
+  assert.equal(rollCheck(fixedRandom(), st, base, args(kara.id)).modifiers.filter((m) => /Botanist/.test(m.source)).length, 1, 'only once');
   const res = chooseOption(fixedRandom(), st, base, { event, bindings: {} }, 0, pilot.id);
   assert.ok(res.check.modifiers.some((m) => /helps/.test(m.source)));
 });
@@ -120,4 +121,47 @@ test('everyone with a trait on good / bad terms with someone', () => {
   const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Bet\n  - everyone with trait Gambler on good terms with {crew} mood +2\n  - everyone with trait Gambler on bad terms with {crew} mood -2\n', 'asteroids/x.txt').event;
   chooseOption(fixedRandom(), st, c, { event: ev, bindings: { crew: kara.id } }, 0);
   assert.equal(fan.mood, 7); assert.equal(foe.mood, 3); assert.equal(meh.mood, 5);
+});
+
+test('a resource can change by a rolled amount', () => {
+  assert.deepEqual(parseEffect('fuel +1 to 3'), { type: 'resource', resource: 'fuel', delta: 1, upTo: 3 });
+  const { st } = setup();
+  const before = st.resources.fuel;
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Fill up\n  - fuel +1 to 3\n', 'asteroids/x.txt').event;
+  const r = { ...fixedRandom(), int: (a, b) => b };
+  chooseOption(r, st, base, { event: ev, bindings: {} }, 0);
+  assert.equal(st.resources.fuel, before + 3);
+});
+test('recruit with details: age, attribute, trait, gender, relation with everyone, mood', () => {
+  assert.deepEqual(parseEffect('recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2'),
+    { type: 'recruit', gender: 'man', age: [26, 50], attributes: { tech: 4 }, traits: ['bad_leg'], relation: 3, mood: 2 });
+  assert.deepEqual(parseEffect('recruit with trait Gambler'), { type: 'recruit', trait: 'gambler' });
+  assert.ok(parseEffect('recruit, height 3').error);
+  const T2 = { ...traits, 'bad_leg': { ...T('bad_leg', 'Bad Leg'), inheritable: false } };
+  const c = { ...base, traits: T2 };
+  const { st, pilot, kara } = setup(c);
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Hire\n  - recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2\n', 'asteroids/x.txt').event;
+  chooseOption(fixedRandom(), st, c, { event: ev, bindings: {} }, 0);
+  const n = st.characters[st.crew[st.crew.length - 1]];
+  assert.notEqual(n.id, kara.id);
+  assert.equal(n.attributes.tech, 4); assert.ok(n.traits.includes('bad_leg')); assert.equal(n.gender, 'man');
+  assert.equal(st.date.year - n.born.year >= 25, true);
+  assert.equal(n.mood, 2); assert.equal(n.relations[pilot.id], 3); assert.equal(kara.relations[n.id], 3);
+});
+test('an option that names {crew}: whoever tries it becomes {crew}, among those who fit its if:', async () => {
+  const { namedTesters } = await import('../js/rules/events.js');
+  const T2 = { ...traits, gunner: T('gunner', 'Gunner') };
+  const c = { ...base, traits: T2 };
+  const { st, pilot, kara, add } = setup(c);
+  const g = add('gun', ['gunner']);
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* {crew} shoots  [test: Toughness 2]\n  if: crew has trait Gunner\n  success: ok\n    - {crew} mood +1\n  failure: no\n    - {crew} mood +1\n\n* {crew} pushes  [test: Toughness 2]\n  - {crew} wounded\n  success: ok\n  failure: no\n', 'asteroids/x.txt').event;
+  const b = { crew: kara.id, crewRandom: true };
+  assert.deepEqual(namedTesters(ev, st, b, c, 0).map((p) => p.id), [g.id]);
+  pilot.traits = ['gunner'];
+  assert.deepEqual(namedTesters(ev, st, b, c, 0).map((p) => p.id).sort(), [pilot.id, g.id].sort());
+  assert.equal(namedTesters(ev, st, b, c, 1).length, 3);
+  const res = chooseOption(fixedRandom(), st, c, { event: ev, bindings: b }, 1, pilot.id);
+  assert.equal(pilot.wounded, true); assert.equal(kara.wounded, false); assert.equal(res.bindings.crew, pilot.id);
+  const fixed = { crew: kara.id };
+  assert.deepEqual(namedTesters(ev, st, fixed, c, 1).map((p) => p.id), [kara.id], 'a chosen {crew} (an interaction) stays');
 });

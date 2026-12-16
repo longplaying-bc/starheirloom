@@ -1,0 +1,20 @@
+# The Blast Frees Him
+place: chained
+
+The dust drifts away in slow, glittering clouds.
+
+* Check on him
+  random: "That," he says, shaking, "was completely insane. Thank you." He pays you anyway.
+    - credits +50
+  random: He comes up laughing. "Do it again! No. Don't. But wow." He gives you a spare part off his wrecked rig.
+    if: someone aboard has trait Cheerful or Pyromaniac
+    - everyone with trait Cheerful or Pyromaniac mood +1
+    - relation {pilot} everyone with trait Cheerful or Pyromaniac +1
+    - spares +1
+  random: He's bleeding from a dozen tiny cuts, but he's alive. He finds a few credits in a pocket and doesn't make eye contact.
+    if: someone aboard has trait Reckless
+    - credits +10
+  random: The rock burst harder than planned. Fragments rattled against your hull, but he's free, and grateful.
+    - hull -1
+    - credits +70
+  random: He's free. Then he sees what the blast did to his ship. → event: the-bitter-miner

@@ -25,6 +25,7 @@ const rules = [
   [/^heal someone wounded$/i, () => ({ type: 'healOne' })],
   [new RegExp(`^${WHO}\\s+(${Object.keys(OLD_ATTRIBUTES).join('|')})\\s+${N}$`, 'i'), (m) => ({ error: attributeError(m[2]) })],
   [new RegExp(`^${WHO}\\s+loyalty\\s+${N}$`, 'i'), (m) => ({ error: `loyalty is gone — write relation {${m[1].toLowerCase()}} {pilot} ${m[2]}` })],
+  [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}\\s+to\\s+(\\d+)$`, 'i'), (m) => (Number(m[3]) > Number(m[2]) ? { type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]), upTo: Number(m[3]) } : { error: `"${m[2]} to ${m[3]}": the second number must be bigger` })],
   [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]) })],
   [new RegExp(`^${WHO}\\s+(${STATS.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'stat', who: m[1].toLowerCase(), field: m[2].toLowerCase(), delta: Number(m[3]) })],
   [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+"?([^"]+)"?$`, 'i'), (m) => ({ type: 'trait', who: m[1].toLowerCase(), trait: key(m[3]), gain: m[2].toLowerCase() === 'gains' })],
@@ -47,6 +48,7 @@ const rules = [
   [/^chronicle:\s*(.+)$/i, (m) => ({ type: 'chronicle', text: m[1].trim() })],
   [/^recruit with trait\s+"?([^"]+)"?$/i, (m) => ({ type: 'recruit', trait: key(m[1]) })],
   [/^recruit$/i, () => ({ type: 'recruit' })],
+  [/^recruit(?:\s+a\s+(man|woman)|\s+someone\s+(nonbinary))?\s*(,.*)?$/i, (m) => recruitDetails(m)],
   [/^gain part\s+"?([^"]+)"?$/i, (m) => ({ type: 'gainPart', part: key(m[1]) })],
   [/^break random part$/i, () => ({ type: 'breakPart' })],
   [/^time\s+\+?(\d+)\s+days?$/i, (m) => ({ type: 'time', days: Number(m[1]) })],
@@ -63,4 +65,21 @@ export function parseEffect(phrase) {
     if (m) return build(m);
   }
   return { error: `didn't understand the effect "${p}"` };
+}
+
+// "recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2"
+function recruitDetails(m) {
+  const e = { type: 'recruit' };
+  const g = (m[1] ?? m[2])?.toLowerCase();
+  if (g) e.gender = g;
+  for (const part of (m[3] ?? '').split(',').map((s) => s.trim()).filter(Boolean)) {
+    let p;
+    if ((p = part.match(/^age\s+(\d+)\s*-\s*(\d+)$/i))) e.age = [Number(p[1]), Number(p[2])];
+    else if ((p = part.match(new RegExp(`^(${ATTRIBUTES.join('|')})\\s+([1-5])$`, 'i')))) e.attributes = { ...e.attributes, [p[1].toLowerCase()]: Number(p[2]) };
+    else if ((p = part.match(/^trait\s+"?([^"]+)"?$/i))) e.traits = [...(e.traits ?? []), key(p[1])];
+    else if ((p = part.match(/^relation everyone\s+([+-]\d+)$/i))) e.relation = Number(p[1]);
+    else if ((p = part.match(/^mood\s+(\d+)$/i))) e.mood = Math.min(10, Number(p[1]));
+    else return { error: `didn't understand "${part}" in recruit (use: a man / a woman, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2)` };
+  }
+  return e;
 }

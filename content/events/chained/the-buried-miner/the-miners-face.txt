@@ -1,0 +1,9 @@
+# The Miner's Face
+place: chained
+
+Everyone looks away. {pilot} doesn't make it in time.
+
+* {pilot} tries to put it out of mind  [test: Toughness 2]
+  success: It's there at night, sometimes. But only sometimes.
+  failure: Every time {pilot} closes {pilot:his} eyes, there it is again.
+    - {pilot} gains trait "Nightmares"

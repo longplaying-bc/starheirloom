@@ -1,0 +1,11 @@
+# The Bitter Miner
+place: chained
+
+His little ship is in pieces, scattered across the rock by your blast. He stares at it for a long time. "You blew up my rock, my ship, and most of my hearing. The least you owe me is a bunk."
+
+* Give him a bunk
+  - recruit a man, age 26-50, tech 4, relation everyone -3, mood 2
+  success: He moves in without a thank-you. He doesn't plan on ever saying one.
+
+* "We saved your life. That's what we owe you."
+  success: He spits on the rock. The beacon blinks on behind you as you leave.

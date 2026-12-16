@@ -149,6 +149,18 @@ export function testers(state, content, namedId = null) {
   return aboard(state).filter((c) => ageOf(c, state.date) >= 16 || c.id === state.pilotId);
 }
 
+// An option whose text names {crew} ("{crew} shoots it"): whoever tries it is {crew}. When {crew}
+// was picked at random, anyone who fits the option's if: lines may step up; otherwise only {crew}.
+export function namedTesters(event, state, bindings, content, index) {
+  const option = event.options[index];
+  if (option.text.includes('{pilot}') && !option.text.includes('{crew}')) return [state.characters[state.pilotId]];
+  if (!option.text.includes('{crew}')) return testers(state, content);
+  const b = optionBindings(event, state, bindings, content, index);
+  if (!bindings.crewRandom) return testers(state, content, b.crew).filter((c) => c.id === b.crew);
+  return testers(state, content).filter((c) => c.id !== b.target
+    && option.showIf.every((cond) => evaluate(cond, { state, bindings: { ...b, crew: c.id }, content }).ok));
+}
+
 export function bestFor(state, content, attribute, action = 'any', difficulty = 0, tags = [], help = []) {
   const people = testers(state, content);
   let best = people[0];
@@ -201,7 +213,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
         state.ship.hull = Math.max(0, Math.min(state.ship.hullMax, state.ship.hull + e.delta));
         if (state.ship.hull === 0) { const pod = destroyShip(state, undefined, random, content); return pod ? `The ship breaks apart! ${pod}` : 'The ship breaks apart!'; }
       } else {
-        state.resources[e.resource] = Math.max(0, state.resources[e.resource] + e.delta);
+        state.resources[e.resource] = Math.max(0, state.resources[e.resource] + (e.upTo ? random.int(e.delta, e.upTo) : e.delta));
       }
       return `${signed(e.delta)} ${e.resource}`;
     }
@@ -252,10 +264,16 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     case 'recruit': {
       if (!state.ship) return null;
       const berths = shipStats(state.ship, content).berths;
-      const c = createCharacter(random, content, { age: random.int(18, 45) }, state.date);
+      const [lo, hi] = e.age ?? [18, 45];
+      const c = createCharacter(random, content, { age: random.int(lo, hi), gender: e.gender }, state.date);
       if (e.trait && !c.traits.includes(e.trait)) c.traits[0] = e.trait;
+      for (const t of e.traits ?? []) if (!c.traits.includes(t)) c.traits.push(t);
+      Object.assign(c.attributes, e.attributes ?? {});
+      if (e.mood != null) c.mood = e.mood;
       if (aboardCrew(state).length >= berths) return `No berth free for ${c.name}`;
+      const everyone = aboard(state);
       state.characters[c.id] = c; state.crew.push(c.id);
+      if (e.relation) for (const o of everyone) adjustRelation(state, c.id, o.id, e.relation);
       return `${c.name} joins the crew`;
     }
     case 'gainPart': {
@@ -320,7 +338,9 @@ function traitReactions(state, content, event, bindings, index) {
 
 export function chooseOption(random, state, content, { event, bindings: given }, index, whoId = null) {
   const option = event.options[index];
-  const bindings = optionBindings(event, state, given, content, index);
+  let bindings = optionBindings(event, state, given, content, index);
+  if (option.test && whoId && option.text.includes('{crew}') && whoId !== bindings.crew
+    && namedTesters(event, state, given, content, index).some((c) => c.id === whoId)) bindings = { ...bindings, crew: whoId };
   const applied = traitReactions(state, content, event, bindings, index);
   let next = null, text = '', check = null;
   const run = (effects, b = bindings) => {
@@ -334,7 +354,8 @@ export function chooseOption(random, state, content, { event, bindings: given },
   if (option.test) {
     const tags = option.tags ?? [];
     const help = option.help ?? [];
-    const who = whoId ?? bestFor(state, content, option.test.attribute, 'any', option.test.difficulty, tags, help);
+    const named = option.text.includes('{crew}') ? bindings.crew : option.text.includes('{pilot}') ? state.pilotId : null;
+    const who = whoId ?? (named || bestFor(state, content, option.test.attribute, 'any', option.test.difficulty, tags, help));
     check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any', tags, help }), whoId: who };
   }
   run(option.effects);

@@ -1,0 +1,47 @@
+# Still Stuck
+place: chained
+
+The slab settles back with a crunch. The miner's breathing is getting shallow. "Okay. Okay. Plan B?"
+
+* {crew} throws everything into one more heave  [test: Toughness 4]
+  if: crew has trait Hothead or Reckless
+  tags: risky
+  success: Something in the stone gives before {crew} does. → event: the-miner-is-free
+  failure: The slab doesn't care how angry {crew} is. → event: the-rescue-fails
+
+* Lever the slab off with a tool  [test: Tech 3]
+  tags: tinker
+  help: Academic or Tinkerer +1
+  success: Leverage, angles, one good push. Physics wins. → event: the-miner-is-free
+  failure: The bar bends. The slab doesn't. → event: the-rescue-fails
+
+* {crew} shoots the slab apart  [test: Toughness 3]
+  if: crew has trait Gunner or Pyromaniac
+  tags: shoot, fire
+  success: One clean shot, right along the crack. → event: the-miner-is-free
+  failure: The shot hits stone, and the stone hits back. → event: the-rescue-fails
+
+* {crew} pushes far past the point of sense  [test: Toughness 2]
+  tags: kind
+  - {crew} wounded
+  success: Something tears in {crew}'s shoulder, but the slab comes up. → event: the-miner-is-free
+  failure: Something tears in {crew}'s shoulder, and the slab doesn't move an inch. → event: the-rescue-fails
+
+* Chain the slab to the ship and pull  [test: Piloting 2]
+  if: nobody aboard has trait Ex-Smuggler
+  tags: risky
+  help: Daredevil Pilot +1
+  - hull -1
+  success: The chain screams, the hull groans, the slab rolls away. → event: the-miner-is-free
+  failure: The chain snaps and whips across the rock. → event: the-rescue-fails
+
+* Chain the slab to the ship, smuggler style  [test: Piloting 2]
+  if: someone aboard has trait Ex-Smuggler
+  help: Daredevil Pilot +1
+  success: An old smuggler's trick: never pull with the hull. The slab rolls away without a scratch on the ship. → event: the-miner-is-free
+  failure: The trick works. The slab still doesn't. → event: the-rescue-fails
+
+* Give up
+  - everyone mood -2
+  - relation {pilot} everyone with trait Coward or Grump +2
+  success: You tell him you're sorry. He tells you he understands. The beacon goes quiet before you're back aboard.

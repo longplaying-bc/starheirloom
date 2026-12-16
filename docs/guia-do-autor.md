@@ -101,7 +101,9 @@ As habilidades vão de 1 a 5:
 
 O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de −2 a +2. O jogador escolhe quem faz o teste.
 
-**Ajuda de quem está a bordo:** numa opção com teste, `help: Botanist +1` dá +1 ao teste se outra pessoa a bordo (não quem faz o teste) tiver o traço.
+**Ajuda de quem está a bordo:** numa opção com teste, `help: Botanist +1` dá +1 ao teste se alguém a bordo tiver o traço, inclusive quem faz o teste.
+
+**Quem tenta:** se o texto da opção cita `{crew}` ("{crew} shoots the slab"), é essa pessoa quem faz o teste. Quando `{crew}` foi sorteado, o jogador pode escolher outra pessoa que cumpra os `if:` da opção (por exemplo, qualquer Gunner a bordo, inclusive o capitão), e ela passa a ser o `{crew}` do resultado. Se a opção cita só `{pilot}`, quem tenta é sempre o capitão.
 
 **Com sorteio** ("chance de A, ou B, ou C"):
 ```
@@ -242,6 +244,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | Efeito | Significa |
 |---|---|
 | `credits -300`, `fuel +1`, `supplies +2`, `spares +1`, `cargo +1` | |
+| `fuel +1 to 3` | quantidade sorteada, entre o primeiro e o segundo número |
 | `hull -2` | dano na nave; casco 0 destrói a nave |
 
 **Pessoas**
@@ -254,6 +257,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `{crew} wounded` / `{crew} dies` | |
 | `{crew} leaves` | sai da tripulação e fica na parada |
 | `recruit` / `recruit with trait Medic` | alguém novo entra na tripulação |
+| `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2` | recruta com detalhes; cada parte é opcional (`a woman`, `someone nonbinary`; qualquer atributo de 1 a 5) |
 
 **Relações e todos a bordo**
 

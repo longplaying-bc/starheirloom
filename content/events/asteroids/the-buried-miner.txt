@@ -1,0 +1,35 @@
+# The Buried Miner
+place: asteroids
+
+A distress beacon blinks on a rock barely bigger than your ship. Under a slab of collapsed stone, a man waves one free arm. "Oh, thank the stars."
+
+* Dig him out by hand, slowly  [test: Toughness 3]
+  tags: careful, kind
+  help: Athlete +1
+  - time +2 days
+  success: Stone by stone, the slab gives way. → event: the-miner-is-free
+  failure: The slab shifts, then settles back down. Harder. → event: still-stuck
+
+* "Rescue isn't free. What's it worth to you?"
+  if: pilot does not have trait Gentle
+  tags: greed
+  - relation {pilot} everyone with trait Gentle -1
+  - time +3 days
+  random: He pays. Every last credit he had on him, and a look you will remember. Once he's free, he walks off without a word.
+    - credits +150
+  random: "Then I'll rot here, vulture. At least the rock has manners." He turns his face away and won't say another word.
+    - everyone mood -2
+
+* Shoot the rock off him  [test: Toughness 3]
+  tags: shoot, risky, violent, fire
+  - everyone with trait Gunner mood +1
+  - everyone with trait Strategist mood -1
+  success: The slab cracks in two and the miner rolls free. → event: the-blast-frees-him
+  failure: Wrong angle. Wrong charge. Wrong everything. → event: the-blast-goes-wrong
+
+* Leave him to the rock
+  tags: careful, cruel
+  - everyone mood -1
+  - everyone with trait Survivor's Guilt mood -2
+  success: His beacon keeps blinking behind you for a long, long time.
+    - remember: left_the_miner

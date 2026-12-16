@@ -1,0 +1,17 @@
+# The Miner Is Free
+place: chained
+
+He lies on his back on the rock, laughing at the stars. Alive.
+
+* Help him up
+  - everyone mood +2
+  random: "I owe you my life. It's not much, but take it." He presses a pouch of credits into {pilot}'s hand.
+    - credits +80
+  random: "My ship's scrap and I've got nowhere to be. Got room for one more?" → event: the-miner-asks-to-join
+  random: "I've got nothing left but fuel. Take what's in the reserve."
+    - fuel +1 to 3
+  random: "Won't be needing this anymore." He hands over an old, perfectly good spare part.
+    - spares +1
+  random: He squints at {crew}. "Wait. You're {crew}? THE {crew}?" He insists {crew:he} sign his leg. The broken one.
+    if: crew has trait Famous
+    - everyone with trait Famous mood +3

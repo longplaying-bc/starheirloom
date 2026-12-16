@@ -66,9 +66,14 @@ it, that option's `{crew}` is someone who does (maybe the captain; then `relatio
 An event whose `{crew}` only appears in such options can also happen to a captain sailing alone. So several such options can show up together, each with its own
 person. The one clicked in a `place: crew` event (or the thief, the deserter...) is never swapped.
 
-**Help.** `help: Botanist +1` under an option with a test: if someone aboard other than the one
-taking the test has the trait, the test gets +1 (shown as "Ana (Botanist) helps"). Several traits:
-`help: Medic or Botanist +1`.
+**Help.** `help: Botanist +1` under an option with a test: if anyone aboard has the trait (the one
+taking the test included), the test gets +1, once (shown as "Ana (Botanist)" or "Ana (Botanist) helps").
+Several traits: `help: Medic or Botanist +1`.
+
+**Who tries it.** An option whose text names `{crew}` ("{crew} shoots the slab") is tried by `{crew}`.
+When `{crew}` was picked at random, the player may pick anyone else who fits the option's `if:` lines
+(e.g. any Gunner aboard, captain included), and that person becomes `{crew}` for the result. An option
+that names only `{pilot}` is always tried by the captain.
 
 ### Tags: options that go with or against a trait
 Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
@@ -226,6 +231,7 @@ interactions, so the option never shows up for them at all.
 | Write | Meaning |
 |---|---|
 | `credits -300` | also `fuel`, `supplies`, `spares`, `cargo`, `hull` (hull 0 destroys the ship!) |
+| `fuel +1 to 3` | a rolled amount, from the first number to the second |
 | `{crew} mood +2` | also an attribute (`{pilot} charm +1`) |
 | `{crew} gains trait "Resentful"` / `{crew} loses trait "Resentful"` | |
 | `{crew} wounded` / `{crew} dies` | |
@@ -238,6 +244,7 @@ interactions, so the option never shows up for them at all.
 | `clue` | the player finds the next clue toward the treasure |
 | `chronicle: Paid an old debt.` | a line for this life's chronicle |
 | `recruit` / `recruit with trait Gambler` | a new crew member joins (if there's a berth) |
+| `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2` | a recruit with details; every part is optional (`a woman`, `someone nonbinary`; any attribute 1–5) |
 | `gain part Old Cannon` / `break random part` | |
 | `time +2 months` / `time +3 weeks` / `time +2 days` | days add up into weeks and months like travel does |
 | `everyone mood +1` | everyone aboard (0..10) |

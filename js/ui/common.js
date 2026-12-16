@@ -47,8 +47,8 @@ export function nav() {
 
 // A <select> of adults aboard, showing each person's chance; defaults to the best.
 // `preferred` (e.g. the {crew} an option names) is selected instead of the best when given.
-export function whoPicker(state, content, { attribute, difficulty, action = 'any', tags = [], help = [] }, preferred = null) {
-  const people = testers(state, content, preferred);
+export function whoPicker(state, content, { attribute, difficulty, action = 'any', tags = [], help = [] }, preferred = null, only = null) {
+  const people = only ?? testers(state, content, preferred);
   const chance = (c) => predictChance(state, content, { whoId: c.id, attribute, difficulty, action, tags, help });
   const best = people.find((c) => c.id === preferred) ?? [...people].sort((a, b) => chance(b) - chance(a))[0];
   const select = el('select', { class: 'who', 'aria-label': 'Who tries it' },

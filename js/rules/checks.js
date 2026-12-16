@@ -31,9 +31,12 @@ function modifiersFor(state, content, { whoId, attribute, action, tags = [], hel
   }
   // "help: Botanist +1" on an option: someone else aboard with the trait lends a hand.
   for (const h of help) {
-    const helper = [state.characters[state.pilotId], ...state.crew.map((id) => state.characters[id])]
-      .find((c) => c && !c.died && c.id !== whoId && c.whereabouts === 'ship' && c.traits.some((t) => h.traits.includes(t)));
-    if (helper) mods.push({ source: `${helper.name} (${content.traits[helper.traits.find((t) => h.traits.includes(t))]?.name}) helps`, value: h.value });
+    const helpers = [state.characters[state.pilotId], ...state.crew.map((id) => state.characters[id])]
+      .filter((c) => c && !c.died && c.whereabouts === 'ship' && c.traits.some((t) => h.traits.includes(t)));
+    // The tester's own know-how counts first; otherwise someone else aboard lends a hand.
+    const helper = helpers.find((c) => c.id === whoId) ?? helpers[0];
+    const tname = helper && content.traits[helper.traits.find((t) => h.traits.includes(t))]?.name;
+    if (helper) mods.push({ source: helper.id === whoId ? `${helper.name} (${tname})` : `${helper.name} (${tname}) helps`, value: h.value });
   }
   if (who.mood <= 2) mods.push({ source: `${who.name} (low spirits)`, value: -1 });
   if (who.mood >= 9) mods.push({ source: `${who.name} (high spirits)`, value: 1 });

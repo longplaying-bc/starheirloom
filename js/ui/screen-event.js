@@ -1,7 +1,7 @@
 import { el, button, art, percent } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar, whoPicker, whoChoice, checkSummary, messages } from './common.js';
-import { fillText, visibleOptions, chooseOption, startEvent, optionBindings } from '../rules/events.js';
+import { fillText, visibleOptions, chooseOption, startEvent, optionBindings, namedTesters } from '../rules/events.js';
 import { predictChance } from '../rules/checks.js';
 import { startCombat } from '../rules/combat.js';
 
@@ -43,7 +43,7 @@ register('event', (data) => {
       return el('div', { class: 'option' }, button(text, () => choose(i, null)));
     }
     const named = o.text.includes('{crew}') ? ob.crew : o.text.includes('{target}') ? ob.target : o.text.includes('{pilot}') ? st.pilotId : null;
-    const picker = whoPicker(st, c, { ...o.test, tags: o.tags, help: o.help }, named);
+    const picker = whoPicker(st, c, { ...o.test, tags: o.tags, help: o.help }, named, /\{(crew|pilot)\}/.test(o.text) ? namedTesters(event, st, bindings, c, i) : null);
     return el('div', { class: 'option' },
       button(`${text}  [${ATTR(o.test.attribute)} ${o.test.difficulty}]`, () => choose(i, picker.value)),
       whoChoice(st, picker));

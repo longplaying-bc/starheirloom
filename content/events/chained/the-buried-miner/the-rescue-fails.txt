@@ -1,0 +1,19 @@
+# The Rescue Fails
+place: chained
+
+It isn't working. Everyone can see it, the miner most of all.
+
+* Stay with him
+  random: He stops struggling. "It's all right. Really. Just... give me some room. I'd like to look at the stars a while." You leave him to them.
+    - everyone without trait Melancholic or Pious mood -3
+    - everyone with trait Melancholic or Pious mood +1
+  random: The rock shifts one last time. It is not quick, and it is not quiet. → event: the-miners-face
+    - everyone without trait Veteran mood -3
+    - everyone with trait Veteran mood -1
+  random: With one last ugly heave, he comes free, and his leg comes out wrong. → event: the-limping-miner
+  random: He comes free, and for a moment it looks like he'll make it. He presses his credits into {pilot}'s hand to say thanks. An hour later he's gone.
+    - credits +80
+    - everyone without trait Melancholic or Veteran mood -1
+  random: There's nothing left to do. Someone fetches the bottle. He drinks, smiles, and goes in peace.
+    if: someone aboard has trait Drunk or Veteran
+    - everyone without trait Veteran or Drunk or Medic mood -1

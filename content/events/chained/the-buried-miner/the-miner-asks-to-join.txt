@@ -1,0 +1,11 @@
+# The Miner Asks to Join
+place: chained
+
+"I know rock, I know engines, and I know when to keep my mouth shut. Mostly. What do you say?"
+
+* Welcome him aboard
+  - recruit a man, age 26-50, tech 4
+  success: He salutes, badly, and goes looking for a bunk.
+
+* "Sorry. We're full."
+  success: He nods. "Fair. I'll flag down the next one. Stars keep you."

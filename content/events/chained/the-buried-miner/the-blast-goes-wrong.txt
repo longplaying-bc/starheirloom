@@ -1,0 +1,16 @@
+# The Blast Goes Wrong
+place: chained
+
+The dust takes a long time to settle.
+
+* Go and look
+  random: When it clears, the beacon is still blinking. The miner isn't moving.
+    - everyone mood -3
+    - relation {pilot} everyone with trait Strategist -1
+  random: The miner didn't make it. His ship is still here, though, and nobody else is going to use it.
+    - everyone without trait Greedy mood -3
+    - spares +2
+    - fuel +2
+  random: He survived, barely, torn up by the blast. He gives you what's left of his tools and won't look at you.
+    - spares +1
+    - relation {pilot} everyone with trait Obsessive or Strategist -2

@@ -12,7 +12,7 @@ export function refsOf(obj) {
   switch (obj.type) {
     case 'crewTrait': case 'pilotTrait': case 'roleLacksTrait': case 'someoneTrait': case 'groupMood': case 'groupRelation': return obj.traits.map((id) => ({ kind: 'trait', id }));
     case 'trait': return [{ kind: 'trait', id: obj.trait }];
-    case 'recruit': return obj.trait ? [{ kind: 'trait', id: obj.trait }] : [];
+    case 'recruit': return [obj.trait, ...(obj.traits ?? [])].filter(Boolean).map((id) => ({ kind: 'trait', id }));
     case 'part': return [{ kind: 'part', id: obj.part }];
     case 'gainPart': return [{ kind: 'part', id: obj.part }];
     case 'imprison': return [{ kind: 'imprison', id: obj.captor }];

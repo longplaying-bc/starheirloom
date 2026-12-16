@@ -1,0 +1,11 @@
+# The Limping Miner
+place: chained
+
+He'll walk again. Mostly. He looks at each of you in turn, as if memorizing your faces. "You didn't give up on me. Let me pay that back. Take me with you."
+
+* Welcome him aboard
+  - recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3
+  success: He limps up the ramp, grinning like a man who has already decided this is home.
+
+* "Rest. Someone will come for you."
+  success: He nods slowly. You leave him with water, a blanket and a working beacon.
