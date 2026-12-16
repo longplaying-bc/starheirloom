@@ -139,6 +139,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `lie` | mentir, blefar | Honest |
 | `faith` | fé, rezar | Pious |
 | `theft` | roubar | Sticky Fingers |
+| `drink` | beber, álcool | Drunk |
 
 **Continuar em outra coisa:**
 - `→ combat: thug` começa um combate;

@@ -22,7 +22,7 @@ The face at the end of the dock is thinner now, but you'd know it anywhere. {lea
     - forget: mutineers_expelled
 
 * "Let me buy you a drink. We both made mistakes."  [test: Charm 5]
-  tags: kind
+  tags: kind, drink
   success: A long silence. Then {leader} sits down. By the third round you're both laughing about the cook.
     - forget: mutineers_expelled
     - chronicle: Made peace with {leader}, years after the mutiny.

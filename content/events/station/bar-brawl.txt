@@ -5,7 +5,7 @@ The only bar on {place} serves something blue that hums.
 A drunk miner decides {crew} looked at him funny.
 
 * Buy him a drink
-  tags: kind
+  tags: kind, drink
   - credits -20
   - {crew} mood +1
   success: He cries on {crew}'s shoulder about his ex-wife. You make a friend.

@@ -17,7 +17,7 @@ The farmers of {place} are celebrating the year's crop with music, bonfires and 
   success: They pay in coin and in pie.
 
 * Enter the root-wine contest  [test: Toughness 4]
-  tags: risky
+  tags: risky, drink
   success: You win a barrel of the stuff and the respect of a whole planet.
     - supplies +5
     - chronicle: Won the root-wine contest on {place}. Still not sure how.

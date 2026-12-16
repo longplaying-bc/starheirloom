@@ -1,0 +1,9 @@
+# Drunk
+bonus: tech -1
+bonus: toughness +1
+when chosen: drink +2
+when refused: drink -2
+inheritable: no
+recruits: yes
+
+Keeps a flask in every pocket, and one in the medical kit "for emergencies".
