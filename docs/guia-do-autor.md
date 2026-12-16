@@ -183,6 +183,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `someone aboard has trait Pious or Blessed` | alguém a bordo tem, inclusive o capitão (sem nomear ninguém) |
 | `nobody aboard has trait Botanist` | ninguém a bordo tem |
 | `someone is wounded` | alguém a bordo está ferido |
+| `crew is the captain` / `crew is not the captain` | se o `{crew}` escolhido pelo traço é (ou não é) o capitão |
 | `crew is partner` | o amor ou cônjuge do capitão |
 | `crew age >= 18`, `pilot age > 50` | idade |
 | `crew is a woman` / `crew is a man` | gênero |
@@ -271,6 +272,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `relation {pilot} everyone with trait Botanist -1` | relação do capitão com todos que têm o traço |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | todos a bordo, MENOS quem tem um dos traços |
 | `everyone with trait Gambler on good terms with {crew} mood +2` | quem tem o traço e gosta de {crew} (relação acima de 0; `bad terms` = abaixo de 0) |
+| `everyone with trait Protective Parent and a child aboard mood -1` | quem tem o traço e um filho a bordo |
 | `heal someone wounded` | cura um ferido aleatório |
 
 **Promessas e memória**

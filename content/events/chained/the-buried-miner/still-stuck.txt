@@ -9,6 +9,12 @@ The slab settles back with a crunch. The miner's breathing is getting shallow. "
   success: Something in the stone gives before {crew} does. → event: the-miner-is-free
   failure: The slab doesn't care how angry {crew} is. → event: the-rescue-fails
 
+* {crew} runs the rescue like a drill  [test: Toughness 2]
+  if: crew has trait Ex-Military
+  tags: careful
+  success: Three on the slab, one on the count, everyone pushes on "now". It works exactly like the manual said. → event: the-miner-is-free
+  failure: Perfect form, perfect timing, and a slab that never read the manual. → event: the-rescue-fails
+
 * Lever the slab off with a tool  [test: Tech 3]
   tags: tinker
   help: Academic or Tinkerer +1
@@ -30,14 +36,14 @@ The slab settles back with a crunch. The miner's breathing is getting shallow. "
 * Chain the slab to the ship and pull  [test: Piloting 2]
   if: nobody aboard has trait Ex-Smuggler
   tags: risky
-  help: Daredevil Pilot +1
+  help: Daredevil Pilot or Ace +1
   - hull -1
   success: The chain screams, the hull groans, the slab rolls away. → event: the-miner-is-free
   failure: The chain snaps and whips across the rock. → event: the-rescue-fails
 
 * Chain the slab to the ship, smuggler style  [test: Piloting 2]
   if: someone aboard has trait Ex-Smuggler
-  help: Daredevil Pilot +1
+  help: Daredevil Pilot or Ace +1
   success: An old smuggler's trick: never pull with the hull. The slab rolls away without a scratch on the ship. → event: the-miner-is-free
   failure: The trick works. The slab still doesn't. → event: the-rescue-fails
 

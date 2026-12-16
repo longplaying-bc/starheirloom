@@ -189,6 +189,7 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 | `pilot does not have trait X` | also `crew does not have trait X` |
 | `someone aboard has trait X or Y` / `nobody aboard has trait X` | anyone aboard, captain included; names nobody |
 | `someone is wounded` | anyone aboard |
+| `crew is the captain` / `crew is not the captain` | after an option or outcome picks `{crew}` by trait, whether it landed on the captain |
 | `crew is partner` | the captain's lover or spouse (becomes `{crew}`) |
 | `pilot age > 50` | also `<`, `>=`, `<=`, `=` |
 | `pilot in romance` / `pilot not in romance` | |
@@ -252,6 +253,7 @@ interactions, so the option never shows up for them at all.
 | `relation {pilot} everyone with trait Botanist -1` | between the captain and everyone with the trait |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | everyone aboard EXCEPT those with one of the traits, captain included |
 | `everyone with trait Gambler on good terms with {crew} mood +2` | those with the trait whose relation to {crew} is above 0 (`bad terms` = below 0) |
+| `everyone with trait Protective Parent and a child aboard mood -1` | those with the trait who have a child of their own aboard |
 | `heal someone wounded` | one wounded person aboard, at random, gets better |
 | `relation everyone +1` | every pair of people aboard, captain included |
 | `{pilot} imprisoned by police` / `{pilot} freed` | prison (see "Mutiny and prison") |

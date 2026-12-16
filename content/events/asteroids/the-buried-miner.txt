@@ -12,7 +12,8 @@ A distress beacon blinks on a rock barely bigger than your ship. Under a slab of
 
 * "Rescue isn't free. What's it worth to you?"
   if: pilot does not have trait Gentle
-  tags: greed
+  tags: greed, rude
+  - everyone with trait Ruthless mood +1
   - relation {pilot} everyone with trait Gentle -1
   - time +3 days
   random: He pays. Every last credit he had on him, and a look you will remember. Once he's free, he walks off without a word.
@@ -24,6 +25,7 @@ A distress beacon blinks on a rock barely bigger than your ship. Under a slab of
   tags: shoot, risky, violent, fire
   - everyone with trait Gunner mood +1
   - everyone with trait Strategist mood -1
+  - everyone with trait Protective Parent and a child aboard mood -1
   success: The slab cracks in two and the miner rolls free. → event: the-blast-frees-him
   failure: Wrong angle. Wrong charge. Wrong everything. → event: the-blast-goes-wrong
 

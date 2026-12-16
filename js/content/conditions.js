@@ -15,6 +15,7 @@ const rules = [
   [/^crew has trait (.+)$/i, (m) => ({ type: 'crewTrait', traits: splitOr(m[1]) })],
   [/^(someone aboard has|nobody aboard has) traits? (.+)$/i, (m) => ({ type: 'someoneTrait', traits: splitOr(m[2]), negate: /^nobody/i.test(m[1]) })],
   [/^someone is wounded$/i, () => ({ type: 'someoneWounded' })],
+  [/^crew is (not )?the captain$/i, (m) => ({ type: 'crewIsCaptain', negate: !!m[1] })],
   [/^pilot has trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]) })],
   [/^pilot does not have trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]), negate: true })],
   [/^(crew|target) does not have trait (.+)$/i, (m) => ({ type: 'roleLacksTrait', who: m[1].toLowerCase(), traits: splitOr(m[2]) })],
@@ -128,6 +129,7 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       const people = [pilot, ...aboardCrew(state)].filter((c) => alive(c) && c.whereabouts === 'ship');
       return people.some((c) => c.traits.some((t) => cond.traits.includes(t))) !== !!cond.negate ? yes() : no;
     }
+    case 'crewIsCaptain': return (bindings.crew === state.pilotId) !== cond.negate ? yes() : no;
     case 'someoneWounded': return [pilot, ...aboardCrew(state)].some((c) => alive(c) && c.whereabouts === 'ship' && c.wounded) ? yes() : no;
     case 'pilotTrait': return pilot && pilot.traits.some((t) => cond.traits.includes(t)) !== !!cond.negate ? yes() : no;
     case 'roleLacksTrait': return withRoles([cond.who], { state, bindings, random }, (id) => {

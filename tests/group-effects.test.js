@@ -165,3 +165,15 @@ test('an option that names {crew}: whoever tries it becomes {crew}, among those 
   const fixed = { crew: kara.id };
   assert.deepEqual(namedTesters(ev, st, fixed, c, 1).map((p) => p.id), [kara.id], 'a chosen {crew} (an interaction) stays');
 });
+test('crew is (not) the captain; everyone with a trait and a child aboard', () => {
+  assert.deepEqual(parseCondition('crew is not the captain'), { type: 'crewIsCaptain', negate: true });
+  const { st, pilot, kara, add } = setup();
+  assert.equal(evaluate(parseCondition('crew is not the captain'), { state: st, bindings: { crew: kara.id }, content: base }).ok, true);
+  assert.equal(evaluate(parseCondition('crew is the captain'), { state: st, bindings: { crew: pilot.id }, content: base }).ok, true);
+  assert.deepEqual(parseEffect('everyone with trait Medic and a child aboard mood -1'), { type: 'groupMood', traits: ['medic'], childAboard: true, delta: -1 });
+  pilot.traits = ['medic']; kara.traits = ['medic'];
+  add('kid', ['artist']).parents = [kara.id];
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Boom\n  - everyone with trait Medic and a child aboard mood -1\n', 'asteroids/x.txt').event;
+  chooseOption(fixedRandom(), st, base, { event: ev, bindings: {} }, 0);
+  assert.equal(kara.mood, 4); assert.equal(pilot.mood, 5);
+});

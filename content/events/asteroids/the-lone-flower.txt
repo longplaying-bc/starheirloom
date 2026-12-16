@@ -47,6 +47,18 @@ On a bare rock in the middle of the belt, where nothing has any right to live, a
     - relation {pilot} {crew} +3
     - {pilot} mood +2
     - {crew} mood +2
+  random: Before anyone can stop them, the ship's cook has the petals in a pot. Dinner tastes like spring.
+    if: someone aboard has trait Cook
+    - everyone mood +1
+    - supplies +1
+  random: {crew} tucks the flower behind {crew:his} ear, then offers it, blushing, to {pilot}.
+    if: crew has trait Romantic
+    if: crew is not the captain
+    - relation {crew} {pilot} +2
+    - everyone with trait Jealous mood -1
+  random: {crew} pins the flower to {crew:his} lapel, the way the old portraits do. It suits {crew:him}.
+    if: crew has trait Noble
+    - {crew} mood +2
 
 * Leave it in peace
   tags: careful

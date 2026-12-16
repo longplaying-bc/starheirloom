@@ -15,3 +15,6 @@ He lies on his back on the rock, laughing at the stars. Alive.
   random: He squints at {crew}. "Wait. You're {crew}? THE {crew}?" He insists {crew:he} sign his leg. The broken one.
     if: crew has trait Famous
     - everyone with trait Famous mood +3
+  random: He hears a noble family name among your crew and goes pale. "A noble house, stopping for a rock rat?" He insists on paying, and pays a lot.
+    if: someone aboard has trait Noble
+    - credits +150
