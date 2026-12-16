@@ -11,10 +11,10 @@ export const INTENTS = ['shoot', 'charge', 'repair', 'board'];
 const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
 
 const KEYS = {
-  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'monthly_mood', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits'],
+  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits'],
   part: ['slot', 'effect', 'bonus', 'risk', 'price', 'escape_pod'],
   place: ['type', 'actions', 'names'],
-  enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable'],
+  enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable', 'defeat'],
 };
 const list = (v) => v.split(',').map((s) => s.trim()).filter(Boolean);
 const yes = (v) => /^(yes|true|sim)$/i.test(v.trim());
@@ -42,10 +42,10 @@ export function parseSheet(text, file, kind) {
   const name = lines[i++].content.replace(/^#+\s*/, '');
   const id = key(name); // events refer to sheets by name, e.g. "Unstable Reactor" -> unstable_reactor
   const defaults = {
-    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, monthlyMood: 0, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null },
+    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null },
     part: { slot: null, effects: [], bonuses: [], risk: null, price: 100, escapePod: false },
     place: { type: id, actions: [], names: [] },
-    enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false },
+    enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false, defeat: { type: 'death' } },
   }[kind];
   const sheet = { id, name, description: '', ...structuredClone(defaults) };
 
@@ -74,7 +74,7 @@ export function parseSheet(text, file, kind) {
         break;
       case 'trait.reroll': sheet.reroll = yes(v); break;
       case 'trait.mood_floor': sheet.moodFloor = num(); break;
-      case 'trait.monthly_mood': sheet.monthlyMood = num(); break;
+      case 'trait.mood_drifts_to': sheet.moodTarget = num(); break;
       case 'trait.eats': sheet.eats = num(); break;
       case 'trait.leader': sheet.leader = yes(v); break;
       case 'trait.medic': sheet.medic = yes(v); break;
@@ -126,6 +126,13 @@ export function parseSheet(text, file, kind) {
         }
         break;
       case 'enemy.negotiable': sheet.negotiable = yes(v); break;
+      case 'enemy.defeat': {
+        const d = v.match(/^prison\s+by\s+(.+)$/i);
+        if (d) sheet.defeat = { type: 'prison', captor: key(d[1]) };
+        else if (/^death$/i.test(v)) sheet.defeat = { type: 'death' };
+        else err(l.number, `didn't understand "defeat: ${v}" (use "defeat: death" or "defeat: prison by pirates")`);
+        break;
+      }
     }
   }
   sheet.description = lines.slice(i).map((l) => l.content).join('\n').trim();

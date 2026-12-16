@@ -14,6 +14,8 @@ const BANDS = { 'is devoted to': 'devoted', 'is close to': 'close', 'is friends 
 const rules = [
   [/^crew has trait (.+)$/i, (m) => ({ type: 'crewTrait', traits: splitOr(m[1]) })],
   [/^pilot has trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]) })],
+  [new RegExp(`^${ROLE} mood\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'mood', who: m[1].toLowerCase(), op: m[2], value: Number(m[3]) })],
+  [new RegExp(`^ship mood\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'shipMood', op: m[1], value: Number(m[2]) })],
   [new RegExp(`^${ROLE} age\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'age', who: m[1].toLowerCase(), op: m[2], value: Number(m[3]) })],
   [new RegExp(`^${ROLE} (${Object.keys(BANDS).join('|')}) ${ROLE}$`, 'i'), (m) => ({ type: 'band', a: m[1].toLowerCase(), b: m[3].toLowerCase(), band: BANDS[m[2].toLowerCase()] })],
   [new RegExp(`^relation ${ROLE} ${ROLE}\\s*${OP}\\s*(-?\\d+)$`, 'i'), (m) => ({ type: 'relation', a: m[1].toLowerCase(), b: m[2].toLowerCase(), op: m[3], value: Number(m[4]) })],
@@ -118,6 +120,15 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
     }
     case 'pilotTrait': return pilot && pilot.traits.some((t) => cond.traits.includes(t)) ? yes() : no;
+    case 'mood': return withRoles([cond.who], { state, bindings, random }, (id) => {
+      const c = state.characters[id(cond.who)];
+      return alive(c) && compare(c.mood, cond.op, cond.value);
+    });
+    case 'shipMood': {
+      const people = [state.characters[state.pilotId], ...aboardCrew(state)].filter((c) => alive(c) && c.whereabouts === 'ship');
+      const avg = people.length ? people.reduce((s, c) => s + c.mood, 0) / people.length : 5;
+      return compare(avg, cond.op, cond.value) ? yes() : no;
+    }
     case 'age': return withRoles([cond.who], { state, bindings, random }, (id) => {
       const c = state.characters[id(cond.who)];
       return alive(c) && compare(ageOf(c, state.date), cond.op, cond.value);

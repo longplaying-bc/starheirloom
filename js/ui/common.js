@@ -74,7 +74,7 @@ export function traitItem(content, id) {
     t.reroll ? 'rerolls one failed test a year' : null,
     t.betterPrices ? `prices ${t.betterPrices}% better while aboard` : null,
     t.moodFloor ? `mood never below ${t.moodFloor}` : null,
-    t.monthlyMood ? `mood ${sign(t.monthlyMood)} every month` : null,
+    t.moodTarget !== null && t.moodTarget !== undefined ? `mood drifts toward ${t.moodTarget} instead of 5` : null,
     t.eats !== undefined && t.eats !== 1 ? `eats ${t.eats === 0.5 ? 'half' : `${t.eats}×`}` : null,
     t.leader ? 'brings the crew closer every month' : null,
     t.medic ? 'the wounded heal faster' : null,

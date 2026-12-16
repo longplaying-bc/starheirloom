@@ -175,6 +175,8 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 | `crew dislikes pilot` / `crew hates target` | |
 | `relation crew pilot >= 5` | the exact number (−10..+10), for fine cases |
 | `crew age < 16` | also `pilot age`, `target age` |
+| `crew mood <= 3` | also `pilot mood`, `target mood` (0..10; 5 is normal) |
+| `ship mood >= 7` | the average mood of everyone aboard |
 | `crew is loyal` | someone with a `loyal: yes` trait |
 | `promised see_homeworld` | someone the captain made that promise to (becomes `{crew}`) |
 | `crew broke promise see_homeworld` | the captain broke that promise to them |
@@ -242,7 +244,7 @@ when refused: gamble -2          ← …when an option tagged gamble was on offe
 reroll: yes                      ← once a year, a failed test by this person is rolled again
 better prices: 10                ← with this person aboard, buying costs 10% less and selling pays 10% more
 mood floor: 3                    ← mood never drops below 3
-monthly mood: -1                 ← mood changes by this every month
+mood drifts to: 2                ← every month mood moves 1 step toward this (everyone else: toward 5)
 eats: 2                          ← supplies eaten per month (default 1; 0.5 = half)
 leader: yes                      ← every month two people aboard get +1 relation
 medic: yes                       ← rest always heals; the wounded aboard may heal on their own (25% a month)
@@ -286,6 +288,9 @@ shield: 0
 intents: shoot, board, shoot    ← shoot, charge (next shot doubles), repair, board (wounds someone)
 reward: credits +80, spares +1  ← effects, comma separated
 negotiable: yes
+defeat: prison by thugs         ← if you lose: "prison by X" (they loot half the credits and take the
+                                   captain; prison events with "captor is thugs") or "death" (default:
+                                   the ship is destroyed)
 
 A hired gun in a borrowed skiff.
 ```
@@ -302,3 +307,11 @@ Rings of steel, docks that smell of fuel and fried noodles.
 
 ## Names — `content/names/people.txt`, `content/names/ships.txt`
 One name per line.
+
+## How the game treats mood, children and defeat (for writing events around them)
+- **Mood** (0..10) drifts one step a month back toward 5. At 2 or less a person is miserable: −1 on
+  tests, may desert, and counts toward a mutiny even if they like the captain. At 9 or more: +1 on tests.
+- **Children**: any couple aboard (lovers or married) may have one; married couples twice as often.
+  Full fertility until 35, fading to none at 50; at least a year between children; Fertile triples it.
+- **Defeat in combat** depends on the enemy's `defeat:` line: prison (by thugs, pirates, debt
+  collectors…) or death.

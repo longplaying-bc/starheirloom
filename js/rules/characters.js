@@ -1,6 +1,7 @@
 // People: creation, aging, death, children and how traits pass to them.
 import { ageOf } from '../core/time.js';
-import { hasPower, sumPower, maxPower, settleMood } from './trait-powers.js';
+import { hasPower, sumPower, maxPower, firstWith, settleMood } from './trait-powers.js';
+import { childChance } from './family.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation } from './relations.js';
 import { checkPromises } from './promises.js';
@@ -84,11 +85,16 @@ export function kill(state, id, cause) {
 }
 
 function monthTick(random, state, content, messages) {
+  // Moods drift a step back toward 5 every month, or toward a trait's own mood (Melancholic: 2).
+  // First, so that this month's news (a broken promise...) is felt in full.
+  for (const c of aboard(state)) {
+    const target = firstWith(c, content, 'moodTarget')?.moodTarget ?? 5;
+    c.mood += Math.sign(target - c.mood);
+  }
   messages.push(...checkPromises(state));
   const people = aboard(state);
   for (const c of people) {
-    // Moods that drift (Melancholic), illness that comes on its own (Sickly).
-    c.mood += sumPower(c, content, 'monthlyMood');
+    // Illness that comes on its own (Sickly).
     const sick = maxPower(c, content, 'sickly');
     if (sick && !c.wounded && random.chance(sick / 100)) { c.wounded = true; messages.push(`${c.name.split(' ')[0]} fell ill.`); }
     // A medic aboard: the wounded may get better on their own.
@@ -113,14 +119,14 @@ function monthTick(random, state, content, messages) {
       if (delta) adjustRelation(state, a.id, b.id, delta);
     }
   }
-  // Married couples aboard may have a child.
+  // Couples aboard, married or not, may have a child (see family.js).
   for (let i = 0; i < people.length; i++) {
     for (let j = i + 1; j < people.length; j++) {
       const a = people[i], b = people[j];
-      if (a.bonds[b.id] !== 'married') continue;
-      const ok = (c) => { const age = ageOf(c, state.date); return age >= 16 && age <= 45; };
-      if (ok(a) && ok(b) && random.chance(0.015 * Math.max(maxPower(a, content, 'fertility', 1), maxPower(b, content, 'fertility', 1)))) {
+      const p = childChance(state, content, a, b);
+      if (p > 0 && random.chance(p)) {
         const kid = makeChild(random, content, a, b, state.date);
+        a.lastChild = b.lastChild = { year: state.date.year, month: state.date.month };
         state.characters[kid.id] = kid;
         state.crew.push(kid.id);
         a.children.push(kid.id); b.children.push(kid.id);

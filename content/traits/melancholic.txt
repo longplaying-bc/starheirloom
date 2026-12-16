@@ -1,5 +1,5 @@
 # Melancholic
-monthly mood: -1
+mood drifts to: 2
 birth chance: 2
 
 Stares out of the viewport a lot. The viewport stares back.

@@ -14,6 +14,8 @@ import { pickEvent } from './events.js';
 // "the Mule", but "The Long Way Round" as it is.
 export const theShip = (name, cap = false) => (/^the\s/i.test(name) ? name : `${cap ? 'The' : 'the'} ${name}`);
 
+// Mood this low counts as unhappy, whatever they think of the captain.
+export const MISERABLE = 2;
 export const MUTINY = { perDislike: 0.01, perHate: 0.03, max: 0.12, minPeople: 2, minShare: 0.5, cooldownMonths: 12 };
 
 const adultsAboard = (state) => state.crew.map((id) => state.characters[id])
@@ -26,7 +28,7 @@ const isFamily = (state, c) => {
 
 // The unhappy (not Loyal) adults aboard, and how many "points" of anger they carry.
 function unhappy(state, content) {
-  return adultsAboard(state).filter((c) => !isLoyal(content, c) && inBand(toCaptain(state, c), 'dislikes'));
+  return adultsAboard(state).filter((c) => !isLoyal(content, c) && (inBand(toCaptain(state, c), 'dislikes') || c.mood <= MISERABLE));
 }
 
 export function mutinySides(state, content) {

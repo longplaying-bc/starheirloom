@@ -9,7 +9,7 @@ test('trait sheet', () => {
   assert.deepEqual(sheet, {
     id: 'gunner', name: 'Gunner', description: 'Never misses twice.',
     bonuses: [{ attribute: 'toughness', value: 1, action: 'shoot' }, { attribute: 'tech', value: -1, action: 'any' }],
-    clashes: ['coward'], likes: ['reckless', 'gambler'], inheritable: false, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, monthlyMood: 0, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, recruits: null,
+    clashes: ['coward'], likes: ['reckless', 'gambler'], inheritable: false, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, recruits: null,
   });
 });
 test('trait defaults', () => {
@@ -51,7 +51,7 @@ test('enemy sheet', () => {
   const { sheet, errors } = parseSheet(src, 'enemies/thug.txt', 'enemy');
   assert.deepEqual(errors, []);
   assert.deepEqual(sheet, { id: 'thug', name: 'Thug', description: 'A hired gun.', hull: 6, damage: 2, shield: 0,
-    intents: ['shoot', 'shoot', 'charge'], reward: [{ type: 'resource', resource: 'credits', delta: 150 }], negotiable: true });
+    intents: ['shoot', 'shoot', 'charge'], reward: [{ type: 'resource', resource: 'credits', delta: 150 }], negotiable: true, defeat: { type: 'death' } });
 });
 test('unknown intent is an error', () => {
   const { errors } = parseSheet('# T\nhull: 3\nintents: shoot, sing\n', 'enemies/t.txt', 'enemy');

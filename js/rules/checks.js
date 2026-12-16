@@ -22,6 +22,8 @@ function modifiersFor(state, content, { whoId, attribute, action }) {
     if (s.loyal.length) mods.push({ source: 'Loyal crew', value: s.loyal.length });
     if (s.mutineers.length > 1) mods.push({ source: 'Mutineers', value: -(s.mutineers.length - 1) });
   }
+  if (who.mood <= 2) mods.push({ source: `${who.name} (low spirits)`, value: -1 });
+  if (who.mood >= 9) mods.push({ source: `${who.name} (high spirits)`, value: 1 });
   if (who.wounded) mods.push({ source: `${who.name} (wounded)`, value: -2 });
   if (state.date && ageOf(who, state.date) < 16) mods.push({ source: `${who.name} (young)`, value: -1 });
   return mods;

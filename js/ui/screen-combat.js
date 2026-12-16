@@ -11,7 +11,7 @@ register('combat', (data) => {
   const combat = data.combat;
   const enemy = c.enemies[combat.enemyId];
   if (data.end) {
-    const titles = { victory: 'Victory!', escaped: 'You got away.', deal: 'An understanding was reached.', defeat: 'The ship is lost.' };
+    const titles = { victory: 'Victory!', escaped: 'You got away.', deal: 'An understanding was reached.', defeat: 'The ship is lost.', captured: 'Taken prisoner.' };
     return el('section', {}, statusBar(st), el('h2', {}, titles[data.end]),
       el('ul', { class: 'log' }, data.lines.map((l) => el('li', {}, l))),
       button('Continue', () => show('place'), { class: 'primary' }));

@@ -4,5 +4,6 @@ damage: 1
 intents: shoot, board, shoot
 reward: credits +80
 negotiable: yes
+defeat: prison by thugs
 
 A hired gun in a borrowed skiff.

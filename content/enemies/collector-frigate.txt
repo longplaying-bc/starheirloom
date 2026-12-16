@@ -5,5 +5,6 @@ shield: 1
 intents: shoot, charge, repair, shoot
 reward: credits +300
 negotiable: yes
+defeat: prison by debt collectors
 
 The debt collectors of the Halden Syndicate. They always collect.

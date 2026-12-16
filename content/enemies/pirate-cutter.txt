@@ -3,5 +3,6 @@ hull: 6
 damage: 2
 intents: shoot, charge, shoot
 reward: credits +150, spares +1
+defeat: prison by pirates
 
 Fast, mean, and painted with teeth.

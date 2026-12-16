@@ -10,7 +10,7 @@ import { testState, worldContent, fixedRandom } from './helpers.js';
 const sheet = (text) => { const { sheet: s, errors } = parseSheet(text, 't.txt', 'trait'); assert.deepEqual(errors, []); return s; };
 const traits = {
   cheerful: sheet('# Cheerful\nmood floor: 3\n\nx'),
-  melancholic: sheet('# Melancholic\nmonthly mood: -1\n\nx'),
+  melancholic: sheet('# Melancholic\nmood drifts to: 2\n\nx'),
   glutton: sheet('# Glutton\neats: 2\n\nx'),
   light_eater: sheet('# Light Eater\neats: 0.5\n\nx'),
   natural_leader: sheet('# Natural Leader\nleader: yes\n\nx'),
@@ -31,7 +31,7 @@ const month = (st, random = fixedRandom()) => passTime(random, st, content, 4);
 
 test('trait power lines parse', () => {
   assert.equal(traits.cheerful.moodFloor, 3);
-  assert.equal(traits.melancholic.monthlyMood, -1);
+  assert.equal(traits.melancholic.moodTarget, 2);
   assert.equal(traits.light_eater.eats, 0.5);
   assert.equal(traits.natural_leader.leader, true);
   assert.equal(traits.frail.lifespan, -10);
@@ -44,7 +44,7 @@ test('cheerful: mood never drops below the floor', () => {
   chooseOption(fixedRandom(), st, content, { event: ev, bindings: { crew: kara.id } }, 0);
   assert.equal(kara.mood, 3);
 });
-test('melancholic: mood sinks a little every month', () => {
+test('melancholic: mood sinks toward 2', () => {
   const { st, kara } = ship(['melancholic']);
   month(st);
   assert.equal(kara.mood, 4);
@@ -76,12 +76,13 @@ test('frail people face old age ten years early', () => {
   month(st, { ...fixedRandom(), chance: (p) => { seen.push(p); return false; } });
   assert.ok(seen.some((p) => Math.abs(p - 5 * 0.0015) < 1e-9), JSON.stringify(seen));
 });
-test('fertile couples have children more often', () => {
+test('fertile couples have children more often', async () => {
+  const { childChance } = await import('../js/rules/family.js');
   const { st, kara, pilot } = ship(['fertile']);
-  for (const [a, b] of [[kara, pilot], [pilot, kara]]) a.bonds[b.id] = 'married';
-  const seen = [];
-  month(st, { ...fixedRandom(), chance: (p) => { seen.push(p); return false; } });
-  assert.ok(seen.some((p) => Math.abs(p - 0.045) < 1e-9), JSON.stringify(seen));
+  for (const [a, b] of [[kara, pilot], [pilot, kara]]) { a.bonds[b.id] = 'married'; a.born = { year: st.date.year - 25, month: 1 }; }
+  const fertile = childChance(st, content, kara, pilot);
+  kara.traits = [];
+  assert.ok(Math.abs(fertile - 3 * childChance(st, content, kara, pilot)) < 1e-9);
 });
 test('the superstitious cheer when someone else passes a test, and fret when it fails', () => {
   const ev = parseEvent('# T\nplace: station\n\nx\n\n* Try  [test: Charm 1]\n  success: ok\n  failure: no\n', 'station/t.txt').event;

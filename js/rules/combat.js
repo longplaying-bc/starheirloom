@@ -4,6 +4,7 @@ import { rollCheck, predictChance } from './checks.js';
 import { shipStats, breakPart, repairHull, partRisks } from './ship.js';
 import { applyEffect, destroyShip } from './events.js';
 import { aboard, log } from './characters.js';
+import { imprison } from './captivity.js';
 
 function intentOf(enemy, type, charged) {
   const value = type === 'shoot' ? enemy.damage * (charged ? 2 : 1) : type === 'repair' ? 2 : type === 'board' ? 1 : 0;
@@ -88,6 +89,18 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
         if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`${v.name.split(' ')[0]} is wounded.`); }
       }
       if (random.chance(0.15)) { const p = breakPart(random, state.ship, content); if (p) lines.push(`${p} breaks.`); }
+    }
+    if (state.ship.hull <= 0 && enemy.defeat?.type === 'prison') {
+      // Some enemies take prisoners: they board the crippled ship, loot it and take the captain.
+      // The crew limps on with what's left (see captivity.js).
+      state.ship.hull = 1;
+      const loot = Math.ceil(state.resources.credits / 2);
+      state.resources.credits -= loot;
+      lines.push(`The ${enemy.name} boards your crippled ship.${loot ? ` They take ${loot} credits.` : ''}`);
+      const taken = imprison(state, content, enemy.defeat.captor);
+      if (taken) lines.push(`${taken}.`);
+      log(state, `Lost a fight to a ${enemy.name}.`, 'chronicle');
+      return end(state, combat, check, lines, 'captured');
     }
     if (state.ship.hull <= 0) {
       lines.push('The ship breaks apart.');
