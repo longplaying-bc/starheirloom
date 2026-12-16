@@ -265,7 +265,10 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     }
     case 'breakPart': { if (!state.ship) return null; const n = breakPart(random, state.ship, content); return n ? `${n} breaks` : null; }
     case 'groupMood': {
-      const who = aboard(state).filter((c) => c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without));
+      const toward = e.terms && whoId(e.terms.who);
+      // "on good terms" = relation above 0, "on bad terms" = below 0, toward that person.
+      const onTerms = (c) => !e.terms || (c.id !== toward && (e.terms.good ? relationOf(state, c.id, toward) > 0 : relationOf(state, c.id, toward) < 0));
+      const who = aboard(state).filter((c) => c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without) && onTerms(c));
       for (const c of who) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
       return who.length ? `${who.map((c) => first(c.name)).join(', ')}: mood ${signed(e.delta)}` : null;
     }

@@ -244,6 +244,7 @@ interactions, so the option never shows up for them at all.
 | `everyone with trait Pious or Blessed mood +2` | everyone aboard with one of the traits, captain included |
 | `relation {pilot} everyone with trait Botanist -1` | between the captain and everyone with the trait |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | everyone aboard EXCEPT those with one of the traits, captain included |
+| `everyone with trait Gambler on good terms with {crew} mood +2` | those with the trait whose relation to {crew} is above 0 (`bad terms` = below 0) |
 | `heal someone wounded` | one wounded person aboard, at random, gets better |
 | `relation everyone +1` | every pair of people aboard, captain included |
 | `{pilot} imprisoned by police` / `{pilot} freed` | prison (see "Mutiny and prison") |

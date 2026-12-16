@@ -110,3 +110,14 @@ test('everyone without a trait gets the mood; those with it do not', () => {
   chooseOption(fixedRandom(), st, base, { event: ev, bindings: {} }, 0);
   assert.equal(pilot.mood, 6); assert.equal(kara.mood, 6); assert.equal(b.mood, 5);
 });
+test('everyone with a trait on good / bad terms with someone', () => {
+  assert.deepEqual(parseEffect('everyone with trait Gambler on good terms with {crew} mood +2'), { type: 'groupMood', traits: ['gambler'], terms: { who: 'crew', good: true }, delta: 2 });
+  const T2 = { ...traits, gambler: T('gambler', 'Gambler') };
+  const c = { ...base, traits: T2 };
+  const { st, kara, add } = setup(c);
+  const fan = add('fan', ['gambler']), foe = add('foe', ['gambler']), meh = add('meh', ['gambler']);
+  fan.relations = { [kara.id]: 2 }; foe.relations = { [kara.id]: -1 };
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Bet\n  - everyone with trait Gambler on good terms with {crew} mood +2\n  - everyone with trait Gambler on bad terms with {crew} mood -2\n', 'asteroids/x.txt').event;
+  chooseOption(fixedRandom(), st, c, { event: ev, bindings: { crew: kara.id } }, 0);
+  assert.equal(fan.mood, 7); assert.equal(foe.mood, 3); assert.equal(meh.mood, 5);
+});

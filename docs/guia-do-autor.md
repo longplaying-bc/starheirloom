@@ -266,6 +266,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `everyone with trait Pious or Blessed mood +2` | todos a bordo com o traço |
 | `relation {pilot} everyone with trait Botanist -1` | relação do capitão com todos que têm o traço |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | todos a bordo, MENOS quem tem um dos traços |
+| `everyone with trait Gambler on good terms with {crew} mood +2` | quem tem o traço e gosta de {crew} (relação acima de 0; `bad terms` = abaixo de 0) |
 | `heal someone wounded` | cura um ferido aleatório |
 
 **Promessas e memória**

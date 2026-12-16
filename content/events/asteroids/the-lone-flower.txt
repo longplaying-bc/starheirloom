@@ -75,6 +75,9 @@ On a bare rock in the middle of the belt, where nothing has any right to live, a
   - everyone with trait Shell-Shocked mood -1
   success: One shot. The petals scatter like confetti across the rock. Somebody whistles. Somebody else pays up a bet.
     - everyone without trait Botanist or Shell-Shocked mood +1
+    - everyone with trait Gambler on good terms with {crew} mood +2
+    - everyone with trait Gambler on bad terms with {crew} mood -2
   failure: The shot goes wide and chips the asteroid. The flower sways, untouched, as if it were laughing.
     - everyone with trait Gunner mood -1
-    - everyone with trait Gambler mood +1
+    - everyone with trait Gambler on good terms with {crew} mood -2
+    - everyone with trait Gambler on bad terms with {crew} mood +2

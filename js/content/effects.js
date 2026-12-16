@@ -18,6 +18,7 @@ const N = '([+-]\\d+)';
 const traitList = (s) => s.split(/\s+or\s+|\s*,\s*/i).map((t) => key(t.replace(/"/g, ''))).filter(Boolean);
 
 const rules = [
+  [new RegExp(`^everyone with traits?\\s+(.+?)\\s+on (good|bad) terms with\\s+${ANY_WHO}\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), terms: { who: m[3].toLowerCase(), good: m[2].toLowerCase() === 'good' }, delta: Number(m[4]) })],
   [new RegExp(`^everyone with traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), delta: Number(m[2]) })],
   [new RegExp(`^everyone without traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), without: true, delta: Number(m[2]) })],
   [new RegExp(`^relation\\s+${ANY_WHO}\\s+everyone with traits?\\s+(.+?)\\s+${N}$`, 'i'), (m) => ({ type: 'groupRelation', who: m[1].toLowerCase(), traits: traitList(m[2]), delta: Number(m[3]) })],
