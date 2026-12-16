@@ -1,7 +1,0 @@
-# Herbalist
-medic: yes
-likes: Zoologist
-inheritable: no
-recruits: yes
-
-Grows something green in every corner of the ship. Some of it is medicine.

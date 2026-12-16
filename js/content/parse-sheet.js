@@ -24,8 +24,9 @@ function parseBonus(value) {
   if (!m) return { error: `didn't understand the bonus "${value}" (example: toughness +1 on shoot)` };
   const attribute = key(m[1]);
   if (!ATTRIBUTES.includes(attribute)) return { error: attributeError(m[1]) };
+  // "on shoot/repair/flee/negotiate" is a combat action; any other word is an option tag
+  // ("tech +2 on plants" counts in tests of options tagged plants).
   const action = m[3] ? key(m[3]) : 'any';
-  if (!ACTIONS.includes(action)) return { error: `unknown action "${m[3]}" (use ${ACTIONS.join(', ')})` };
   return { attribute, value: Number(m[2]), action };
 }
 

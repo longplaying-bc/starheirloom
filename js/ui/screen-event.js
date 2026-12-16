@@ -42,7 +42,7 @@ register('event', (data) => {
       return el('div', { class: 'option' }, button(text, () => choose(i, null)));
     }
     const named = o.text.includes('{crew}') ? bindings.crew : o.text.includes('{target}') ? bindings.target : o.text.includes('{pilot}') ? st.pilotId : null;
-    const picker = whoPicker(st, c, o.test, named);
+    const picker = whoPicker(st, c, { ...o.test, tags: o.tags }, named);
     return el('div', { class: 'option' },
       button(`${text}  [${ATTR(o.test.attribute)} ${o.test.difficulty}]`, () => choose(i, picker.value)),
       whoChoice(st, picker));

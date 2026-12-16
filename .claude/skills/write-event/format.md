@@ -61,7 +61,7 @@ To make one outcome likelier, write it twice.
 ### Tags: options that go with or against a trait
 Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
 in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `revenge`, `careful`,
-`risky`, `tinker`, `greed`, `lie`, `faith`, `theft`, `drink`, `fire`, `creature`, `study`, `beauty`. A tag no trait reacts to gets a note from the checker.
+`risky`, `tinker`, `greed`, `lie`, `faith`, `theft`, `drink`, `fire`, `creature`, `study`, `beauty`, `plants` (Botanist: Tech +2 in tests of those options). A tag no trait reacts to gets a note from the checker.
 
 ```
 * Bet the week's pay
@@ -229,7 +229,8 @@ interactions, so the option never shows up for them at all.
 ## Traits — `content/traits/<name>.txt`
 ```
 # Gunner
-bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair, flee, negotiate (omit = always)
+bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair, flee, negotiate (omit = always),
+                                   or an option tag: "tech +2 on plants" counts in tests of options tagged plants
 clashes: Coward                 ← relations sour while both are aboard
 likes: Gambler                  ← relations improve while both are aboard
 inheritable: yes                ← can children get it? (default yes). "no" = earned in life (scars,

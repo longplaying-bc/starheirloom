@@ -50,7 +50,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
   }
   checkCaptivity(parsedEvents, warnings);
   // Option tags only matter if some trait reacts to them: an unknown one is probably a typo.
-  const reacted = new Set(Object.values(content.traits).flatMap((t) => (t.reactions ?? []).map((r) => r.tag)));
+  const reacted = new Set(Object.values(content.traits).flatMap((t) => [...(t.reactions ?? []).map((r) => r.tag), ...(t.bonuses ?? []).map((b) => b.action)]));
   for (const { event, path } of parsedEvents) {
     for (const o of event.options) {
       for (const tag of o.tags ?? []) {

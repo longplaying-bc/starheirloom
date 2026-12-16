@@ -1,0 +1,7 @@
+# Botanist
+bonus: tech +2 on plants
+likes: Zoologist
+inheritable: no
+recruits: yes
+
+Grows something green in every corner of the ship. Knows which ones you can eat.

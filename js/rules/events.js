@@ -117,11 +117,11 @@ export function testers(state, content, namedId = null) {
   return aboard(state).filter((c) => ageOf(c, state.date) >= 16 || c.id === state.pilotId);
 }
 
-export function bestFor(state, content, attribute, action = 'any', difficulty = 0) {
+export function bestFor(state, content, attribute, action = 'any', difficulty = 0, tags = []) {
   const people = testers(state, content);
   let best = people[0];
   for (const c of people) {
-    if (predictChance(state, content, { whoId: c.id, attribute, difficulty, action }) > predictChance(state, content, { whoId: best.id, attribute, difficulty, action })) best = c;
+    if (predictChance(state, content, { whoId: c.id, attribute, difficulty, action, tags }) > predictChance(state, content, { whoId: best.id, attribute, difficulty, action, tags })) best = c;
   }
   return best?.id ?? state.pilotId;
 }
@@ -279,8 +279,9 @@ export function chooseOption(random, state, content, { event, bindings }, index,
     }
   };
   if (option.test) {
-    const who = whoId ?? bestFor(state, content, option.test.attribute, 'any', option.test.difficulty);
-    check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any' }), whoId: who };
+    const tags = option.tags ?? [];
+    const who = whoId ?? bestFor(state, content, option.test.attribute, 'any', option.test.difficulty, tags);
+    check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any', tags }), whoId: who };
   }
   run(option.effects);
   const result = check ? (check.success ? option.success : option.failure) : option.random?.length ? random.pick(option.random) : (option.success ?? null);

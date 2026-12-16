@@ -104,3 +104,20 @@ test('the verifier notes a tag no trait reacts to', async () => {
   const { warnings } = checkReferences(base, [{ event, path: 'station/dice.txt' }]);
   assert.ok(warnings.some((w) => /tag "gamlbe".*did you mean "gamble"/.test(w.message)), JSON.stringify(warnings));
 });
+
+test('a bonus "on <tag>" counts only in tests of options with that tag', () => {
+  const botanist = sheet('# Botanist\nbonus: tech +2 on plants\n\nGreen.').sheet;
+  assert.deepEqual(botanist.bonuses, [{ attribute: 'tech', value: 2, action: 'plants' }]);
+  const c2 = { ...base, traits: { ...base.traits, botanist } };
+  const st = stateOf(c2, { traits: ['botanist'] });
+  const kara = st.crew[0];
+  const mods = (tags) => rollCheck(fixedRandom(), st, c2, { whoId: kara, attribute: 'tech', difficulty: 3, action: 'any', tags }).modifiers;
+  assert.ok(mods(['plants']).some((m) => m.value === 2 && /Botanist/.test(m.source)));
+  assert.ok(!mods([]).some((m) => /Botanist/.test(m.source)));
+  const PLANT = '# P\nplace: planet\n\nx\n\n* Study the vines  [test: Tech 5]\n  tags: plants\n  success: ok\n  failure: no\n';
+  const content = contentWithEvents({ 'planet/p.txt': PLANT }, c2);
+  const st2 = stateOf(content, { traits: ['botanist'] });
+  const res = chooseOption(fixedRandom(), st2, content, { event: content.events.p, bindings: {} }, 0);
+  assert.equal(res.check.whoId, st2.crew[0], 'the botanist is picked for a plant test');
+  assert.ok(res.check.modifiers.some((m) => /Botanist/.test(m.source)));
+});

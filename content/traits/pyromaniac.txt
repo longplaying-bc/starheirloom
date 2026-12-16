@@ -1,5 +1,4 @@
 # Pyromaniac
-bonus: toughness +1 on shoot
 when chosen: fire +2
 when refused: fire -2
 inheritable: no

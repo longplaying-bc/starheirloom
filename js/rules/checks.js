@@ -2,10 +2,10 @@
 // Every modifier is named so the player sees which "cards" kicked in.
 import { ageOf } from '../core/time.js';
 import { activeSides } from './sides.js';
-function modifiersFor(state, content, { whoId, attribute, action }) {
+function modifiersFor(state, content, { whoId, attribute, action, tags = [] }) {
   const who = state.characters[whoId];
   const mods = [];
-  const applies = (b) => b.attribute === attribute && (b.action === 'any' || b.action === action);
+  const applies = (b) => b.attribute === attribute && (b.action === 'any' || b.action === action || tags.includes(b.action));
   for (const t of who.traits) {
     const sheet = content.traits[t];
     for (const b of sheet?.bonuses ?? []) if (applies(b)) mods.push({ source: `${who.name} (${sheet.name})`, value: b.value });

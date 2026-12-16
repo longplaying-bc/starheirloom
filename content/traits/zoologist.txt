@@ -1,6 +1,6 @@
 # Zoologist
 bonus: tech +1
-likes: Herbalist
+likes: Botanist
 when chosen: creature +2, cruel -2
 inheritable: no
 recruits: yes

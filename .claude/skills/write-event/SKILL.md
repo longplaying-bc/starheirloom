@@ -37,7 +37,7 @@ Portuguese), but **everything you write into the game is in English**.
      "com cuidado" → `tags: careful`; "arriscado" → `tags: risky`; "mexer na máquina" → `tags: tinker`;
      "ganância / lucro" → `tags: greed`; "mentir / blefar" → `tags: lie`; "rezar / fé" → `tags: faith`; "roubar" → `tags: theft`; "beber / álcool" → `tags: drink`;
      "fogo / explodir / queimar" → `tags: fire`; "animais / criaturas" → `tags: creature`; "estudar / ler / pesquisar" → `tags: study`;
-     "apreciar algo belo / arte / festa" → `tags: beauty`
+     "apreciar algo belo / arte / festa" → `tags: beauty`; "plantas / ervas / jardim" → `tags: plants`
    - "se estiver triste / de mau humor" → `condition: crew mood <= 3`; "tripulação animada" → `condition: ship mood >= 7`
    - "chance de A; ou B; ou C" (sem teste) → one `random:` block per outcome
    - "passa N dias / semanas / meses" → `- time +N days` / `weeks` / `months`

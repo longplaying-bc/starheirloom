@@ -144,6 +144,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `creature` | animais, criaturas | Zoologist |
 | `study` | estudar, ler, pesquisar | Academic |
 | `beauty` | apreciar algo belo, arte | Artist |
+| `plants` | plantas, ervas, jardins | Botanist (Tech +2 nos testes dessas opções) |
 
 **Continuar em outra coisa:**
 - `→ combat: thug` começa um combate;
@@ -306,6 +307,7 @@ Tudo o que um traço pode ter:
 |---|---|
 | `bonus: toughness +1` | bônus sempre |
 | `bonus: toughness +1 on shoot` | só numa ação: `shoot`, `repair`, `flee` ou `negotiate` |
+| `bonus: tech +2 on plants` | só em testes de opções com essa tag |
 | `likes: Gambler` | a relação melhora quando os dois estão a bordo |
 | `clashes: Coward` | a relação piora quando os dois estão a bordo |
 | `loyal: yes` | nunca rouba, deserta nem se amotina |
