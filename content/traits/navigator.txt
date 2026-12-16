@@ -1,0 +1,6 @@
+# Navigator
+navigator: yes
+inheritable: no
+recruits: yes
+
+Knows the shortcuts the charts forgot, and a few the charts never knew.

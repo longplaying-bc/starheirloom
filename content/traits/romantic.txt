@@ -1,0 +1,5 @@
+# Romantic
+romance: 2
+birth chance: 3
+
+Falls in love with people, places, and at least one engine.

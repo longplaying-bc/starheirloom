@@ -1,6 +1,7 @@
 // Things the crew does on their own: steal, desert, fight, fall in love.
 // The game decides when and who; the author writes what happens (place: theft, desertion, fight, romance).
 // With nothing written, a short fallback here does the job.
+import { maxPower } from './trait-powers.js';
 import { aboardCrew, alive } from '../content/conditions.js';
 import { ageOf } from '../core/time.js';
 import { relationOf, isLoyal, adjustRelation, setBond, areRelatives } from './relations.js';
@@ -41,7 +42,13 @@ function candidates(state, content) {
   return list.filter((h) => stillFits(state, content, h));
 }
 
-const chanceOf = (state, content, h) => (h.kind === 'mutiny' ? mutinyChance(state, content) : CHANCES[h.kind]);
+// Romantic: falls in love more easily (the most romantic of the two counts).
+export function happeningChance(state, content, h) {
+  if (h.kind === 'mutiny') return mutinyChance(state, content);
+  if (h.kind === 'romance') return CHANCES.romance * Math.max(...[h.crew, h.target].map((id) => maxPower(state.characters[id], content, 'romance', 1)));
+  return CHANCES[h.kind];
+}
+const chanceOf = happeningChance;
 
 // Once a month: each possible happening rolls its chance; at most one is queued.
 export function rollHappenings(random, state, content) {

@@ -2,6 +2,7 @@
 // Every modifier is named so the player sees which "cards" kicked in.
 import { ageOf } from '../core/time.js';
 import { activeSides } from './sides.js';
+import { hasPower as sheetsHave } from './trait-powers.js';
 function modifiersFor(state, content, { whoId, attribute, action, tags = [], help = [] }) {
   const who = state.characters[whoId];
   const mods = [];
@@ -38,6 +39,9 @@ function modifiersFor(state, content, { whoId, attribute, action, tags = [], hel
     const tname = helper && content.traits[helper.traits.find((t) => h.traits.includes(t))]?.name;
     if (helper) mods.push({ source: helper.id === whoId ? `${helper.name} (${tname})` : `${helper.name} (${tname}) helps`, value: h.value });
   }
+  // Protective Parent: a child of theirs aboard.
+  if (sheetsHave(who, content, 'protective') && Object.values(state.characters).some((c) => c.parents?.includes(who.id) && !c.died && c.whereabouts === 'ship'))
+    mods.push({ source: `${who.name} (child aboard)`, value: 1 });
   if (who.mood <= 2) mods.push({ source: `${who.name} (low spirits)`, value: -1 });
   if (who.mood >= 9) mods.push({ source: `${who.name} (high spirits)`, value: 1 });
   if (who.wounded) mods.push({ source: `${who.name} (wounded)`, value: -2 });

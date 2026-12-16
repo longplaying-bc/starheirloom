@@ -1,0 +1,5 @@
+# Jealous
+jealous: yes
+birth chance: 2
+
+Counts every smile their partner gives away. Keeps the receipts.

@@ -1,0 +1,6 @@
+# Cook
+cook: yes
+inheritable: no
+recruits: yes
+
+Can make ration paste taste like a memory of home.

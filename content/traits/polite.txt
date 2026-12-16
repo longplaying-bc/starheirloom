@@ -1,0 +1,6 @@
+# Polite
+bonus: charm +1 on negotiate
+when chosen: rude -2, kind +1
+birth chance: 3
+
+Says please to the airlock. The airlock has never complained.

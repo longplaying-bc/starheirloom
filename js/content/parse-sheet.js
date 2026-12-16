@@ -11,7 +11,7 @@ export const INTENTS = ['shoot', 'charge', 'repair', 'board'];
 const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
 
 const KEYS = {
-  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator'],
+  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator', 'romance', 'jealous', 'protective', 'navigator', 'cook', 'always_inherited'],
   part: ['slot', 'effect', 'bonus', 'risk', 'price', 'escape_pod'],
   place: ['type', 'actions', 'names'],
   enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable', 'defeat'],
@@ -43,7 +43,7 @@ export function parseSheet(text, file, kind) {
   const name = lines[i++].content.replace(/^#+\s*/, '');
   const id = key(name); // events refer to sheets by name, e.g. "Unstable Reactor" -> unstable_reactor
   const defaults = {
-    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, interest: 0, shipBonuses: [], instigator: false },
+    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, interest: 0, shipBonuses: [], instigator: false, romance: 1, jealous: false, protective: false, navigator: false, cook: false, alwaysInherited: false },
     part: { slot: null, effects: [], bonuses: [], risk: null, price: 100, escapePod: false },
     place: { type: id, actions: [], names: [] },
     enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false, defeat: { type: 'death' } },
@@ -87,6 +87,12 @@ export function parseSheet(text, file, kind) {
       case 'trait.interest': sheet.interest = Number(v.replace('%', '')); break;
       case 'trait.ship_bonus': { const b = parseBonus(v); if (b.error) err(l.number, b.error); else sheet.shipBonuses.push(b); break; }
       case 'trait.instigator': sheet.instigator = yes(v); break;
+      case 'trait.romance': sheet.romance = num(); break;
+      case 'trait.jealous': sheet.jealous = yes(v); break;
+      case 'trait.protective': sheet.protective = yes(v); break;
+      case 'trait.navigator': sheet.navigator = yes(v); break;
+      case 'trait.cook': sheet.cook = yes(v); break;
+      case 'trait.always_inherited': sheet.alwaysInherited = yes(v); break;
       case 'trait.better_prices': sheet.betterPrices = Number(v.replace('%', '')); if (Number.isNaN(sheet.betterPrices)) err(l.number, 'better prices must be a number (example: better prices: 10)'); break;
       case 'part.slot': {
         const s = key(v);

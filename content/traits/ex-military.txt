@@ -1,0 +1,9 @@
+# Ex-Military
+bonus: toughness +1 on shoot
+when chosen: careful +2
+likes: Veteran, Gunner
+clashes: Ex-Convict
+inheritable: no
+recruits: yes
+
+Still makes the bed every morning. Still salutes by accident.

@@ -3,7 +3,7 @@ import { ageOf } from '../core/time.js';
 import { hasPower, sumPower, maxPower, firstWith, settleMood } from './trait-powers.js';
 import { childChance } from './family.js';
 import { ATTRIBUTES } from '../content/effects.js';
-import { adjustRelation } from './relations.js';
+import { adjustRelation, relationOf } from './relations.js';
 import { checkPromises } from './promises.js';
 import { rollGender, pickName } from './gender.js';
 import { rollHappenings } from './happenings.js';
@@ -45,7 +45,7 @@ export function makeChild(random, content, a, b, date) {
   for (const parent of [a, b]) {
     for (const t of parent.traits) {
       const sheet = content.traits[t];
-      if (sheet && sheet.inheritable !== false && random.chance(0.5)) traits.add(t);
+      if (sheet && sheet.inheritable !== false && random.chance(sheet.alwaysInherited ? 1 : 0.5)) traits.add(t);
     }
   }
   // Each trait rolls its own birth chance: "birth chance: 8" means 8% of newborns get it fresh.
@@ -88,8 +88,10 @@ const MOOD_DRIFT_MONTHS = 3;
 function monthTick(random, state, content, messages) {
   // Every 3 months moods drift a step back toward 5, or toward a trait's own mood (Melancholic: 2).
   // First, so that this month's news (a broken promise...) is felt in full.
+  // A cook aboard: good food, and moods settle a little higher (6 instead of 5).
+  const cookAboard = aboard(state).some((c) => hasPower(c, content, 'cook'));
   if (state.date.month % MOOD_DRIFT_MONTHS === 0) for (const c of aboard(state)) {
-    const target = firstWith(c, content, 'moodTarget')?.moodTarget ?? 5;
+    const target = firstWith(c, content, 'moodTarget')?.moodTarget ?? (cookAboard ? 6 : 5);
     c.mood += Math.sign(target - c.mood);
   }
   messages.push(...checkPromises(state));
@@ -97,7 +99,7 @@ function monthTick(random, state, content, messages) {
   for (const c of people) {
     // Illness that comes on its own (Sickly).
     const sick = maxPower(c, content, 'sickly');
-    if (sick && !c.wounded && random.chance(sick / 100)) { c.wounded = true; messages.push(`${c.name.split(' ')[0]} fell ill.`); }
+    if (sick && !c.wounded && random.chance(sick / 100)) { wound(state, content, c, messages); messages.push(`${c.name.split(' ')[0]} fell ill.`); }
     // A medic aboard: the wounded may get better on their own.
     if (c.wounded && people.some((m) => m !== c && hasPower(m, content, 'medic')) && random.chance(0.25)) c.wounded = false;
   }
@@ -108,6 +110,14 @@ function monthTick(random, state, content, messages) {
   if (people.length > 1 && people.some((c) => hasPower(c, content, 'instigator'))) {
     const [a, b] = random.shuffle(people);
     adjustRelation(state, a.id, b.id, -1);
+  }
+  // Jealous: when the one they love grows close (+6) to someone else aboard.
+  for (const c of people.filter((p) => hasPower(p, content, 'jealous'))) {
+    const loves = Object.entries(c.bonds ?? {}).filter(([, b]) => b === 'romance' || b === 'married').map(([id]) => id);
+    const rival = people.find((o) => o.id !== c.id && !loves.includes(o.id) && loves.some((l) => relationOf(state, l, o.id) >= 6));
+    if (!rival) continue;
+    c.mood = Math.max(0, c.mood - 1); adjustRelation(state, c.id, rival.id, -1);
+    messages.push(`${c.name.split(' ')[0]} is jealous of ${rival.name.split(' ')[0]}.`);
   }
   // A natural leader brings two people aboard a little closer every month.
   if (people.length > 1 && people.some((c) => hasPower(c, content, 'leader'))) {
@@ -172,6 +182,17 @@ export function passTime(random, state, content, weeks) {
     if (state.date.month > 12) { state.date.month = 1; state.date.year += 1; }
     monthTick(random, state, content, messages);
     if (!alive(state.characters[state.pilotId])) break;
+  }
+  return messages;
+}
+
+// Someone gets hurt. A protective parent aboard feels it too (mood −3).
+export function wound(state, content, c, messages = []) {
+  c.wounded = true;
+  for (const p of aboard(state)) {
+    if (!c.parents?.includes(p.id) || !hasPower(p, content, 'protective')) continue;
+    p.mood = Math.max(0, p.mood - 3);
+    messages.push(`${p.name.split(' ')[0]} is beside ${p.gender === 'woman' ? 'herself' : p.gender === 'man' ? 'himself' : 'themself'} with worry.`);
   }
   return messages;
 }

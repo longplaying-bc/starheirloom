@@ -1,0 +1,8 @@
+# Noble
+bonus: charm +1
+clashes: Ex-Convict
+always inherited: yes
+birth chance: 0
+recruits: no
+
+Old blood, old name, old debts. Once a family is noble, it stays noble.

@@ -1,0 +1,6 @@
+# Protective Parent
+protective: yes
+inheritable: no
+recruits: yes
+
+Would fight the void itself for their kids. Has, once.

@@ -9,7 +9,11 @@ import { hasPower, appetite } from './trait-powers.js';
 
 export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
 
-export const mouths = (state, content) => aboard(state).reduce((n, c) => n + appetite(c, content), 0);
+// A cook aboard: the ship eats 1 supply less a month, never under 1.
+export const mouths = (state, content) => {
+  const n = aboard(state).reduce((sum, c) => sum + appetite(c, content), 0);
+  return aboard(state).some((c) => hasPower(c, content, 'cook')) ? Math.max(1, n - 1) : n;
+};
 
 // A good haggler aboard (a trait with "better prices: 10") makes prices 10% better: cheaper to
 // buy, dearer to sell. The best one does the talking; it doesn't add up.
@@ -43,6 +47,10 @@ export function travel(random, state, content, stopId) {
   if (!d.affordable) throw new Error(`Not enough fuel: the trip needs ${d.fuel}.`);
   state.resources.fuel -= d.fuel;
   const messages = [];
+  // A navigator aboard finds a shortcut one trip in three.
+  if (aboard(state).some((c) => hasPower(c, content, 'navigator')) && random.chance(1 / 3)) {
+    state.resources.fuel += 1; messages.push('The navigator found a shortcut: 1 fuel saved.');
+  }
   const hunger = eat(random, state, d.months, content);
   if (hunger) messages.push(hunger);
   messages.push(...passTime(random, state, content, d.months * 4));

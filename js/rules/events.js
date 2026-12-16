@@ -2,7 +2,7 @@
 // and applies the effects of the option the player chose.
 import { evaluate, aboardCrew, alive } from '../content/conditions.js';
 import { ATTRIBUTES } from '../content/effects.js';
-import { createCharacter, passTime, kill, log, aboard, ageOf, leaveCrew } from './characters.js';
+import { createCharacter, passTime, kill, log, aboard, ageOf, leaveCrew, wound } from './characters.js';
 import { adjustRelation, setBond, areRelatives, relationOf } from './relations.js';
 import { breakPart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
@@ -230,7 +230,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       c.traits = c.traits.filter((t) => t !== e.trait);
       return `${first(c.name)} loses ${name}`;
     }
-    case 'wound': { const c = person(e.who); if (!alive(c)) return null; c.wounded = true; return `${first(c.name)} is wounded`; }
+    case 'wound': { const c = person(e.who); if (!alive(c)) return null; const more = wound(state, content, c); return [`${first(c.name)} is wounded`, ...more].join('. '); }
     case 'leave': {
       const c = person(e.who); if (!alive(c) || c.id === state.pilotId) return null;
       leaveCrew(state, c.id); return `${first(c.name)} leaves the crew`;

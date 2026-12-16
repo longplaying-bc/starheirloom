@@ -289,6 +289,12 @@ superstitious: yes               ← mood +1 / −1 when someone else passes / f
 interest: 2                      ← with this person aboard, credits grow 2% a month
 ship bonus: toughness +1 on shoot ← like bonus:, but for everyone aboard (themselves included)
 instigator: yes                  ← every month two people aboard get −1 relation
+romance: 2                       ← falls in love twice as easily
+jealous: yes                     ← every month, if the one they love is close (+6) to someone else aboard: mood −1, relation −1 with the rival
+protective: yes                  ← +1 to every test while a child of theirs is aboard; mood −3 when a child is wounded
+navigator: yes                   ← one trip in three costs 1 fuel less
+cook: yes                        ← the ship eats 1 supply less a month (never under 1); moods settle at 6, not 5
+always inherited: yes            ← every child of someone with it gets it (Noble); use with birth chance: 0 and recruits: no
 
 Talks to the cannons. The cannons seem to listen.
 ```

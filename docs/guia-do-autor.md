@@ -361,6 +361,12 @@ Tudo o que um traço pode ter:
 | `interest: 2` | os créditos rendem 2% ao mês com ele a bordo |
 | `ship bonus: toughness +1 on shoot` | bônus para todo mundo a bordo, ele incluído |
 | `instigator: yes` | todo mês, duas pessoas a bordo se desentendem (−1 relação) |
+| `romance: 2` | se apaixona com o dobro de facilidade |
+| `jealous: yes` | todo mês, se a pessoa amada estiver muito próxima (+6) de outra a bordo: humor −1 e relação −1 com o rival |
+| `protective: yes` | +1 em todos os testes com um filho a bordo; humor −3 quando um filho se fere |
+| `navigator: yes` | uma viagem em cada três gasta 1 combustível a menos |
+| `cook: yes` | a nave come 1 suprimento a menos por mês (nunca menos que 1); o humor tende a 6, não 5 |
+| `always inherited: yes` | todo filho de quem tem o traço nasce com ele (Noble); use com `birth chance: 0` e `recruits: no` |
 
 **Corpo e família**
 
