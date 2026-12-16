@@ -88,3 +88,17 @@ test('help: someone else aboard with the trait adds to the test', async () => {
   const res = chooseOption(fixedRandom(), st, base, { event, bindings: {} }, 0, pilot.id);
   assert.ok(res.check.modifiers.some((m) => /helps/.test(m.source)));
 });
+
+test('chained events live in events/chained/, and only they do', async () => {
+  const { checkReferences } = await import('../js/content/verifier.js');
+  const ev = (src, path) => ({ event: parseEvent(src, path).event, path });
+  const main = ev('# Main\nplace: asteroids\n\nx\n\n* Go → event: next\n', 'events/asteroids/main.txt');
+  const good = ev('# Next\nplace: chained\n\nx\n\n* Ok\n  - credits +1\n', 'events/chained/main/next.txt');
+  const misplaced = ev('# Next\nplace: chained\n\nx\n\n* Ok\n  - credits +1\n', 'events/asteroids/next.txt');
+  const notChained = ev('# Next\nplace: asteroids\n\nx\n\n* Ok\n  - credits +1\n', 'events/chained/main/next.txt');
+  const content = { ...base, events: {} };
+  assert.deepEqual(checkReferences(content, [main, good], new Set(['main', 'next'])).errors, []);
+  assert.match(checkReferences(content, [main, misplaced], new Set(['main', 'next'])).errors[0].message, /goes in content\/events\/chained/);
+  assert.match(checkReferences(content, [main, notChained], new Set(['main', 'next'])).errors[0].message, /need "place: chained"/);
+  assert.ok(checkReferences(content, [good], new Set(['next'])).warnings.some((w) => /no event leads here/.test(w.message)));
+});

@@ -85,7 +85,8 @@ Portuguese), but **everything you write into the game is in English**.
 4. **Save and verify.** Write `content/events/<theme>/<id>.txt` (theme = the place folder:
    station, planet, ruin, asteroids, travel, desperate, clue, crew; id = title in
    kebab-case). Crew interactions go in `interactions/`, refusals in `busy/`, and
-   theft/desertion/fight/romance in `happenings/`. Run `node tools/verify.js` and fix every ERROR until it prints "All good!".
+   theft/desertion/fight/romance in `happenings/`. Follow-ups (`place: chained`) go in
+   `chained/<main-event-id>/` — one folder per main event, never next to the main event. Run `node tools/verify.js` and fix every ERROR until it prints "All good!".
    Notes about memories that are never checked are fine when the author plans a follow-up.
 
 5. **Offer what's missing.** If the event mentions a trait, part or enemy that doesn't

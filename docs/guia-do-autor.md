@@ -46,7 +46,7 @@ Cada evento diz em que **lugar** (`place:`) pode aparecer.
 | `any` | em qualquer parada ou viagem |
 | `desperate` | sem combustível ou sem comida |
 | `clue` | ao investigar uma parada que esconde uma pista do tesouro |
-| `chained` | nunca sozinho: só como continuação de outro evento (`→ event:`), com as mesmas pessoas |
+| `chained` | nunca sozinho: só como continuação de outro evento (`→ event:`), com as mesmas pessoas. Ficam em `content/events/chained/<evento principal>/` |
 
 **A tripulação** (o jogo escolhe o momento):
 

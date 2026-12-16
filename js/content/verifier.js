@@ -49,6 +49,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
     }
   }
   checkCaptivity(parsedEvents, warnings);
+  checkChained(parsedEvents, errors, warnings);
   // Option tags only matter if some trait reacts to them: an unknown one is probably a typo.
   const reacted = new Set(Object.values(content.traits).flatMap((t) => [...(t.reactions ?? []).map((r) => r.tag), ...(t.bonuses ?? []).map((b) => b.action)]));
   for (const { event, path } of parsedEvents) {
@@ -104,5 +105,18 @@ function checkCaptivity(parsedEvents, warnings) {
       const ok = ends(o.effects) || (o.random ? o.random.every((b) => ends(b.effects)) : o.test ? branches.length === 2 && branches.every((b) => ends(b.effects)) : branches.some((b) => ends(b.effects)));
       if (!ok) warnings.push({ file: path, line: o.line, message: `option "${o.text}" doesn't end the mutiny (mutineers leave / mutineers die / forgive mutineers / {pilot} imprisoned by mutineers / {pilot} dies) — it will just fizzle out` });
     }
+  }
+}
+
+// Follow-ups (place: chained) live in events/chained/<main event>/, and only there, so a theme
+// folder holds only events that happen on their own.
+function checkChained(parsedEvents, errors, warnings) {
+  const reached = new Set(parsedEvents.flatMap(({ event }) => (event.refs ?? []).filter((r) => r.kind === 'event').map((r) => r.id)));
+  for (const { event, path } of parsedEvents) {
+    const inFolder = /(^|\/)events\/chained\//.test(path) || path.startsWith('chained/');
+    const chained = event.place.includes('chained');
+    if (chained && !inFolder) errors.push({ file: path, line: 1, message: 'a "place: chained" event goes in content/events/chained/<main event>/ (e.g. chained/the-lone-flower/)' });
+    if (inFolder && !chained) errors.push({ file: path, line: 1, message: 'events in content/events/chained/ need "place: chained" (they only happen through → event:)' });
+    if (chained && !reached.has(event.id)) warnings.push({ file: path, line: 1, message: `no event leads here yet (→ event: ${event.id})` });
   }
 }

@@ -87,6 +87,9 @@ in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `reve
 food), `clue` (when investigating a stop that hides a clue). Several: `place: station, planet`.
 `chained`: never happens on its own, only through `→ event:` from another event (a follow-up,
 a request, a second roll). It keeps the people of the event that led to it: `{crew}` stays the same.
+**Chained events live in `content/events/chained/<main event>/`** (e.g. `chained/the-lone-flower/the-roots-give-way.txt`),
+and only there: the checker gives an ERROR for a `place: chained` event elsewhere, or a file in
+`chained/` without `place: chained`, and a note for a chained event nothing leads to yet.
 
 **Crew places** (`place: any` never matches these; folders in brackets are the usual home):
 | Place | When | `{crew}` / `{target}` |
