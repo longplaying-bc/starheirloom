@@ -2,7 +2,7 @@
 // Every modifier is named so the player sees which "cards" kicked in.
 import { ageOf } from '../core/time.js';
 import { activeSides } from './sides.js';
-function modifiersFor(state, content, { whoId, attribute, action, tags = [] }) {
+function modifiersFor(state, content, { whoId, attribute, action, tags = [], help = [] }) {
   const who = state.characters[whoId];
   const mods = [];
   const applies = (b) => b.attribute === attribute && (b.action === 'any' || b.action === action || tags.includes(b.action));
@@ -21,6 +21,12 @@ function modifiersFor(state, content, { whoId, attribute, action, tags = [] }) {
     const s = activeSides(state);
     if (s.loyal.length) mods.push({ source: 'Loyal crew', value: s.loyal.length });
     if (s.mutineers.length > 1) mods.push({ source: 'Mutineers', value: -(s.mutineers.length - 1) });
+  }
+  // "help: Botanist +1" on an option: someone else aboard with the trait lends a hand.
+  for (const h of help) {
+    const helper = [state.characters[state.pilotId], ...state.crew.map((id) => state.characters[id])]
+      .find((c) => c && !c.died && c.id !== whoId && c.whereabouts === 'ship' && c.traits.some((t) => h.traits.includes(t)));
+    if (helper) mods.push({ source: `${helper.name} (${content.traits[helper.traits.find((t) => h.traits.includes(t))]?.name}) helps`, value: h.value });
   }
   if (who.mood <= 2) mods.push({ source: `${who.name} (low spirits)`, value: -1 });
   if (who.mood >= 9) mods.push({ source: `${who.name} (high spirits)`, value: 1 });

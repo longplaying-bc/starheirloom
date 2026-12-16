@@ -114,7 +114,7 @@ export function parseEvent(text, file) {
         else test = { attribute, difficulty: Number(tm[2]) };
       }
       if (!tm && /\[\s*test/i.test(t)) err(l.number, 'didn\'t understand the test: write it like [test: Charm 4]');
-      option = { text: '', line: l.number, showIf: [], tags: [], test, effects: [], success: null, failure: null, resultIndent: null };
+      option = { text: '', line: l.number, showIf: [], tags: [], help: [], test, effects: [], success: null, failure: null, resultIndent: null };
       option.text = splitArrow(l, t, option.effects);
       result = null;
       continue;
@@ -141,6 +141,14 @@ export function parseEvent(text, file) {
       result = { block, indent: l.indent };
       continue;
     }
+    const hp = l.content.match(/^help\s*:\s*(.+?)\s+([+-]\d+)$/i);
+    if (hp) {
+      const traits = hp[1].split(/\s+or\s+|\s*,\s*/i).map((t) => key(t)).filter(Boolean);
+      option.help.push({ traits, value: Number(hp[2]) });
+      for (const id of traits) event.refs.push({ kind: 'trait', id, line: l.number });
+      continue;
+    }
+    if (/^help\s*:/i.test(l.content)) { err(l.number, `didn't understand "${l.content}" (example: help: Botanist +1)`); continue; }
     const tg = l.content.match(/^tags?\s*:\s*(.+)$/i);
     if (tg) { option.tags.push(...tg[1].split(',').map((t) => key(t)).filter(Boolean)); continue; }
     const im = l.content.match(/^if\s*:\s*(.+)$/i);

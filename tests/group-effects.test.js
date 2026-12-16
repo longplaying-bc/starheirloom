@@ -72,3 +72,19 @@ test('place: chained events only come through → event:', () => {
   for (const ctx of ['asteroids', 'travel', 'chained']) assert.equal(pickEvent(fixedRandom(), st, content, ctx), null);
   assert.ok(startEvent(fixedRandom(), st, content, 'next'));
 });
+
+test('help: someone else aboard with the trait adds to the test', async () => {
+  const { rollCheck } = await import('../js/rules/checks.js');
+  const SRC = '# D\nplace: asteroids\n\nx\n\n* Dig  [test: Tech 3]\n  help: Botanist +1\n  success: ok\n  failure: no\n';
+  const { event, errors } = parseEvent(SRC, 'asteroids/d.txt');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(event.options[0].help, [{ traits: ['botanist'], value: 1 }]);
+  const { st, pilot, kara } = setup();
+  const args = (who) => ({ whoId: who, attribute: 'tech', difficulty: 3, action: 'any', help: event.options[0].help });
+  assert.ok(!rollCheck(fixedRandom(), st, base, args(pilot.id)).modifiers.some((m) => /helps/.test(m.source)));
+  kara.traits = ['botanist'];
+  assert.ok(rollCheck(fixedRandom(), st, base, args(pilot.id)).modifiers.some((m) => m.value === 1 && /helps/.test(m.source)));
+  assert.ok(!rollCheck(fixedRandom(), st, base, args(kara.id)).modifiers.some((m) => /helps/.test(m.source)), 'no helping yourself');
+  const res = chooseOption(fixedRandom(), st, base, { event, bindings: {} }, 0, pilot.id);
+  assert.ok(res.check.modifiers.some((m) => /helps/.test(m.source)));
+});

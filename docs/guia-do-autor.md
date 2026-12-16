@@ -101,6 +101,8 @@ As habilidades vão de 1 a 5:
 
 O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de −2 a +2. O jogador escolhe quem faz o teste.
 
+**Ajuda de quem está a bordo:** numa opção com teste, `help: Botanist +1` dá +1 ao teste se outra pessoa a bordo (não quem faz o teste) tiver o traço.
+
 **Com sorteio** ("chance de A, ou B, ou C"):
 ```
 * Accept the tea

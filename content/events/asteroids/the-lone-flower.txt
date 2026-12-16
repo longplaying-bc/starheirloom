@@ -22,6 +22,7 @@ On a bare rock in the middle of the belt, where nothing has any right to live, a
     if: nobody aboard has trait Botanist
     - {crew} wounded
   random: The petals sting. By evening, {pilot}'s hand has swollen to twice its size.
+    if: nobody aboard has trait Botanist or Medic
     - {pilot} wounded
 
 * Pick the flower
@@ -55,6 +56,7 @@ On a bare rock in the middle of the belt, where nothing has any right to live, a
 
 * Dig it up, roots and all, and bring it aboard  [test: Tech 3]
   tags: plants
+  help: Botanist +1
   success: It survives the trip. There is a little green on the bridge now, and people stop to look at it.
     - everyone mood +1
     - remember: flower_aboard

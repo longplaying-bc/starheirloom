@@ -66,6 +66,10 @@ it, that option's `{crew}` is someone who does (maybe the captain; then `relatio
 An event whose `{crew}` only appears in such options can also happen to a captain sailing alone. So several such options can show up together, each with its own
 person. The one clicked in a `place: crew` event (or the thief, the deserter...) is never swapped.
 
+**Help.** `help: Botanist +1` under an option with a test: if someone aboard other than the one
+taking the test has the trait, the test gets +1 (shown as "Ana (Botanist) helps"). Several traits:
+`help: Medic or Botanist +1`.
+
 ### Tags: options that go with or against a trait
 Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
 in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `revenge`, `careful`,
