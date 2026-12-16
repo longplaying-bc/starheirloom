@@ -1,5 +1,4 @@
 # Instigator
-instigator: yes
 when chosen: violent +2
 clashes: Peacemaker
 inheritable: no

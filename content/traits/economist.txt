@@ -1,5 +1,5 @@
 # Economist
-interest: 2
+interest: 5
 likes: Academic
 inheritable: no
 recruits: yes
