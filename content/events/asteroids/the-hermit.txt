@@ -4,13 +4,17 @@ place: asteroids
 A lone old man sits outside a one-room habitat clinging to a rock. When he sees you, he waves with a warm smile, a teapot in his hand.
 
 * Accept the tea and listen to a story
+  tags: kind
   - time +2 days
   random: He spends an hour on the care and feeding of fuel lines. More than you wanted to know, and some of it is useful.
     - fuel +1
   random: Before you go, he digs through his heavy pack and presses a few ration bars into your hands.
     - supplies +1
   random: It's a story about his daughter, and it doesn't end well. The tea goes cold.
+    if: pilot does not have trait Melancholic
     - {pilot} mood -1
+  random: It's a story about his daughter, and it doesn't end well. {pilot} only nods. Some sadness is old company.
+    if: pilot has trait Melancholic
   random: It's a ridiculous story about a smuggler, a goat and a customs officer. You laugh until it hurts.
     - {pilot} mood +1
 
@@ -23,12 +27,32 @@ A lone old man sits outside a one-room habitat clinging to a rock. When he sees 
     - supplies -2
     - fuel +1
 
-* {pilot} spikes the tea  [test: Toughness 3]
+* {crew} spikes the tea  [test: Toughness 3]
+  if: crew has trait Drunk
   tags: risky, drink
   - supplies -1
   - time +3 days
   - everyone mood +1
   - relation everyone +1
   success: It turns into a party. Someone finds an accordion. The hermit dances on the table.
-  failure: It turns into a party, and then into the worst morning of your life.
-    - {pilot} wounded
+  failure: It turns into a party, and then into the worst morning of {crew}'s life.
+    - {crew} wounded
+
+* {crew} pockets a ration bar while he pours  [test: Tech 3]
+  if: crew has trait Klepto
+  tags: theft
+  success: He never notices. {crew} looks very pleased with {crew:him}self all the way back to the ship.
+    - supplies +1
+  failure: He notices. The smile stays, but he walks to the airlock controls and vents a cloud of rock grit right into your hull.
+    - hull -2
+    - relation {pilot} {crew} -1
+
+* {crew} and the old man trade war stories
+  if: crew has trait Veteran or Survivor's Guilt
+  - time +1 days
+  - {crew} mood +2
+  success: It turns out he served too, on the other side of a war nobody remembers. They talk until the tea is gone and the stars have moved.
+
+* Thank him, but you have no time for tea
+  tags: rude
+  success: His smile slips, just a little. He waves anyway as you leave.

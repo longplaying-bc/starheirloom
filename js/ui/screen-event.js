@@ -1,7 +1,7 @@
 import { el, button, art, percent } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar, whoPicker, whoChoice, checkSummary, messages } from './common.js';
-import { fillText, visibleOptions, chooseOption, startEvent } from '../rules/events.js';
+import { fillText, visibleOptions, chooseOption, startEvent, optionBindings } from '../rules/events.js';
 import { predictChance } from '../rules/checks.js';
 import { startCombat } from '../rules/combat.js';
 
@@ -28,7 +28,7 @@ register('event', (data) => {
       show('place');
     };
     return el('section', {}, ...header,
-      el('p', { class: 'chosen' }, '› ', fillText(option.text, st, bindings)),
+      el('p', { class: 'chosen' }, '› ', fillText(option.text, st, r.bindings ?? bindings)),
       r.check ? checkSummary(st, c, r.check, option.test) : null,
       r.text ? el('p', { class: 'story' }, r.text) : null,
       r.applied.length ? el('ul', { class: 'applied' }, r.applied.map((a) => el('li', {}, a))) : null,
@@ -37,11 +37,12 @@ register('event', (data) => {
 
   const choices = visibleOptions(event, st, bindings, c).map((i) => {
     const o = event.options[i];
-    const text = fillText(o.text, st, bindings);
+    const ob = optionBindings(event, st, bindings, c, i);
+    const text = fillText(o.text, st, ob);
     if (!o.test) {
       return el('div', { class: 'option' }, button(text, () => choose(i, null)));
     }
-    const named = o.text.includes('{crew}') ? bindings.crew : o.text.includes('{target}') ? bindings.target : o.text.includes('{pilot}') ? st.pilotId : null;
+    const named = o.text.includes('{crew}') ? ob.crew : o.text.includes('{target}') ? ob.target : o.text.includes('{pilot}') ? st.pilotId : null;
     const picker = whoPicker(st, c, { ...o.test, tags: o.tags }, named);
     return el('div', { class: 'option' },
       button(`${text}  [${ATTR(o.test.attribute)} ${o.test.difficulty}]`, () => choose(i, picker.value)),

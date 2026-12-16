@@ -109,7 +109,9 @@ O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de �
   random: The story is sad.
     - {pilot} mood -1
 ```
-Para deixar uma saída mais provável, escreva-a duas vezes.
+Para deixar uma saída mais provável, escreva-a duas vezes. Uma saída pode ter seu próprio `if:` e só é sorteada quando ele é verdadeiro.
+
+**Opção para quem tem um traço:** `if: crew has trait Drunk` faz a opção aparecer se alguém a bordo for Drunk, e nela `{crew}` é essa pessoa. Várias opções assim podem aparecer juntas, cada uma com a sua pessoa.
 
 **Opção que só aparece às vezes:**
 ```
@@ -145,6 +147,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `study` | estudar, ler, pesquisar | Academic |
 | `beauty` | apreciar algo belo, arte | Artist |
 | `plants` | plantas, ervas, jardins | Botanist (Tech +2 nos testes dessas opções) |
+| `rude` | ser grosseiro, recusar com desdém | Gentle |
 
 **Continuar em outra coisa:**
 - `→ combat: thug` começa um combate;
@@ -171,6 +174,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 |---|---|
 | `crew has trait Gambler or Reckless` | alguém a bordo tem o traço |
 | `pilot has trait Lucky` | o capitão tem o traço |
+| `pilot does not have trait Melancholic` | o capitão não tem o traço (também `crew`) |
 | `crew age >= 18`, `pilot age > 50` | idade |
 | `crew is a woman` / `crew is a man` | gênero |
 | `crew is family` / `crew is not family` | parente do capitão |

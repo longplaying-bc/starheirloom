@@ -37,6 +37,7 @@ function bindPeople(random, state, content, event, bindings) {
     if (state.captivity && state.mutiny) { const loyal = activeSides(state).loyal; if (adults.some((c) => loyal.includes(c.id))) adults = adults.filter((c) => loyal.includes(c.id)); }
     if (!adults.length) return null;
     b.crew = random.pick(adults).id;
+    b.crewRandom = true; // options that ask for a trait may bring in someone else (optionBindings)
   }
   if (!b.target && uses(event, 'target')) {
     let others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
@@ -103,8 +104,23 @@ export function fillText(text, state, bindings) {
     .replace(/\{place\}/g, state.world.stops[state.location]?.name ?? 'here');
 }
 
+// An option whose if: says "crew has trait X" is about someone with that trait: when the event's
+// {crew} was picked at random and doesn't fit, the option brings in someone aboard who does
+// (so a Drunk and a Klepto aboard can both get their own option). A {crew} the place gave (the
+// one clicked, the thief...) is never swapped.
+export function optionBindings(event, state, bindings, content, index) {
+  const o = event.options[index];
+  const fits = (b) => o.showIf.every((c) => evaluate(c, { state, bindings: b, content }).ok);
+  if (!bindings.crewRandom || !o.showIf.some((c) => c.type === 'crewTrait') || fits(bindings)) return bindings;
+  const other = aboardCrew(state).find((c) => c.id !== bindings.target && ageOf(c, state.date) >= 16 && fits({ ...bindings, crew: c.id }));
+  return other ? { ...bindings, crew: other.id } : bindings;
+}
+
 export function visibleOptions(event, state, bindings, content) {
-  return event.options.map((o, i) => i).filter((i) => event.options[i].showIf.every((c) => evaluate(c, { state, bindings, content }).ok));
+  return event.options.map((o, i) => i).filter((i) => {
+    const b = optionBindings(event, state, bindings, content, i);
+    return event.options[i].showIf.every((c) => evaluate(c, { state, bindings: b, content }).ok);
+  });
 }
 
 // Who is best at a test: the pilot or an adult aboard with the highest chance.
@@ -266,8 +282,9 @@ function traitReactions(state, content, event, bindings, index) {
   return lines;
 }
 
-export function chooseOption(random, state, content, { event, bindings }, index, whoId = null) {
+export function chooseOption(random, state, content, { event, bindings: given }, index, whoId = null) {
   const option = event.options[index];
+  const bindings = optionBindings(event, state, given, content, index);
   const applied = traitReactions(state, content, event, bindings, index);
   let next = null, text = '', check = null;
   const run = (effects) => {
@@ -284,7 +301,7 @@ export function chooseOption(random, state, content, { event, bindings }, index,
     check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any', tags }), whoId: who };
   }
   run(option.effects);
-  const result = check ? (check.success ? option.success : option.failure) : option.random?.length ? random.pick(option.random) : (option.success ?? null);
+  const result = check ? (check.success ? option.success : option.failure) : option.random?.length ? pickOutcome(random, state, content, option, bindings) : (option.success ?? null);
   if (result) { text = fillText(result.text, state, bindings); run(result.effects); }
   // A mutiny or retake that ended without saying what happens to the mutineers: a mutiny just
   // fizzles out; after a retake they are thrown off. Not if the story goes on in another event,
@@ -302,5 +319,11 @@ export function chooseOption(random, state, content, { event, bindings }, index,
   if (m && !state.captivity && !m.retakePending && alive(state.characters[state.pilotId]) && next?.type !== 'event') {
     if (m.phase === 'retake') { const line = mutineersLeave(state); if (line) applied.push(line); } else endMutiny(state);
   }
-  return { text, check, applied, next };
+  return { text, check, applied, next, bindings };
+}
+
+// One random: outcome, among those whose if: lines (if any) are true.
+function pickOutcome(random, state, content, option, bindings) {
+  const fitting = option.random.filter((b) => (b.showIf ?? []).every((c) => evaluate(c, { state, bindings, content }).ok));
+  return fitting.length ? random.pick(fitting) : null;
 }

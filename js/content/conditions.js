@@ -14,6 +14,8 @@ const BANDS = { 'is devoted to': 'devoted', 'is close to': 'close', 'is friends 
 const rules = [
   [/^crew has trait (.+)$/i, (m) => ({ type: 'crewTrait', traits: splitOr(m[1]) })],
   [/^pilot has trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]) })],
+  [/^pilot does not have trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]), negate: true })],
+  [/^(crew|target) does not have trait (.+)$/i, (m) => ({ type: 'roleLacksTrait', who: m[1].toLowerCase(), traits: splitOr(m[2]) })],
   [new RegExp(`^${ROLE} mood\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'mood', who: m[1].toLowerCase(), op: m[2], value: Number(m[3]) })],
   [new RegExp(`^ship mood\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'shipMood', op: m[1], value: Number(m[2]) })],
   [new RegExp(`^${ROLE} age\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'age', who: m[1].toLowerCase(), op: m[2], value: Number(m[3]) })],
@@ -119,7 +121,11 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       if (random) candidates = random.shuffle(candidates);
       return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
     }
-    case 'pilotTrait': return pilot && pilot.traits.some((t) => cond.traits.includes(t)) ? yes() : no;
+    case 'pilotTrait': return pilot && pilot.traits.some((t) => cond.traits.includes(t)) !== !!cond.negate ? yes() : no;
+    case 'roleLacksTrait': return withRoles([cond.who], { state, bindings, random }, (id) => {
+      const c = state.characters[id(cond.who)];
+      return alive(c) && !c.traits.some((t) => cond.traits.includes(t));
+    });
     case 'mood': return withRoles([cond.who], { state, bindings, random }, (id) => {
       const c = state.characters[id(cond.who)];
       return alive(c) && compare(c.mood, cond.op, cond.value);

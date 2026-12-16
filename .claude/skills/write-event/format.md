@@ -56,12 +56,18 @@ mixed with a test or with `success:` / `failure:` in the same option.
     - {pilot} mood -1
 ```
 
-To make one outcome likelier, write it twice.
+To make one outcome likelier, write it twice. An outcome can have its own `if:` (indented under it):
+it can only be drawn when that is true.
+
+**Options for someone with a trait.** An option with `if: crew has trait Drunk` is about whoever
+aboard has that trait: if the event's `{crew}` (picked at random) doesn't have it, that option's
+`{crew}` is someone who does. So several such options can show up together, each with its own
+person. The one clicked in a `place: crew` event (or the thief, the deserter...) is never swapped.
 
 ### Tags: options that go with or against a trait
 Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
 in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `revenge`, `careful`,
-`risky`, `tinker`, `greed`, `lie`, `faith`, `theft`, `drink`, `fire`, `creature`, `study`, `beauty`, `plants` (Botanist: Tech +2 in tests of those options). A tag no trait reacts to gets a note from the checker.
+`risky`, `tinker`, `greed`, `lie`, `faith`, `theft`, `drink`, `fire`, `creature`, `study`, `beauty`, `plants` (Botanist: Tech +2 in tests of those options), `rude`. A tag no trait reacts to gets a note from the checker.
 
 ```
 * Bet the week's pay
@@ -164,6 +170,7 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 | `crew has trait X or Y` | someone aboard has one of the traits (becomes `{crew}`) |
 | `crew is lover` / `crew is spouse` | the captain's partner is aboard (becomes `{crew}`) |
 | `pilot has trait X` | the captain has the trait |
+| `pilot does not have trait X` | also `crew does not have trait X` |
 | `pilot age > 50` | also `<`, `>=`, `<=`, `=` |
 | `pilot in romance` / `pilot not in romance` | |
 | `credits >= 100` | also `fuel`, `supplies`, `spares`, `cargo`, `hull` |

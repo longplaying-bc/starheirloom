@@ -10,7 +10,7 @@ const HEADERS = ['place', 'condition', 'weight', 'unique'];
 // so the verifier can point at the exact line when a name doesn't exist.
 export function refsOf(obj) {
   switch (obj.type) {
-    case 'crewTrait': case 'pilotTrait': return obj.traits.map((id) => ({ kind: 'trait', id }));
+    case 'crewTrait': case 'pilotTrait': case 'roleLacksTrait': return obj.traits.map((id) => ({ kind: 'trait', id }));
     case 'trait': return [{ kind: 'trait', id: obj.trait }];
     case 'recruit': return obj.trait ? [{ kind: 'trait', id: obj.trait }] : [];
     case 'part': return [{ kind: 'part', id: obj.part }];
@@ -146,7 +146,9 @@ export function parseEvent(text, file) {
     const im = l.content.match(/^if\s*:\s*(.+)$/i);
     if (im) {
       const c = parseCondition(im[1]);
-      if (c.error) err(l.number, c.error); else { option.showIf.push(c); ref(c, l.number); }
+      // Under a random: outcome, an if: says when that outcome can be drawn.
+      const into = result && option.random?.includes(result.block) ? (result.block.showIf ??= []) : option.showIf;
+      if (c.error) err(l.number, c.error); else { into.push(c); ref(c, l.number); }
       continue;
     }
     if (l.content.startsWith('-') && !l.content.startsWith('->') && !result && option.resultIndent !== null && l.indent <= option.resultIndent) {
