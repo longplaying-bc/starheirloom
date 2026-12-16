@@ -46,7 +46,7 @@ test('cheerful: mood never drops below the floor', () => {
 });
 test('melancholic: mood sinks toward 2', () => {
   const { st, kara } = ship(['melancholic']);
-  month(st);
+  passTime(fixedRandom(), st, content, 12); // mood drifts every 3 months
   assert.equal(kara.mood, 4);
 });
 test('gluttons eat double, light eaters half', () => {

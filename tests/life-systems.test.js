@@ -24,6 +24,8 @@ test('fertility by age: full when young, fading after 35, gone at 50', () => {
   const { st, a } = couple();
   const at = (age) => { a.born = { year: st.date.year - age, month: 1 }; return fertilityOf(st, content, a); };
   assert.equal(at(14), 0);
+  assert.equal(at(17), 0);
+  assert.equal(at(18), 1);
   assert.equal(at(25), 1);
   assert.ok(at(40) > 0 && at(40) < 1);
   assert.equal(at(50), 0);
@@ -72,16 +74,19 @@ test('losing to an enemy that takes prisoners: the captain is taken, the ship li
 });
 
 // ---- mood ----
-test('mood drifts back toward 5, or toward a trait\'s own mood', () => {
+test('every 3 months mood drifts back toward 5, or toward a trait\'s own mood', () => {
   const { st, a, b } = couple();
+  st.date.month = 1; st.date.week = 0;
   a.mood = 9; b.mood = 1;
+  passTime(fixedRandom(), st, content, 4);
+  assert.equal(a.mood, 9, 'not yet: month 2');
   passTime(fixedRandom(), st, content, 4);
   assert.equal(a.mood, 8); assert.equal(b.mood, 2);
   const mel = parseSheet('# Melancholic\nmood drifts to: 2\n\nx', 't.txt', 'trait').sheet;
   assert.equal(mel.moodTarget, 2);
   const c2 = { ...content, traits: { ...content.traits, melancholic: mel } };
   b.traits = ['melancholic']; b.mood = 5;
-  passTime(fixedRandom(), st, c2, 4);
+  passTime(fixedRandom(), st, c2, 12);
   assert.equal(b.mood, 4);
 });
 test('mood conditions: someone\'s mood, and the ship\'s mood', () => {
@@ -108,4 +113,14 @@ test('the miserable count as unhappy for mutinies, even without hating the capta
   st.characters.x2 = extra; st.crew.push('x2');
   for (const id of st.crew) st.characters[id].mood = 1;
   assert.ok(mutinyChance(st, content) > 0);
+});
+
+test('no romance with anyone under 18, whatever an event says', async () => {
+  const { parseEvent } = await import('../js/content/parse-event.js');
+  const { chooseOption } = await import('../js/rules/events.js');
+  const { st, a, b } = couple();
+  b.born = { year: st.date.year - 17, month: 1 };
+  const ev = parseEvent('# L\nplace: station\n\nx\n\n* Kiss\n  - romance {pilot} {crew}\n', 'station/l.txt').event;
+  chooseOption(fixedRandom(), st, content, { event: ev, bindings: { crew: b.id } }, 0);
+  assert.equal(a.bonds[b.id], undefined);
 });

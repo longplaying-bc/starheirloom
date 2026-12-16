@@ -13,6 +13,7 @@ import { imprison, free } from './captivity.js';
 import { precariousShip } from './inheritance.js';
 import { spendDays } from './travel.js';
 import { hasPower, settleMood } from './trait-powers.js';
+import { ADULT_LOVE } from './family.js';
 import { theShip } from './mutiny.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
 
@@ -195,7 +196,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     case 'romance': case 'marry': {
       // Never between relatives or with a child, whatever an event says.
       const a = person(e.a), b = person(e.b);
-      if (!alive(a) || !alive(b) || areRelatives(a, b) || ageOf(a, state.date) < 16 || ageOf(b, state.date) < 16) return null;
+      if (!alive(a) || !alive(b) || areRelatives(a, b) || ageOf(a, state.date) < ADULT_LOVE || ageOf(b, state.date) < ADULT_LOVE) return null;
       setBond(state, a.id, b.id, e.type === 'romance' ? 'romance' : 'married');
       if (e.type === 'romance') return `${first(a.name)} and ${first(b.name)} fall for each other`;
       log(state, `${a.name} married ${b.name}.`, 'chronicle');

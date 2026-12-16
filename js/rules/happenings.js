@@ -9,6 +9,7 @@ import { pickEvent } from './events.js';
 import { log, leaveCrew } from './characters.js';
 import { captivityDesertions } from './captivity.js';
 import { mutinyChance, startMutiny, mutinyFallback, MISERABLE } from './mutiny.js';
+import { ADULT_LOVE } from './family.js';
 
 export const CHANCES = { theft: 0.05, fight: 0.08, romance: 0.05, desertion: 0.15 };
 const first = (c) => c.name.split(' ')[0];
@@ -26,7 +27,7 @@ function stillFits(state, content, h) {
     case 'theft': return inBand(relationOf(state, c.id, state.pilotId), 'hates') && !isLoyal(content, c);
     case 'desertion': return (inBand(relationOf(state, c.id, state.pilotId), 'dislikes') || c.mood <= MISERABLE) && !isLoyal(content, c);
     case 'fight': return inBand(relationOf(state, c.id, t.id), 'hates');
-    case 'romance': return inBand(relationOf(state, c.id, t.id), 'close') && !hasPartner(state, c) && !hasPartner(state, t) && !areRelatives(c, t);
+    case 'romance': return ageOf(c, state.date) >= ADULT_LOVE && ageOf(t, state.date) >= ADULT_LOVE && inBand(relationOf(state, c.id, t.id), 'close') && !hasPartner(state, c) && !hasPartner(state, t) && !areRelatives(c, t);
     default: return false;
   }
 }

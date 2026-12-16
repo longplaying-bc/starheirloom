@@ -84,10 +84,11 @@ export function kill(state, id, cause) {
   log(state, `${c.name} ${cause}.`, 'death');
 }
 
+const MOOD_DRIFT_MONTHS = 3;
 function monthTick(random, state, content, messages) {
-  // Moods drift a step back toward 5 every month, or toward a trait's own mood (Melancholic: 2).
+  // Every 3 months moods drift a step back toward 5, or toward a trait's own mood (Melancholic: 2).
   // First, so that this month's news (a broken promise...) is felt in full.
-  for (const c of aboard(state)) {
+  if (state.date.month % MOOD_DRIFT_MONTHS === 0) for (const c of aboard(state)) {
     const target = firstWith(c, content, 'moodTarget')?.moodTarget ?? 5;
     c.mood += Math.sign(target - c.mood);
   }

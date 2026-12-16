@@ -1,10 +1,12 @@
 // Children: any couple aboard (lovers or married) may have one. How likely depends on the bond,
 // on age (full until 35, fading to nothing at 50) and on traits like Fertile. A couple waits at
-// least a year between children.
+// least a year between children. Nobody under 18.
 import { ageOf, monthsBetween } from '../core/time.js';
 import { maxPower } from './trait-powers.js';
 
-export const FAMILY = { married: 0.02, lovers: 0.01, waitMonths: 12, from: 16, fadesAt: 35, until: 50 };
+// Nobody under 18 has children or a romance (ADULT_LOVE), whatever an event says.
+export const ADULT_LOVE = 18;
+export const FAMILY = { married: 0.02, lovers: 0.01, waitMonths: 12, from: ADULT_LOVE, fadesAt: 35, until: 50 };
 
 export function fertilityOf(state, content, c) {
   const age = ageOf(c, state.date);

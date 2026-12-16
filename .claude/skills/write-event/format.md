@@ -244,7 +244,7 @@ when refused: gamble -2          ← …when an option tagged gamble was on offe
 reroll: yes                      ← once a year, a failed test by this person is rolled again
 better prices: 10                ← with this person aboard, buying costs 10% less and selling pays 10% more
 mood floor: 3                    ← mood never drops below 3
-mood drifts to: 2                ← every month mood moves 1 step toward this (everyone else: toward 5)
+mood drifts to: 2                ← every 3 months mood moves 1 step toward this (everyone else: toward 5)
 eats: 2                          ← supplies eaten per month (default 1; 0.5 = half)
 leader: yes                      ← every month two people aboard get +1 relation
 medic: yes                       ← rest always heals; the wounded aboard may heal on their own (25% a month)
@@ -309,9 +309,9 @@ Rings of steel, docks that smell of fuel and fried noodles.
 One name per line.
 
 ## How the game treats mood, children and defeat (for writing events around them)
-- **Mood** (0..10) drifts one step a month back toward 5. At 2 or less a person is miserable: −1 on
+- **Mood** (0..10) drifts one step every 3 months back toward 5. At 2 or less a person is miserable: −1 on
   tests, may desert, and counts toward a mutiny even if they like the captain. At 9 or more: +1 on tests.
 - **Children**: any couple aboard (lovers or married) may have one; married couples twice as often.
-  Full fertility until 35, fading to none at 50; at least a year between children; Fertile triples it.
+  Only from 18 (no romance before 18 either). Full fertility until 35, fading to none at 50; at least a year between children; Fertile triples it.
 - **Defeat in combat** depends on the enemy's `defeat:` line: prison (by thugs, pirates, debt
   collectors…) or death.
