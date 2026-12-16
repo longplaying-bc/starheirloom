@@ -102,3 +102,11 @@ test('chained events live in events/chained/, and only they do', async () => {
   assert.match(checkReferences(content, [main, notChained], new Set(['main', 'next'])).errors[0].message, /need "place: chained"/);
   assert.ok(checkReferences(content, [good], new Set(['next'])).warnings.some((w) => /no event leads here/.test(w.message)));
 });
+test('everyone without a trait gets the mood; those with it do not', () => {
+  assert.deepEqual(parseEffect('everyone without trait Botanist or Medic mood +1'), { type: 'groupMood', traits: ['botanist', 'medic'], without: true, delta: 1 });
+  const { st, pilot, kara, add } = setup();
+  const b = add('bo', ['botanist']);
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Cheer\n  - everyone without trait Botanist or Medic mood +1\n', 'asteroids/x.txt').event;
+  chooseOption(fixedRandom(), st, base, { event: ev, bindings: {} }, 0);
+  assert.equal(pilot.mood, 6); assert.equal(kara.mood, 6); assert.equal(b.mood, 5);
+});

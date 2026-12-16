@@ -265,6 +265,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `romance {pilot} {crew}` / `marry {pilot} {crew}` | só a partir dos 18 e nunca entre parentes |
 | `everyone with trait Pious or Blessed mood +2` | todos a bordo com o traço |
 | `relation {pilot} everyone with trait Botanist -1` | relação do capitão com todos que têm o traço |
+| `everyone without trait Botanist or Shell-Shocked mood +1` | todos a bordo, MENOS quem tem um dos traços |
 | `heal someone wounded` | cura um ferido aleatório |
 
 **Promessas e memória**
