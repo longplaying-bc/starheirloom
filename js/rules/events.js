@@ -28,7 +28,7 @@ const first = (name) => name.split(' ')[0];
 
 // {crew} appears only in options that ask for a trait ("if: crew has trait Drunk"): the event can
 // happen even with nobody else aboard, since the captain may be the one with the trait.
-const traitOption = (o) => o.showIf.some((c) => c.type === 'crewTrait');
+const traitOption = (o) => o.showIf.some((c) => c.type === 'crewTrait' || c.type === 'partner');
 const crewOnlyInTraitOptions = (event) => {
   const { options, ...rest } = event;
   return !uses(rest, 'crew') && options.every((o) => traitOption(o) || !uses(o, 'crew'));
@@ -61,6 +61,7 @@ function bindPeople(random, state, content, event, bindings) {
 export function eligible(random, state, content, event, context, initial = {}) {
   const placeOk = event.place.includes(context) || (event.place.includes('any') && !STOP_CONTEXTS.has(context)) || (event.place.includes('any') && context === 'travel');
   if (!placeOk) return null;
+  if (event.place.includes('chained')) return null; // only reached through → event:
   if (event.unique && state.eventsSeen[event.id]) return null;
   let bindings = { ...initial };
   for (const c of event.conditions) {
@@ -117,9 +118,14 @@ export function fillText(text, state, bindings) {
 // captain included (so a Drunk and a Klepto aboard can both get their own option). A {crew} the
 // place gave (the one clicked, the thief...) is never swapped.
 export function optionBindings(event, state, bindings, content, index) {
-  const o = event.options[index];
-  if (!bindings.crewRandom || !traitOption(o)) return bindings;
-  const fits = (b) => o.showIf.every((c) => evaluate(c, { state, bindings: b, content }).ok);
+  return bindFor(event.options[index].showIf, state, bindings, content);
+}
+
+// The same for a random: outcome with its own if: lines ("crew has trait Artist", "crew is partner").
+const PICKS_CREW = new Set(['crewTrait', 'partner']);
+function bindFor(conds, state, bindings, content) {
+  if (!bindings.crewRandom || !conds.some((c) => PICKS_CREW.has(c.type))) return bindings;
+  const fits = (b) => conds.every((c) => evaluate(c, { state, bindings: b, content }).ok);
   if (bindings.crew && fits(bindings)) return bindings;
   const people = [...aboardCrew(state).filter((c) => c.id !== bindings.target && ageOf(c, state.date) >= 16), state.characters[state.pilotId]];
   const other = people.find((c) => alive(c) && fits({ ...bindings, crew: c.id }));
@@ -258,6 +264,23 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       return `Gained ${content.parts[e.part]?.name ?? e.part}`;
     }
     case 'breakPart': { if (!state.ship) return null; const n = breakPart(random, state.ship, content); return n ? `${n} breaks` : null; }
+    case 'groupMood': {
+      const who = aboard(state).filter((c) => c.traits.some((t) => e.traits.includes(t)));
+      for (const c of who) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
+      return who.length ? `${who.map((c) => first(c.name)).join(', ')}: mood ${signed(e.delta)}` : null;
+    }
+    case 'groupRelation': {
+      const other = whoId(e.who);
+      const who = aboard(state).filter((c) => c.id !== other && c.traits.some((t) => e.traits.includes(t)));
+      for (const c of who) adjustRelation(state, other, c.id, e.delta);
+      return who.length ? `${first(person(e.who).name)} & ${who.map((c) => first(c.name)).join(', ')}: relation ${signed(e.delta)}` : null;
+    }
+    case 'healOne': {
+      const hurt = aboard(state).filter((c) => c.wounded);
+      if (!hurt.length) return null;
+      const c = random.pick(hurt); c.wounded = false;
+      return `${first(c.name)} recovers`;
+    }
     case 'everyoneMood': {
       for (const c of aboard(state)) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
       return `Everyone's mood ${signed(e.delta)}`;
@@ -297,11 +320,11 @@ export function chooseOption(random, state, content, { event, bindings: given },
   const bindings = optionBindings(event, state, given, content, index);
   const applied = traitReactions(state, content, event, bindings, index);
   let next = null, text = '', check = null;
-  const run = (effects) => {
+  const run = (effects, b = bindings) => {
     for (const e of effects) {
       if (e.type === 'goCombat') { next = { type: 'combat', id: e.id }; continue; }
       if (e.type === 'goEvent') { next = { type: 'event', id: e.id }; continue; }
-      const line = applyEffect(random, state, content, e, bindings, event.title);
+      const line = applyEffect(random, state, content, e, b, event.title);
       if (line) applied.push(line);
     }
   };
@@ -311,8 +334,10 @@ export function chooseOption(random, state, content, { event, bindings: given },
     check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any', tags }), whoId: who };
   }
   run(option.effects);
-  const result = check ? (check.success ? option.success : option.failure) : option.random?.length ? pickOutcome(random, state, content, option, bindings) : (option.success ?? null);
-  if (result) { text = fillText(result.text, state, bindings); run(result.effects); }
+  const drawn = !check && option.random?.length ? pickOutcome(random, state, content, option, bindings) : null;
+  const result = check ? (check.success ? option.success : option.failure) : option.random?.length ? drawn?.block : (option.success ?? null);
+  const resultBindings = drawn?.b ?? bindings;
+  if (result) { text = fillText(result.text, state, resultBindings); run(result.effects, resultBindings); }
   // A mutiny or retake that ended without saying what happens to the mutineers: a mutiny just
   // fizzles out; after a retake they are thrown off. Not if the story goes on in another event,
   // if the captain is (back) in the hold, or dead (then the mutineers keep the ship).
@@ -329,11 +354,12 @@ export function chooseOption(random, state, content, { event, bindings: given },
   if (m && !state.captivity && !m.retakePending && alive(state.characters[state.pilotId]) && next?.type !== 'event') {
     if (m.phase === 'retake') { const line = mutineersLeave(state); if (line) applied.push(line); } else endMutiny(state);
   }
-  return { text, check, applied, next, bindings };
+  return { text, check, applied, next, bindings: resultBindings };
 }
 
 // One random: outcome, among those whose if: lines (if any) are true.
 function pickOutcome(random, state, content, option, bindings) {
-  const fitting = option.random.filter((b) => (b.showIf ?? []).every((c) => evaluate(c, { state, bindings, content }).ok));
+  const fitting = option.random.map((block) => ({ block, b: bindFor(block.showIf ?? [], state, bindings, content) }))
+    .filter(({ block, b }) => (block.showIf ?? []).every((c) => evaluate(c, { state, bindings: b, content }).ok));
   return fitting.length ? random.pick(fitting) : null;
 }

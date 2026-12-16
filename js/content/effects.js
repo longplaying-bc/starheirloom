@@ -15,7 +15,12 @@ const WHO = '\\{(pilot|crew|target)\\}';
 const ANY_WHO = '\\{?(pilot|crew|target)\\}?';
 const N = '([+-]\\d+)';
 
+const traitList = (s) => s.split(/\s+or\s+|\s*,\s*/i).map((t) => key(t.replace(/"/g, ''))).filter(Boolean);
+
 const rules = [
+  [new RegExp(`^everyone with traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), delta: Number(m[2]) })],
+  [new RegExp(`^relation\\s+${ANY_WHO}\\s+everyone with traits?\\s+(.+?)\\s+${N}$`, 'i'), (m) => ({ type: 'groupRelation', who: m[1].toLowerCase(), traits: traitList(m[2]), delta: Number(m[3]) })],
+  [/^heal someone wounded$/i, () => ({ type: 'healOne' })],
   [new RegExp(`^${WHO}\\s+(${Object.keys(OLD_ATTRIBUTES).join('|')})\\s+${N}$`, 'i'), (m) => ({ error: attributeError(m[2]) })],
   [new RegExp(`^${WHO}\\s+loyalty\\s+${N}$`, 'i'), (m) => ({ error: `loyalty is gone — write relation {${m[1].toLowerCase()}} {pilot} ${m[2]}` })],
   [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]) })],

@@ -13,6 +13,8 @@ const BANDS = { 'is devoted to': 'devoted', 'is close to': 'close', 'is friends 
 
 const rules = [
   [/^crew has trait (.+)$/i, (m) => ({ type: 'crewTrait', traits: splitOr(m[1]) })],
+  [/^(someone aboard has|nobody aboard has) traits? (.+)$/i, (m) => ({ type: 'someoneTrait', traits: splitOr(m[2]), negate: /^nobody/i.test(m[1]) })],
+  [/^someone is wounded$/i, () => ({ type: 'someoneWounded' })],
   [/^pilot has trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]) })],
   [/^pilot does not have trait (.+)$/i, (m) => ({ type: 'pilotTrait', traits: splitOr(m[1]), negate: true })],
   [/^(crew|target) does not have trait (.+)$/i, (m) => ({ type: 'roleLacksTrait', who: m[1].toLowerCase(), traits: splitOr(m[2]) })],
@@ -41,7 +43,7 @@ const rules = [
   [/^(pilot|crew|target) is (not )?(a man|a woman|nonbinary)$/i, (m) => ({ type: 'gender', who: m[1].toLowerCase(), gender: m[3].toLowerCase().replace(/^a /, ''), negate: !!m[2] })],
   [/^crew is (not )?family$/i, (m) => ({ type: 'family', negate: !!m[1] })],
   [/^crew is loyal$/i, () => ({ type: 'loyal' })],
-  [/^crew is (lover|spouse)$/i, (m) => ({ type: 'partner', bond: m[1].toLowerCase() === 'lover' ? 'romance' : 'married' })],
+  [/^crew is (lover|spouse|partner)$/i, (m) => ({ type: 'partner', bond: { lover: 'romance', spouse: 'married', partner: 'any' }[m[1].toLowerCase()] })],
 ];
 
 export function parseCondition(phrase) {
@@ -121,6 +123,12 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       if (random) candidates = random.shuffle(candidates);
       return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
     }
+    case 'someoneTrait': {
+      // Anyone aboard, the captain included; nobody is named.
+      const people = [pilot, ...aboardCrew(state)].filter((c) => alive(c) && c.whereabouts === 'ship');
+      return people.some((c) => c.traits.some((t) => cond.traits.includes(t))) !== !!cond.negate ? yes() : no;
+    }
+    case 'someoneWounded': return [pilot, ...aboardCrew(state)].some((c) => alive(c) && c.whereabouts === 'ship' && c.wounded) ? yes() : no;
     case 'pilotTrait': return pilot && pilot.traits.some((t) => cond.traits.includes(t)) !== !!cond.negate ? yes() : no;
     case 'roleLacksTrait': return withRoles([cond.who], { state, bindings, random }, (id) => {
       const c = state.characters[id(cond.who)];
@@ -159,7 +167,7 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
       return inLove !== !!cond.negate ? yes() : no;
     }
     case 'partner': {
-      const partner = aboardCrew(state).find((c) => pilot?.bonds[c.id] === cond.bond);
+      const partner = aboardCrew(state).find((c) => (cond.bond === 'any' ? ['romance', 'married'].includes(pilot?.bonds[c.id]) : pilot?.bonds[c.id] === cond.bond));
       if (!partner || (bindings.crew && bindings.crew !== partner.id)) return no;
       return yes({ ...bindings, crew: partner.id });
     }

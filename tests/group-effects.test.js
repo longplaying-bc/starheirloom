@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseEvent } from '../js/content/parse-event.js';
+import { parseEffect } from '../js/content/effects.js';
+import { parseCondition, evaluate } from '../js/content/conditions.js';
+import { startEvent, chooseOption, pickEvent } from '../js/rules/events.js';
+import { contentWithEvents, testState, worldContent, fixedRandom } from './helpers.js';
+
+const T = (id, name) => ({ id, name, bonuses: [], clashes: [], likes: [], reactions: [], inheritable: true });
+const traits = { ...worldContent.traits, artist: T('artist', 'Artist'), pious: T('pious', 'Pious'), blessed: T('blessed', 'Blessed'), botanist: T('botanist', 'Botanist'), medic: T('medic', 'Medic') };
+const base = { ...worldContent, traits };
+function setup(content = base) {
+  const st = testState(content);
+  const pilot = st.characters[st.pilotId], kara = st.characters[st.crew[0]];
+  pilot.traits = []; kara.traits = [];
+  const add = (id, tr) => { st.characters[id] = { ...kara, id, name: id, traits: tr, relations: {}, bonds: {}, mood: 5, wounded: false }; st.crew.push(id); return st.characters[id]; };
+  return { st, pilot, kara, add };
+}
+
+test('group effects parse', () => {
+  assert.deepEqual(parseEffect('everyone with trait Pious or Blessed mood +2'), { type: 'groupMood', traits: ['pious', 'blessed'], delta: 2 });
+  assert.deepEqual(parseEffect('relation {pilot} everyone with trait Botanist -1'), { type: 'groupRelation', who: 'pilot', traits: ['botanist'], delta: -1 });
+  assert.deepEqual(parseEffect('heal someone wounded'), { type: 'healOne' });
+});
+test('everyone with a trait, captain included, gets the mood; others do not', () => {
+  const { st, pilot, kara, add } = setup();
+  pilot.traits = ['pious']; const b = add('bo', ['blessed']);
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Pray\n  - everyone with trait Pious or Blessed mood +2\n  - relation {pilot} everyone with trait Blessed +1\n', 'asteroids/x.txt').event;
+  chooseOption(fixedRandom(), st, base, { event: ev, bindings: {} }, 0);
+  assert.equal(pilot.mood, 7); assert.equal(b.mood, 7); assert.equal(kara.mood, 5);
+  assert.equal(b.relations[pilot.id], 1);
+});
+test('heal someone wounded', () => {
+  const { st, kara } = setup();
+  kara.wounded = true;
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Heal\n  - heal someone wounded\n', 'asteroids/x.txt').event;
+  const res = chooseOption(fixedRandom(), st, base, { event: ev, bindings: {} }, 0);
+  assert.equal(kara.wounded, false);
+  assert.ok(res.applied.some((l) => /recovers/.test(l)));
+});
+test('conditions: someone aboard has / nobody aboard has a trait, someone is wounded, crew is partner', () => {
+  const { st, pilot, kara } = setup();
+  const ok = (s) => evaluate(parseCondition(s), { state: st, content: base }).ok;
+  assert.ok(!ok('someone aboard has trait Botanist'));
+  assert.ok(ok('nobody aboard has trait Botanist'));
+  pilot.traits = ['botanist'];
+  assert.ok(ok('someone aboard has trait Botanist or Medic'));
+  assert.ok(!ok('nobody aboard has trait Botanist'));
+  assert.ok(!ok('someone is wounded'));
+  kara.wounded = true;
+  assert.ok(ok('someone is wounded'));
+  assert.ok(!ok('crew is partner'));
+  pilot.bonds[kara.id] = 'romance';
+  assert.ok(ok('crew is partner'));
+  pilot.bonds[kara.id] = 'married';
+  assert.ok(ok('crew is partner'));
+});
+test('a random: outcome that asks for a trait names whoever has it', () => {
+  const SRC = '# F\nplace: asteroids\n\nA flower.\n\n* Look\n  random: {crew} paints it.\n    if: crew has trait Artist\n    - {crew} mood +3\n';
+  const content = contentWithEvents({ 'asteroids/f.txt': SRC }, base);
+  const { st, kara, add } = setup(content);
+  const art = add('art', ['artist']);
+  const picked = startEvent({ ...fixedRandom(), pick: (l) => l.includes(kara) ? kara : l[0] }, st, content, 'f');
+  assert.equal(picked.bindings.crew, kara.id);
+  const res = chooseOption(fixedRandom(), st, content, picked, 0);
+  assert.equal(res.text, 'art paints it.');
+  assert.equal(art.mood, 8); assert.equal(kara.mood, 5);
+});
+test('place: chained events only come through → event:', () => {
+  const content = contentWithEvents({ 'asteroids/next.txt': '# Next\nplace: chained\n\nx\n\n* Ok\n  - credits +1\n' }, base);
+  const { st } = setup(content);
+  for (const ctx of ['asteroids', 'travel', 'chained']) assert.equal(pickEvent(fixedRandom(), st, content, ctx), null);
+  assert.ok(startEvent(fixedRandom(), st, content, 'next'));
+});

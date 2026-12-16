@@ -46,6 +46,7 @@ Cada evento diz em que **lugar** (`place:`) pode aparecer.
 | `any` | em qualquer parada ou viagem |
 | `desperate` | sem combustível ou sem comida |
 | `clue` | ao investigar uma parada que esconde uma pista do tesouro |
+| `chained` | nunca sozinho: só como continuação de outro evento (`→ event:`), com as mesmas pessoas |
 
 **A tripulação** (o jogo escolhe o momento):
 
@@ -175,6 +176,10 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `crew has trait Gambler or Reckless` | alguém a bordo tem o traço |
 | `pilot has trait Lucky` | o capitão tem o traço |
 | `pilot does not have trait Melancholic` | o capitão não tem o traço (também `crew`) |
+| `someone aboard has trait Pious or Blessed` | alguém a bordo tem, inclusive o capitão (sem nomear ninguém) |
+| `nobody aboard has trait Botanist` | ninguém a bordo tem |
+| `someone is wounded` | alguém a bordo está ferido |
+| `crew is partner` | o amor ou cônjuge do capitão |
 | `crew age >= 18`, `pilot age > 50` | idade |
 | `crew is a woman` / `crew is a man` | gênero |
 | `crew is family` / `crew is not family` | parente do capitão |
@@ -256,6 +261,9 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `everyone mood +1` | todo mundo a bordo |
 | `relation everyone +1` | todos com todos |
 | `romance {pilot} {crew}` / `marry {pilot} {crew}` | só a partir dos 18 e nunca entre parentes |
+| `everyone with trait Pious or Blessed mood +2` | todos a bordo com o traço |
+| `relation {pilot} everyone with trait Botanist -1` | relação do capitão com todos que têm o traço |
+| `heal someone wounded` | cura um ferido aleatório |
 
 **Promessas e memória**
 

@@ -1,0 +1,62 @@
+# The Lone Flower
+place: asteroids
+
+On a bare rock in the middle of the belt, where nothing has any right to live, a single flower is growing.
+
+* Take a closer look
+  tags: plants
+  - everyone with trait Botanist or Gentle mood +2
+  random: It's rare, and so beautiful. Nobody says anything for a long while.
+    - everyone mood +1
+  random: {crew} goes very quiet, then runs back to the ship for a sketchbook.
+    if: crew has trait Artist
+    - {crew} mood +3
+  random: "Nothing grows here," whispers {crew}. "Nothing. Unless something wants it to."
+    if: crew has trait Pious or Blessed
+    - everyone with trait Pious or Blessed mood +2
+  random: The petals are thick and sweet. It's edible, and so are the ones growing underneath it.
+    - supplies +1
+  random: On closer inspection, it's a weed. A very determined weed, but a weed.
+  random: {crew} leans in to smell it and sneezes for the next three days.
+    if: crew has trait Sickly
+    if: nobody aboard has trait Botanist
+    - {crew} wounded
+  random: The petals sting. By evening, {pilot}'s hand has swollen to twice its size.
+    - {pilot} wounded
+
+* Pick the flower
+  - relation {pilot} everyone with trait Botanist -1
+  random: {crew} grinds the petals into a paste and smears it on the nearest wound. It works.
+    if: crew has trait Medic
+    if: someone is wounded
+    - heal someone wounded
+  random: The roots go deeper than anyone thought. Much deeper. The asteroid groans. → event: the-roots-give-way
+  random: Someone checks the listings. A collector on the inner stations pays good money for belt flora.
+    - credits +30
+  random: {crew} asks, very politely, if {crew:he} can keep it. → event: the-flower-and-the-artist
+    if: crew has trait Artist
+  random: {crew} is looking at the flower in a way flowers should not be looked at. "Can I eat it?" → event: the-flower-and-the-iron-gut
+    if: crew has trait Iron Gut
+  random: {crew} watches the stem snap and sighs. "Beautiful. Doomed. Like everything." {crew:He} seems happier than {crew:he} has been in weeks.
+    if: crew has trait Melancholic
+    - {crew} mood +2
+    - relation {pilot} {crew} +1
+  random: {pilot} gives the flower to {crew}. For once, neither of them knows what to say.
+    if: crew is partner
+    - relation {pilot} {crew} +3
+    - {pilot} mood +2
+    - {crew} mood +2
+
+* Leave it in peace
+  - everyone with trait Botanist or Stargazer mood +1
+  - relation {pilot} everyone with trait Botanist or Stargazer +1
+  - everyone with trait Coward mood +1
+  success: You leave it be. Behind you, one flower keeps growing where nothing should.
+
+* Dig it up, roots and all, and bring it aboard  [test: Tech 3]
+  tags: plants
+  success: It survives the trip. There is a little green on the bridge now, and people stop to look at it.
+    - everyone mood +1
+    - remember: flower_aboard
+  failure: It wilts before you reach the airlock.
+    - {pilot} mood -1

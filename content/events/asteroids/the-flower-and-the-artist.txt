@@ -1,0 +1,13 @@
+# The Flower and the Artist
+place: chained
+
+{crew} is holding out both hands for the flower, very carefully, as if it might break. "For inspiration," {crew:he} says.
+
+* Give it to {crew}
+  tags: kind, beauty
+  - relation {pilot} {crew} +2
+  success: {crew} spends the rest of the week painting it. Then painting it again.
+
+* "No."
+  - relation {pilot} {crew} -1
+  success: {crew}'s hands drop. You put the flower away. → event: the-flowers-fate

@@ -10,7 +10,7 @@ const HEADERS = ['place', 'condition', 'weight', 'unique'];
 // so the verifier can point at the exact line when a name doesn't exist.
 export function refsOf(obj) {
   switch (obj.type) {
-    case 'crewTrait': case 'pilotTrait': case 'roleLacksTrait': return obj.traits.map((id) => ({ kind: 'trait', id }));
+    case 'crewTrait': case 'pilotTrait': case 'roleLacksTrait': case 'someoneTrait': case 'groupMood': case 'groupRelation': return obj.traits.map((id) => ({ kind: 'trait', id }));
     case 'trait': return [{ kind: 'trait', id: obj.trait }];
     case 'recruit': return obj.trait ? [{ kind: 'trait', id: obj.trait }] : [];
     case 'part': return [{ kind: 'part', id: obj.part }];

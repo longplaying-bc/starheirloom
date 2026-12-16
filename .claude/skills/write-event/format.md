@@ -57,7 +57,8 @@ mixed with a test or with `success:` / `failure:` in the same option.
 ```
 
 To make one outcome likelier, write it twice. An outcome can have its own `if:` (indented under it):
-it can only be drawn when that is true.
+it can only be drawn when that is true. An outcome with `if: crew has trait Artist` (or `crew is partner`)
+names whoever fits as its `{crew}`, like options do (below).
 
 **Options for someone with a trait.** An option with `if: crew has trait Drunk` is about whoever
 aboard has that trait, the captain included: if the event's `{crew}` (picked at random) doesn't have
@@ -80,6 +81,8 @@ in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `reve
 `station`, `planet`, `moon`, `merchant_ship`, `ruin`, `asteroids` (stop types),
 `travel` (between stops), `any` (any stop or travel), `desperate` (out of fuel or
 food), `clue` (when investigating a stop that hides a clue). Several: `place: station, planet`.
+`chained`: never happens on its own, only through `→ event:` from another event (a follow-up,
+a request, a second roll). It keeps the people of the event that led to it: `{crew}` stays the same.
 
 **Crew places** (`place: any` never matches these; folders in brackets are the usual home):
 | Place | When | `{crew}` / `{target}` |
@@ -172,6 +175,9 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 | `crew is lover` / `crew is spouse` | the captain's partner is aboard (becomes `{crew}`) |
 | `pilot has trait X` | the captain has the trait |
 | `pilot does not have trait X` | also `crew does not have trait X` |
+| `someone aboard has trait X or Y` / `nobody aboard has trait X` | anyone aboard, captain included; names nobody |
+| `someone is wounded` | anyone aboard |
+| `crew is partner` | the captain's lover or spouse (becomes `{crew}`) |
 | `pilot age > 50` | also `<`, `>=`, `<=`, `=` |
 | `pilot in romance` / `pilot not in romance` | |
 | `credits >= 100` | also `fuel`, `supplies`, `spares`, `cargo`, `hull` |
@@ -228,6 +234,9 @@ interactions, so the option never shows up for them at all.
 | `gain part Old Cannon` / `break random part` | |
 | `time +2 months` / `time +3 weeks` / `time +2 days` | days add up into weeks and months like travel does |
 | `everyone mood +1` | everyone aboard (0..10) |
+| `everyone with trait Pious or Blessed mood +2` | everyone aboard with one of the traits, captain included |
+| `relation {pilot} everyone with trait Botanist -1` | between the captain and everyone with the trait |
+| `heal someone wounded` | one wounded person aboard, at random, gets better |
 | `relation everyone +1` | every pair of people aboard, captain included |
 | `{pilot} imprisoned by police` / `{pilot} freed` | prison (see "Mutiny and prison") |
 | `mutineers leave` / `mutineers die` / `forgive mutineers` | how a mutiny ends |

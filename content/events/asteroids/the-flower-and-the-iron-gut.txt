@@ -1,0 +1,12 @@
+# The Flower and the Iron Gut
+place: chained
+
+{crew} is still staring at the flower. "I've eaten worse," {crew:he} says. "I've eaten much, much worse."
+
+* Let {crew} eat it
+  - relation {pilot} {crew} +2
+  success: It goes down in two bites. {crew} chews thoughtfully. "Peppery."
+
+* "Absolutely not."
+  - relation {pilot} {crew} -1
+  success: {crew} sulks. You put the flower away. → event: the-flowers-fate

@@ -39,6 +39,12 @@ Portuguese), but **everything you write into the game is in English**.
      "fogo / explodir / queimar" → `tags: fire`; "animais / criaturas" → `tags: creature`; "estudar / ler / pesquisar" → `tags: study`;
      "apreciar algo belo / arte / festa" → `tags: beauty`; "plantas / ervas / jardim" → `tags: plants`
    - "se estiver triste / de mau humor" → `condition: crew mood <= 3`; "tripulação animada" → `condition: ship mood >= 7`
+   - "todos com o traço X ganham humor" → `- everyone with trait X mood +N`; "X fica irritado com o capitão" →
+     `- relation {pilot} everyone with trait X -1`; "só se tiver X a bordo (sem nomear)" → `if: someone aboard has trait X`;
+     "X impede isso" → `if: nobody aboard has trait X`; "cura um ferido" → `- heal someone wounded`;
+     "parceiro / namorado(a) / cônjuge do capitão" → `crew is partner`;
+     "direcionar para outro evento / pergunta / continuação" → `→ event: id` + `place: chained` no evento seguinte;
+     a test inside a chance ("chance de X, aí teste de Y") → a `random:` that goes `→ event:` to a chained event with the test
    - "chance de A; ou B; ou C" (sem teste) → one `random:` block per outcome
    - "passa N dias / semanas / meses" → `- time +N days` / `weeks` / `months`
    - "todo mundo fica mais feliz" → `- everyone mood +1`; "melhora a relação de todos" → `- relation everyone +1`

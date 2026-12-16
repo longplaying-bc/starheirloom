@@ -1,0 +1,22 @@
+# The Flower's Fate
+place: chained
+
+The flower sits in a cup of water on the galley table. It doesn't seem to mind.
+
+* Carry on
+  random: {crew} grinds the petals into a paste and smears it on the nearest wound. It works.
+    if: crew has trait Medic
+    if: someone is wounded
+    - heal someone wounded
+  random: Back at the rock, the ground shifts. The roots go deeper than anyone thought. → event: the-roots-give-way
+  random: Someone checks the listings. A collector on the inner stations pays good money for belt flora.
+    - credits +30
+  random: {crew} watches the flower wilt and sighs. "Beautiful. Doomed. Like everything." {crew:He} seems happier than {crew:he} has been in weeks.
+    if: crew has trait Melancholic
+    - {crew} mood +2
+    - relation {pilot} {crew} +1
+  random: {pilot} gives the flower to {crew}. For once, neither of them knows what to say.
+    if: crew is partner
+    - relation {pilot} {crew} +3
+    - {pilot} mood +2
+    - {crew} mood +2

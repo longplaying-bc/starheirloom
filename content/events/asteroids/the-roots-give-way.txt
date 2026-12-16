@@ -1,0 +1,9 @@
+# The Roots Give Way
+place: chained
+
+The rock splits along the line of the roots. Boulders the size of shuttles drift loose, tumbling straight toward the ship.
+
+* Get clear  [test: Piloting 3]
+  success: You slip out between the boulders with meters to spare.
+  failure: Not fast enough. Rock grinds along the hull.
+    - hull -1

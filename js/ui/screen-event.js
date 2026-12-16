@@ -22,7 +22,7 @@ register('event', (data) => {
     const next = () => {
       if (r.next?.type === 'combat' && st.ship && c.enemies[r.next.id]) return show('combat', { combat: startCombat(r.next.id, c) });
       if (r.next?.type === 'event') {
-        const ev = act((rand, s, cc) => startEvent(rand, s, cc, r.next.id, bindings));
+        const ev = act((rand, s, cc) => startEvent(rand, s, cc, r.next.id, r.bindings ?? bindings));
         if (ev) return show('event', { eventId: ev.event.id, bindings: ev.bindings });
       }
       show('place');

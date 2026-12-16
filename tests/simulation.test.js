@@ -24,7 +24,7 @@ function playEvent(r, st, picked, depth = 0) {
   if (!opts.length) return;
   const res = chooseOption(r, st, content, picked, r.pick(opts));
   if (res.next?.type === 'combat' && st.ship) fight(r, st, res.next.id);
-  if (res.next?.type === 'event') playEvent(r, st, startEvent(r, st, content, res.next.id, picked.bindings), depth + 1);
+  if (res.next?.type === 'event') playEvent(r, st, startEvent(r, st, content, res.next.id, res.bindings ?? picked.bindings), depth + 1);
 }
 
 function fight(r, st, enemyId) {
