@@ -1,0 +1,9 @@
+# Academic
+bonus: tech +1
+likes: Bookworm, Stargazer
+when chosen: study +2
+when refused: study -2
+inheritable: no
+recruits: yes
+
+Left a tenured post for adventure. Still grades everyone's reports.

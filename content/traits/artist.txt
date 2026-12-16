@@ -1,0 +1,8 @@
+# Artist
+bonus: charm +1
+when chosen: beauty +2
+when refused: beauty -2
+inheritable: no
+recruits: yes
+
+Paints on the bulkheads. The captain has stopped asking them not to.

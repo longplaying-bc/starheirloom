@@ -5,7 +5,7 @@ condition: does not remember archive_read
 A library of crystal slates, most of them shattered. A few still glow.
 
 * Read what you can  [test: Tech 3]
-  tags: careful
+  tags: careful, study
   success: One slate mentions the treasure, and a ship that never came home.
     - clue
     - remember: archive_read

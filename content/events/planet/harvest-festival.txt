@@ -4,6 +4,7 @@ place: planet
 The farmers of {place} are celebrating the year's crop with music, bonfires and a dangerous amount of fermented root wine.
 
 * Join the celebration
+  tags: beauty
   - supplies +3
   - {pilot} mood +2
   - time +1 weeks

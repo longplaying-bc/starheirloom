@@ -1,0 +1,7 @@
+# Athlete
+bonus: toughness +1
+bonus: piloting +1 on flee
+inheritable: no
+recruits: yes
+
+Runs laps around the cargo bay. Every morning. Loudly.

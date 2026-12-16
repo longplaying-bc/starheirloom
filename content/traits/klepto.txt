@@ -1,0 +1,8 @@
+# Klepto
+clashes: Honest, Loyal
+when chosen: theft +2
+when refused: theft -2
+inheritable: no
+recruits: yes
+
+Doesn't want your things. Just needs to hold them for a while. In their bunk.

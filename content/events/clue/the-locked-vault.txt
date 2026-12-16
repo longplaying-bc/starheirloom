@@ -11,7 +11,7 @@ Behind a fake wall, an old vault. Its lock is a puzzle of rotating star signs.
     - time +2 weeks
 
 * Blow it open  [test: Tech 3]
-  tags: risky, violent
+  tags: risky, violent, fire
   success: Loud, effective.
     - clue
     - hull -1

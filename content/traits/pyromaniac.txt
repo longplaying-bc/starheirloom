@@ -1,0 +1,8 @@
+# Pyromaniac
+bonus: toughness +1 on shoot
+when chosen: fire +2
+when refused: fire -2
+inheritable: no
+recruits: yes
+
+Stares at the reactor glow the way other people stare at sunsets.

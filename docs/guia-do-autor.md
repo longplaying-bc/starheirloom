@@ -138,8 +138,12 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `greed` | ganância, lucro | Greedy |
 | `lie` | mentir, blefar | Honest |
 | `faith` | fé, rezar | Pious |
-| `theft` | roubar | Sticky Fingers |
+| `theft` | roubar | Sticky Fingers, Klepto |
 | `drink` | beber, álcool | Drunk |
+| `fire` | fogo, explodir, queimar | Pyromaniac |
+| `creature` | animais, criaturas | Zoologist |
+| `study` | estudar, ler, pesquisar | Academic |
+| `beauty` | apreciar algo belo, arte | Artist |
 
 **Continuar em outra coisa:**
 - `→ combat: thug` começa um combate;

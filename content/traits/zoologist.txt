@@ -1,0 +1,8 @@
+# Zoologist
+bonus: tech +1
+likes: Herbalist
+when chosen: creature +2, cruel -2
+inheritable: no
+recruits: yes
+
+Wants to name it, study it and, if possible, pet it. Even the void leech.

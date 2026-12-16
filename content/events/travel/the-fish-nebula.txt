@@ -6,6 +6,7 @@ Off the port bow, a cloud of gas the size of a thousand suns. It looks, unmistak
 {crew} has not blinked in four minutes.
 
 * Wake the whole ship to see it
+  tags: beauty
   - keep promise: show_a_nebula
   success: {crew} names it "Gerald". The name sticks on every chart you ever draw.
     - chronicle: Showed {crew} the Fish Nebula, as promised.

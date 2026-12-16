@@ -1,0 +1,7 @@
+# Multilingual
+bonus: charm +1 on negotiate
+better prices: 5
+inheritable: no
+recruits: yes
+
+Can haggle in nine languages and swear in thirty.
