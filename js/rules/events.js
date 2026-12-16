@@ -26,6 +26,14 @@ const uses = (event, who) => {
 };
 const first = (name) => name.split(' ')[0];
 
+// {crew} appears only in options that ask for a trait ("if: crew has trait Drunk"): the event can
+// happen even with nobody else aboard, since the captain may be the one with the trait.
+const traitOption = (o) => o.showIf.some((c) => c.type === 'crewTrait');
+const crewOnlyInTraitOptions = (event) => {
+  const { options, ...rest } = event;
+  return !uses(rest, 'crew') && options.every((o) => traitOption(o) || !uses(o, 'crew'));
+};
+
 // Option "if:" lines that name {target}: the target is chosen among people who make one true.
 const targetTests = (event) => event.options.flatMap((o) => o.showIf).filter((c) => JSON.stringify(c).includes('"target"'));
 
@@ -35,8 +43,8 @@ function bindPeople(random, state, content, event, bindings) {
     let adults = aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
     // Held by mutineers: a friend in the crew is the one who shows up, if there is one.
     if (state.captivity && state.mutiny) { const loyal = activeSides(state).loyal; if (adults.some((c) => loyal.includes(c.id))) adults = adults.filter((c) => loyal.includes(c.id)); }
-    if (!adults.length) return null;
-    b.crew = random.pick(adults).id;
+    if (!adults.length && !crewOnlyInTraitOptions(event)) return null;
+    if (adults.length) b.crew = random.pick(adults).id;
     b.crewRandom = true; // options that ask for a trait may bring in someone else (optionBindings)
   }
   if (!b.target && uses(event, 'target')) {
@@ -105,15 +113,17 @@ export function fillText(text, state, bindings) {
 }
 
 // An option whose if: says "crew has trait X" is about someone with that trait: when the event's
-// {crew} was picked at random and doesn't fit, the option brings in someone aboard who does
-// (so a Drunk and a Klepto aboard can both get their own option). A {crew} the place gave (the
-// one clicked, the thief...) is never swapped.
+// {crew} was picked at random and doesn't fit, the option brings in someone aboard who does, the
+// captain included (so a Drunk and a Klepto aboard can both get their own option). A {crew} the
+// place gave (the one clicked, the thief...) is never swapped.
 export function optionBindings(event, state, bindings, content, index) {
   const o = event.options[index];
+  if (!bindings.crewRandom || !traitOption(o)) return bindings;
   const fits = (b) => o.showIf.every((c) => evaluate(c, { state, bindings: b, content }).ok);
-  if (!bindings.crewRandom || !o.showIf.some((c) => c.type === 'crewTrait') || fits(bindings)) return bindings;
-  const other = aboardCrew(state).find((c) => c.id !== bindings.target && ageOf(c, state.date) >= 16 && fits({ ...bindings, crew: c.id }));
-  return other ? { ...bindings, crew: other.id } : bindings;
+  if (bindings.crew && fits(bindings)) return bindings;
+  const people = [...aboardCrew(state).filter((c) => c.id !== bindings.target && ageOf(c, state.date) >= 16), state.characters[state.pilotId]];
+  const other = people.find((c) => alive(c) && fits({ ...bindings, crew: c.id }));
+  return other ? { ...bindings, crew: other.id } : { ...bindings, crew: null };
 }
 
 export function visibleOptions(event, state, bindings, content) {
@@ -208,7 +218,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       leaveCrew(state, c.id); return `${first(c.name)} leaves the crew`;
     }
     case 'die': { const c = person(e.who); if (!alive(c)) return null; kill(state, c.id, `died (${source})`); return `${first(c.name)} dies`; }
-    case 'relation': adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${first(person(e.a).name)} & ${first(person(e.b).name)}: relation ${signed(e.delta)}`;
+    case 'relation': if (whoId(e.a) === whoId(e.b)) return null; adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${first(person(e.a).name)} & ${first(person(e.b).name)}: relation ${signed(e.delta)}`;
     case 'romance': case 'marry': {
       // Never between relatives or with a child, whatever an event says.
       const a = person(e.a), b = person(e.b);

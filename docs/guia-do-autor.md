@@ -111,7 +111,7 @@ O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de �
 ```
 Para deixar uma saída mais provável, escreva-a duas vezes. Uma saída pode ter seu próprio `if:` e só é sorteada quando ele é verdadeiro.
 
-**Opção para quem tem um traço:** `if: crew has trait Drunk` faz a opção aparecer se alguém a bordo for Drunk, e nela `{crew}` é essa pessoa. Várias opções assim podem aparecer juntas, cada uma com a sua pessoa.
+**Opção para quem tem um traço:** `if: crew has trait Drunk` faz a opção aparecer se alguém a bordo for Drunk, inclusive o capitão, e nela `{crew}` é essa pessoa. Várias opções assim podem aparecer juntas, cada uma com a sua pessoa.
 
 **Opção que só aparece às vezes:**
 ```

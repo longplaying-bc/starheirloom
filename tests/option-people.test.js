@@ -79,3 +79,20 @@ test('random: outcomes can have an if:, and only fitting ones are drawn', () => 
   assert.equal(res.text, 'Sad, but you understand.');
   assert.equal(pilot.mood, 5);
 });
+
+test('the captain counts too: a Drunk captain gets the option, even sailing alone', () => {
+  const { content, st, kara } = setup();
+  const pilot = st.characters[st.pilotId];
+  pilot.traits = ['drunk'];
+  const picked = startEvent({ ...fixedRandom(), pick: () => kara }, st, content, 'tea');
+  assert.equal(optionBindings(picked.event, st, picked.bindings, content, 1).crew, pilot.id);
+  assert.deepEqual(visibleOptions(picked.event, st, picked.bindings, content), [0, 1]);
+  // alone: no crew aboard at all; the event still happens, with only the options that fit
+  const SOLO = '# Solo\nplace: asteroids\n\nTea.\n\n* Drink it\n  - credits +0\n* {crew} spikes the tea\n  if: crew has trait Drunk\n  - credits +1\n';
+  const c2 = contentWithEvents({ 'asteroids/solo.txt': SOLO }, { ...worldContent, traits });
+  st.crew = [];
+  const solo = startEvent(fixedRandom(), st, c2, 'solo');
+  assert.ok(solo, 'the event can happen to a captain alone');
+  assert.deepEqual(visibleOptions(solo.event, st, solo.bindings, c2), [0, 1]);
+  assert.equal(chooseOption(fixedRandom(), st, c2, solo, 1).bindings.crew, pilot.id);
+});

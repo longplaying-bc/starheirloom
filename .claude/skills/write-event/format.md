@@ -60,8 +60,9 @@ To make one outcome likelier, write it twice. An outcome can have its own `if:` 
 it can only be drawn when that is true.
 
 **Options for someone with a trait.** An option with `if: crew has trait Drunk` is about whoever
-aboard has that trait: if the event's `{crew}` (picked at random) doesn't have it, that option's
-`{crew}` is someone who does. So several such options can show up together, each with its own
+aboard has that trait, the captain included: if the event's `{crew}` (picked at random) doesn't have
+it, that option's `{crew}` is someone who does (maybe the captain; then `relation {pilot} {crew}` does nothing).
+An event whose `{crew}` only appears in such options can also happen to a captain sailing alone. So several such options can show up together, each with its own
 person. The one clicked in a `place: crew` event (or the thief, the deserter...) is never swapped.
 
 ### Tags: options that go with or against a trait
