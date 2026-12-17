@@ -29,6 +29,15 @@ export function art(path, label = '', size = 128) {
 export const button = (label, onclick, attrs = {}) => el('button', { onclick, ...attrs }, label);
 export const percent = (p) => `${Math.round(p * 100)}%`;
 export const firstName = (c) => callName(c);
+// A person's full name for headings: with a nickname, the real name is dimmed around it
+// (Kara "Sparks" Okafor, with Sparks standing out).
+export function nameEl(c) {
+  if (!c.nickname) return c.name;
+  const [first, ...rest] = c.name.split(' ');
+  return el('span', { class: 'full-name' },
+    el('span', { class: 'real-name' }, first), ' ', el('span', { class: 'nickname' }, `"${c.nickname}"`),
+    rest.length ? [' ', el('span', { class: 'real-name' }, rest.join(' '))] : []);
+}
 
 // Same as el(), for SVG drawings.
 export function svg(tag, attrs = {}, ...children) {

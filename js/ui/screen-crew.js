@@ -1,4 +1,4 @@
-import { el, button, firstName } from './dom.js';
+import { el, button, firstName, nameEl } from './dom.js';
 import { app, register, show } from './router.js';
 import { statusBar, traitItem } from './common.js';
 import { ageOf } from '../core/time.js';
@@ -6,7 +6,6 @@ import { relationOf } from '../rules/relations.js';
 import { bandOf, BAND_SYMBOL } from '../rules/bands.js';
 import { PRONOUN_LABEL } from '../rules/gender.js';
 import { theShip } from '../rules/mutiny.js';
-import { fullName } from '../rules/naming.js';
 
 const WORDS = { devoted: 'devoted to', close: 'close to', friends: 'friends with', neutral: 'neutral to', dislikes: 'dislikes', hates: 'hates' };
 const signedNum = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
@@ -38,7 +37,7 @@ register('crew', () => {
     const bonds = Object.entries(p.bonds).filter(([id]) => st.characters[id] && !st.characters[id].died).map(([id, b]) => `${b === 'married' ? 'married to' : b === 'romance' ? 'in love with' : b} ${firstName(st.characters[id])}`);
     const kids = p.children.map((id) => st.characters[id]).filter((k) => k && !k.died).map(firstName);
     return el('div', { class: 'box person' },
-      el('h3', {}, fullName(p), PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : '', p.id === st.pilotId ? ' — captain' : '', p.wounded ? ' (wounded)' : ''),
+      el('h3', {}, nameEl(p), PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : '', p.id === st.pilotId ? ' — captain' : '', p.wounded ? ' (wounded)' : ''),
       el('p', {}, `Age ${ageOf(p, st.date)} · mood ${p.mood}${p.whereabouts === 'prison' ? ' · imprisoned' : p.whereabouts !== 'ship' ? ` · staying at ${st.world.stops[p.whereabouts]?.name}` : ''}${st.mutiny?.mutineers.includes(p.id) ? ' · ⚑ mutineer' : ''}`),
       el('p', { class: 'mono' }, Object.entries(p.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')),
       el('ul', { class: 'traits' }, p.traits.map((t) => traitItem(c, t))),

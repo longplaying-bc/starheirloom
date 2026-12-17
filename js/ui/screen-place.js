@@ -1,4 +1,4 @@
-import { el, button, art, firstName } from './dom.js';
+import { el, button, art, firstName, nameEl } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar, crewLine, nav, messages, traitItem } from './common.js';
 import { placeActions, doAction, inTrouble, defaultRescue, PRICES, shopStock } from '../rules/travel.js';
@@ -7,7 +7,6 @@ import { talk } from '../rules/interactions.js';
 import { PRONOUN_LABEL } from '../rules/gender.js';
 import { endDynasty } from '../rules/inheritance.js';
 import { SLOT_NAMES } from '../rules/ship.js';
-import { fullName } from '../rules/naming.js';
 
 const LABELS = { trade: 'Trade', repair: 'Repair', recruit: 'Recruit', rest: 'Rest a week', explore: 'Explore', investigate: 'Investigate' };
 
@@ -84,7 +83,7 @@ register('recruit', (data) => {
   const offer = act((r, s, cc) => doAction(r, s, cc, 'recruit'));
   return el('section', {}, statusBar(st), el('h2', {}, 'Looking for crew'), messages(data?.messages),
     offer.candidates.length ? offer.candidates.map((p, i) => el('div', { class: 'box' },
-      el('h3', {}, fullName(p), PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : ''),
+      el('h3', {}, nameEl(p), PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : ''),
       el('p', {}, Object.entries(p.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')),
       p.traits.length ? el('ul', { class: 'traits' }, p.traits.map((t) => traitItem(c, t))) : el('p', {}, 'No traits.'),
       button(`Hire for ${offer.price} credits`, () => {
