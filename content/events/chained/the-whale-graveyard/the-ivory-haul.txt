@@ -1,0 +1,21 @@
+# The Ivory Haul
+place: chained
+
+Hours later, the cutting is done.
+
+* See what comes back aboard
+  random: {crew} hacks loose a slab of ivory as big as the airlock. A trader at the next station would kill for it, and it sells before the ship has even cooled down.
+    - credits +100 to 150
+    - 10% chance: {crew} gets a nickname: "Hammer"
+  random: {crew} won't let the ivory go to a trader. For three days and three nights {crew:he} carves, files and polishes, and on the fourth morning there's a lance in the weapons bay.
+    if: crew has trait Obsessive
+    - gain part Whale Ivory Lance
+  random: {crew} looks past the ivory to the joints: struts, tendons turned to metal, bone harder than hull plating. It all comes back aboard, sorted and labeled.
+    if: crew has trait Tinkerer
+    - spares +3
+  random: {crew} keeps one small piece for {crew:him}self and carves it into a whale, mid-song. It goes on the mess table, and everyone stops to look at it.
+    if: crew has trait Artist
+    if: does not remember whale_trophy
+    - remember: whale_trophy
+    - {crew} mood +3
+    - relation {pilot} {crew} +3

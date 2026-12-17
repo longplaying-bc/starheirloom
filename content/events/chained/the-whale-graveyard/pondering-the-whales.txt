@@ -1,0 +1,51 @@
+# Pondering the Whales
+place: chained
+same crew: yes
+show: 3
+
+{crew} talks about the void whales: how they sang to each other across light-years, how they navigated by the gravity of stars, how nobody has ever seen one born.
+
+* {target} and {crew} argue about what the ivory is worth
+  if: target has trait Economist or Greedy
+  - relation {crew} {target} +2
+  - credits +30
+  - {target} mood +1
+  success: They don't agree on a single number, but by the end they're laughing, and {target} has somehow sold a sketch of a whale rib to a passing trader.
+
+* {target} and {crew} debate the history of the whales
+  if: target has trait Bookworm or Academic
+  - relation {crew} {target} +2
+  - {target} mood +2
+  success: Were the whales born in the void, or did something put them there? They argue for hours, footnotes flying, and both come away delighted.
+
+* {target} admits {target:he} once smuggled whale ivory
+  if: target has trait Ex-Smuggler
+  - relation {crew} {target} +1
+  - {target} mood +1
+  - everyone with trait Honest mood +2
+  success: "Years ago. I didn't know what it was. I know now." {crew} is quiet for a while, then nods. It's more than most people ever admit.
+
+* {target} and {crew} wonder about the whales' language
+  if: target has trait Multilingual
+  - relation {crew} {target} +2
+  success: Long tones, short clicks, silences that might be words. {target} hums a few of them back. The ship's hull hums faintly in answer, or maybe it's just the engines.
+
+* {target} just watches the bones with {crew}
+  if: target age >= 16
+  - {crew} mood +1
+  - {target} mood +1
+  - relation {crew} {target} +1
+  success: Neither of them says much. It doesn't matter.
+
+* {target} points out how strong the whale bone is
+  if: target has trait Tinkerer or Obsessive or Veteran
+  - spares +1
+  - relation {crew} {target} +1
+  success: "Harder than hull plating, and it grew that way." {target} pockets a splinter for the workshop.
+
+* {target} listens to {crew}'s whole lecture
+  if: target age >= 16
+  - {crew} mood +1
+  - relation {crew} {target} +2
+  - 10% chance: {crew} gets a nickname: "Professor", "Bones"
+  success: Every word, every tangent, every footnote. {crew} hasn't had an audience like this in years.

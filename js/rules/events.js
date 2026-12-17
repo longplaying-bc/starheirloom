@@ -41,7 +41,7 @@ const crewOnlyInTraitOptions = (event) => {
 const usesOutsideOutcomes = (event, who) => uses({ ...event, options: event.options.map((o) => ({ ...o, random: undefined })) }, who);
 
 // Option "if:" lines that name {target}: the target is chosen among people who make one true.
-const targetTests = (event) => event.options.flatMap((o) => o.showIf).filter((c) => JSON.stringify(c).includes('"target"'));
+const targetTests = (event) => event.options.flatMap((o) => o.showIf).filter((c) => c.type === 'targetTrait' || JSON.stringify(c).includes('"target"'));
 
 function bindPeople(random, state, content, event, bindings) {
   const b = { ...bindings };
@@ -58,10 +58,11 @@ function bindPeople(random, state, content, event, bindings) {
   if (!b.target && usesOutsideOutcomes(event, 'target')) {
     let others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
     if (state.mutiny && !state.captivity) { const loyal = activeSides(state).loyal; others = others.filter((c) => loyal.includes(c.id)); }
-    if (!others.length) return null;
+    // With "show:", options about a {target} just don't show when there's nobody to be one.
+    if (!others.length && !event.showMax) return null;
     const tests = targetTests(event);
     const fitting = others.filter((c) => tests.some((t) => evaluate(t, { state, bindings: { ...b, target: c.id }, content }).ok));
-    b.target = random.pick(fitting.length ? fitting : others).id;
+    if (others.length) b.target = random.pick(fitting.length ? fitting : others).id;
   }
   if (event.showMax && !b.shown) pickShown(random, state, content, event, b);
   return b;
@@ -129,6 +130,8 @@ export function fillText(text, state, bindings) {
 export function optionBindings(event, state, bindings, content, index) {
   const assigned = bindings.optionCrew?.[index];
   if (assigned) return { ...bindings, crew: assigned };
+  const target = bindings.optionTarget?.[index];
+  if (target) return { ...bindings, target };
   return bindFor(event.options[index].showIf, state, bindings, content);
 }
 
@@ -136,17 +139,23 @@ export function optionBindings(event, state, bindings, content, index) {
 // offered, at random, each by a different person; options for everyone are always there.
 function pickShown(random, state, content, event, b) {
   const people = [...aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16), state.characters[state.pilotId]].filter(alive);
-  const fits = (conds, crew) => conds.every((c) => evaluate(c, { state, bindings: { ...b, crew }, content }).ok);
+  const fits = (conds, role, id) => conds.every((c) => evaluate(c, { state, bindings: { ...b, [role]: id }, content }).ok);
   const asksTrait = (o) => o.showIf.some((c) => PICKS_CREW.has(c.type));
-  const shown = event.options.map((o, i) => i).filter((i) => !asksTrait(event.options[i]));
-  const used = new Set(), assign = {};
-  for (const i of random.shuffle(event.options.map((o, k) => k).filter((k) => asksTrait(event.options[k])))) {
-    if (Object.keys(assign).length >= event.showMax) break;
-    const who = random.shuffle(people.filter((p) => !used.has(p.id) && fits(event.options[i].showIf, p.id)))[0];
+  // An option whose if: is about {target} ("if: target has trait Bookworm", "if: target age >= 16")
+  // also counts: its {target} is someone of the crew other than {crew}.
+  const asksTarget = (o) => !asksTrait(o) && o.showIf.some((c) => c.type === 'targetTrait' || JSON.stringify(c).includes('"target"'));
+  const others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
+  const shown = event.options.map((o, i) => i).filter((i) => !asksTrait(event.options[i]) && !asksTarget(event.options[i]));
+  const used = new Set(), assign = {}, assignTarget = {};
+  for (const i of random.shuffle(event.options.map((o, k) => k).filter((k) => asksTrait(event.options[k]) || asksTarget(event.options[k])))) {
+    if (Object.keys(assign).length + Object.keys(assignTarget).length >= event.showMax) break;
+    const role = asksTrait(event.options[i]) ? 'crew' : 'target';
+    const pool = role === 'crew' ? people : others;
+    const who = random.shuffle(pool.filter((p) => !used.has(p.id) && fits(event.options[i].showIf, role, p.id)))[0];
     if (!who) continue;
-    assign[i] = who.id; used.add(who.id); shown.push(i);
+    (role === 'crew' ? assign : assignTarget)[i] = who.id; used.add(who.id); shown.push(i);
   }
-  b.shown = shown.sort((x, y) => x - y); b.optionCrew = assign;
+  b.shown = shown.sort((x, y) => x - y); b.optionCrew = assign; b.optionTarget = assignTarget;
 }
 
 // The same for a random: outcome with its own if: lines ("crew has trait Artist", "crew is partner").
@@ -519,7 +528,7 @@ export function chooseOption(random, state, content, { event, bindings: given },
   if (m && !state.captivity && !m.retakePending && alive(state.characters[state.pilotId]) && next?.type !== 'event') {
     if (m.phase === 'retake') { const line = mutineersLeave(state); if (line) applied.push(line); } else endMutiny(state);
   }
-  const { shown, optionCrew, ...passOn } = resultBindings; // the next event picks its own
+  const { shown, optionCrew, optionTarget, ...passOn } = resultBindings; // the next event picks its own
   return { text, check, applied, next, bindings: passOn };
 }
 

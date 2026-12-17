@@ -85,3 +85,22 @@ test('a child with the trait is never the {crew} of a trait option', () => {
   const picked = startEvent(fixedRandom(), st, withEvents(e), 'x');
   assert.deepEqual(visibleOptions(picked.event, st, picked.bindings, base), [1]);
 });
+test('"show: 2" also picks options about a {target}, each with a different person, never {crew}', () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const { st, kara, add } = setup();
+    add('a', ['hothead']); add('b', ['ace']); add('c', []);
+    const e = ev('# X\nplace: chained\nsame crew: yes\nshow: 2\n\nx\n\n* {target} yells\n  if: target has trait Hothead\n  success: ok\n\n* {target} flies\n  if: target has trait Ace\n  success: ok\n\n* {target} listens\n  if: target age >= 16\n  success: ok\n', 'chained/x/x.txt');
+    const picked = startEvent(createRandom(seed), st, withEvents(e), 'x', { crew: kara.id });
+    const opts = visibleOptions(picked.event, st, picked.bindings, base);
+    assert.equal(opts.length, 2);
+    const who = Object.values(picked.bindings.optionTarget);
+    assert.equal(new Set(who).size, 2); assert.ok(!who.includes(kara.id));
+  }
+});
+test('with "show:", an event whose {crew} has nobody to talk to still opens, with no {target} options', () => {
+  const { st, kara } = setup();
+  const e = ev('# X\nplace: chained\nsame crew: yes\nshow: 2\n\nx\n\n* {target} listens\n  if: target age >= 16\n  success: ok\n', 'chained/x/x.txt');
+  const picked = startEvent(fixedRandom(), st, withEvents(e), 'x', { crew: kara.id });
+  assert.ok(picked);
+  assert.deepEqual(visibleOptions(picked.event, st, picked.bindings, base), []);
+});

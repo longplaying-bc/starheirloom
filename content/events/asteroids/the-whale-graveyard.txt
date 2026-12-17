@@ -1,0 +1,65 @@
+# The Whale Graveyard
+place: asteroids
+unique: yes
+
+The scanners go haywire: far too much mass where there should be nothing but rock.
+
+Then the ribs come into view. Each one is the size of a station, drifting in perfect silence between the asteroids. Further on, a skull turns slowly in the dark, its empty eye socket wide enough to fly the ship straight through.
+
+The old miners say the void whales, who once swam between the stars, come here to die.
+
+For a long while, nobody aboard says a word.
+
+* {crew} cuts ivory from the bones  [test: Toughness 3]
+  - everyone with trait Zoologist or Pious mood -2
+  - relation {pilot} everyone with trait Zoologist or Pious -2
+  - everyone with trait Superstitious mood -3
+  - everyone with trait Greedy mood +2
+  success: The saw bites. Bone dust glitters in the floodlights like snow. → event: the-ivory-haul
+  failure: The bone splits along a seam nobody saw, and a shard the length of an arm goes through {crew}'s suit.
+    - {crew} wounded
+
+* {crew} studies the bones  [test: Tech 3]
+  if: crew has trait Academic or Bookworm
+  success: Measurements, samples, sketches, three notebooks full. By the end, {crew} can tell you how old the whale was, what it ate, and roughly how it died. Everyone listens, and some of it even sticks.
+    - everyone without trait Academic or Bookworm mood +1
+    - everyone with trait Academic or Bookworm mood +2
+    - relation {pilot} everyone with trait Academic or Bookworm +2
+    - 25% chance: {crew} gets a nickname: "Nugget", "Bones"
+    - 10% chance: {crew} tech +1
+    - 10% chance: {crew} gains trait "Zoologist"
+  failure: The bones keep their secrets. {crew} reaches no conclusion at all, and enjoys every minute of it.
+    - everyone with trait Academic or Bookworm mood +1
+    - relation {pilot} everyone with trait Academic or Bookworm +1
+    - everyone with trait Greedy mood -1
+
+* Wonder at the whales with {crew}
+  if: crew has trait Zoologist
+  - {crew} mood +2
+  - relation {pilot} {crew} +2
+  success: {crew} floats by the viewport, eyes shining, and starts talking. → event: pondering-the-whales
+
+* Just look
+  - everyone without trait Greedy mood +2
+  - relation {pilot} everyone with trait Melancholic or Stargazer or Artist +1
+  success: You kill the engines and let the ship drift among the bones. Nobody says anything. Nobody needs to.
+
+* {crew} flies through the skull  [test: Piloting 3]
+  if: crew has trait Ace or Daredevil Pilot
+  success: In through the eye, out through the jaw. For a moment the whole ship is inside the whale, and it's the most beautiful thing any of you have ever seen.
+    - everyone mood +2
+  failure: The jaw is narrower than it looked. Bone scrapes along the hull with a sound nobody will forget.
+    - hull -2
+    - everyone with trait Coward mood -2
+
+* {crew} mourns the whales
+  if: crew has trait Melancholic
+  - {crew} mood +2
+  - relation {pilot} {crew} +2
+  - everyone with trait Cheerful mood -1
+  success: "There are maybe a dozen left, in the whole galaxy," {crew} says quietly. "And one day there will be none, and nobody will even notice." {crew} stays at the viewport long after the bones are out of sight.
+
+* Leave at once
+  - everyone with trait Superstitious mood +2
+  - everyone with trait Greedy mood -1
+  success: You turn the ship around and don't look back. Some places are better left to the dead.

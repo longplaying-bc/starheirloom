@@ -13,7 +13,7 @@ condition: crew has trait Ex-Smuggler or Gambler   ← optional, repeatable
 weight: 10                                  ← optional: how common (default 10)
 unique: yes                                 ← optional: happens only once per dynasty
 same crew: yes                              ← optional, chained events: {crew} stays who acted in the event before; nobody else steps up
-show: 3                                     ← optional: at most 3 of the trait options ("if: crew has trait X"), at random, each from a different person; the other options always show
+show: 3                                     ← optional: at most 3 of the options about a person ("if: crew has trait X", or about {target}: "if: target has trait X", "if: target age >= 16"), at random, each from a different person (a {target} is never {crew}); the other options always show
 
 A man with a bionic eye blocks the ramp.    ← the story text (any length)
 "{crew}, long time no see. You still owe me 300 credits."

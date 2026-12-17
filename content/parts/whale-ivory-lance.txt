@@ -1,0 +1,7 @@
+# Whale Ivory Lance
+slot: weapon
+effect: damage 2
+bonus: toughness +1 on shoot
+price: 300
+
+A harpoon gun carved from the rib of a void whale. It hums faintly when it fires, like something remembering how to sing.

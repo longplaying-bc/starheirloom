@@ -77,7 +77,7 @@ place: asteroids                ← onde
 condition: crew has trait Medic ← só acontece se for verdade (opcional, pode repetir)
 weight: 10                      ← quão comum (opcional, padrão 10; 20 = o dobro)
 unique: yes                     ← acontece uma vez só por dinastia (opcional)
-show: 3                         ← mostra no máximo 3 das opções de traço ("if: crew has trait X"), sorteadas, cada uma de uma pessoa diferente; as outras opções aparecem sempre (opcional)
+show: 3                         ← mostra no máximo 3 das opções de traço ("if: crew has trait X" ou "if: target has trait X"/"if: target age >= 16"), sorteadas, cada uma de uma pessoa diferente; as outras opções aparecem sempre (opcional)
 same crew: yes                  ← só em evento encadeado: o {crew} continua sendo quem agiu no evento anterior, e ninguém mais pode tomar o lugar dele (opcional)
 ```
 
