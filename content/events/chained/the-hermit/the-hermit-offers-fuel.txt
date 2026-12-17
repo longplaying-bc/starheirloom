@@ -1,0 +1,13 @@
+# The Hermit's Fuel
+place: chained
+
+He taps a dented fuel cell with his teapot. "Two crates of food and it's yours. Fair?"
+
+* Make the trade
+  - supplies -2
+  - fuel +1
+  success: He counts the crates twice, beaming, and helps you roll the cell to the airlock.
+
+* Trade nothing and leave
+  tags: rude, careful
+  success: His smile slips, just a little. He waves anyway as you leave.

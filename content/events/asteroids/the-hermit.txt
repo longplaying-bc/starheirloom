@@ -20,12 +20,8 @@ A lone old man sits outside a one-room habitat clinging to a rock. When he sees 
 
 * Offer to trade
   if: supplies >= 2
-  random: He eyes your supplies, then pulls a box of spare parts out from under his cot.
-    - supplies -2
-    - spares +1
-  random: "Fuel," he says. "Got more than I'll ever burn."
-    - supplies -2
-    - fuel +1
+  random: He eyes your supplies, then pulls a box of spare parts out from under his cot. → event: the-hermit-offers-spares
+  random: "Fuel," he says. "Got more than I'll ever burn." → event: the-hermit-offers-fuel
 
 * {crew} spikes the tea  [test: Toughness 3]
   if: crew has trait Drunk
