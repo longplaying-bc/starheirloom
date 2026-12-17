@@ -14,3 +14,8 @@ Last lap. {crew} is up near the front, close enough to read the graffiti on the 
     - 50% chance: {crew} loses trait "Coward"
   failure: The ship ahead won't give an inch, and the buoys come up fast. → event: the-race-is-lost
     - everyone with trait Ace mood -1
+
+* {crew} eases off and finishes safely
+  - everyone with trait Coward or Ex-Military or Strategist or Obsessive mood +2
+  - relation {pilot} everyone with trait Coward or Ex-Military or Strategist or Obsessive +2
+  success: {crew} lets the leaders go and brings the ship home in one piece, somewhere in the middle of the pack. No prize, no glory, no new dents.

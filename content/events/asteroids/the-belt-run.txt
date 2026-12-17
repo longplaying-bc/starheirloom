@@ -50,7 +50,7 @@ Outside the viewport, the belt is ablaze with light. Racing ships painted like c
     - every adult without trait Pious or Protective Parent mood +1
     - relation {crew} every adult without trait Pious or Protective Parent +1
     - everyone with trait Pious or Protective Parent mood -1
-    - 50% chance: {crew} mood -2
+    - 25% chance: {crew} wounded
   random: A steward in white gloves hails the ship: {crew} has been recognized, and the whole crew is invited to watch from a private skybox barge. There are tiny sandwiches.
     if: crew has trait Noble or Famous
     - everyone without trait Anarchist mood +2
