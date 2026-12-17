@@ -224,7 +224,7 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 | `crew is family` / `crew is not family` | the captain's parent, child or sibling |
 | `crew has a nickname` / `crew has no nickname` | also `pilot` and `target` |
 | `crew is a woman` / `crew is a man` / `crew is nonbinary` | also `pilot`, `target`, and `is not a …` |
-| `has part X` | installed or in the hold |
+| `has part X` / `does not have part X` | installed or in the hold |
 | `mutineers outnumber loyal` / `loyal outnumber mutineers` | during a mutiny |
 | `crew is a mutineer` / `target is not a mutineer` | during a mutiny |
 | `mutineers >= 3` | how many mutineers are still aboard |

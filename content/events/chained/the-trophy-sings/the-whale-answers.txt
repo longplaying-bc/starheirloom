@@ -1,0 +1,17 @@
+# The Whale Answers
+place: chained
+
+The song goes back and forth, slower now, the way two old friends talk.
+
+* Listen
+  random: She turns, slowly, toward a star you've never charted, and sings one clear, repeating phrase. When she's gone, the navigation computer has quietly logged a new course.
+    if: clues < 3
+    - clue
+  random: She breathes out a vast, shimmering cloud. The scanners call it fuel: raw, rich, enough to fill the tanks.
+    - fuel +3
+  random: She sings all night, and {crew} sings with her until morning, voice gone, grinning like a child.
+    - everyone mood +3
+    - {crew} gets a nickname: "Whisper"
+  random: She nudges the ship with her head, gently, the way a cat would. It's still a whale. The hull groans.
+    - hull -1
+    - everyone mood +2

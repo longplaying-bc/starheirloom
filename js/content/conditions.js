@@ -32,6 +32,7 @@ const rules = [
   [/^remembers (.+)$/i, (m) => ({ type: 'memory', key: key(m[1]), negate: false })],
   [new RegExp(`^clues\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'clues', op: m[1], value: Number(m[2]) })],
   [/^has part (.+)$/i, (m) => ({ type: 'part', part: key(m[1]) })],
+  [/^(?:does not have|has no) part (.+)$/i, (m) => ({ type: 'part', part: key(m[1]), negate: true })],
   [/^pilot in romance$/i, () => ({ type: 'romance' })],
   [/^pilot not in romance$/i, () => ({ type: 'romance', negate: true })],
   [/^crew broke promise (.+)$/i, (m) => ({ type: 'brokePromise', key: key(m[1]) })],
@@ -174,7 +175,7 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
     case 'part': {
       if (!state.ship) return no;
       const has = Object.values(state.ship.slots).some((s) => s && s.part === cond.part) || state.ship.hold.includes(cond.part);
-      return has ? yes() : no;
+      return has !== !!cond.negate ? yes() : no;
     }
     case 'romance': {
       const inLove = !!pilot && Object.entries(pilot.bonds).some(([id, b]) => (b === 'romance' || b === 'married') && alive(state.characters[id]));

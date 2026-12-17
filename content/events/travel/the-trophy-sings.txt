@@ -1,0 +1,77 @@
+# The Trophy Sings
+place: travel
+condition: remembers whale_trophy
+unique: yes
+
+Night shift, deep in a long jump. Most of the crew is asleep when the little ivory whale on the mess table begins to sing: a low, impossible hum that sets the cups trembling on their hooks.
+
+Then something answers from outside.
+
+A void whale glides alongside the ship. A living one, vast as a small moon. One eye, wider than the bridge window, watches you in perfect silence.
+
+* {crew} sings back  [test: Charm 4]
+  if: crew has trait Multilingual or Zoologist
+  success: {crew} hums the trophy's song back, note for note, then adds a few of {crew:his} own. The eye blinks, slowly. The whale answers. → event: the-whale-answers
+  failure: {crew} tries, but the notes come out wrong. The whale listens a moment longer, then loses interest and turns away into the dark.
+    - {crew} mood -1
+
+* Follow the whale  [test: Piloting 3]
+  if: fuel >= 1
+  - fuel -1
+  - time +1 weeks
+  success: You follow her for a week, through dust and ice and the edges of a nebula, until she slows among a dozen others like her. A whole pod, singing. Nobody aboard will ever forget it.
+    - everyone without trait Zoologist or Stargazer mood +2
+    - everyone with trait Zoologist or Stargazer mood +3
+    - 25% chance: clue
+  failure: She slips between two rocks you can't follow through. By the time you find a way around, she's gone, and the detour has cost you.
+    - fuel -1
+
+* Give the trophy back to the void
+  - forget: whale_trophy
+  - everyone with trait Pious or Melancholic or Superstitious mood +3
+  - everyone without trait Pious or Melancholic or Superstitious mood +2
+  success: You gather at the airlock, and the little ivory whale drifts out into the dark. The great whale sings one long, long note, then turns and is gone.
+
+* Go dark and wait for her to leave
+  - everyone with trait Superstitious or Coward mood +2
+  - everyone with trait Zoologist or Stargazer mood -2
+  success: Engines off, lights off, nobody breathing too loud. After an hour, the eye moves on. The trophy goes quiet.
+
+* Steer away from her
+  if: fuel >= 1
+  - fuel -1
+  - everyone with trait Superstitious or Coward mood +1
+  - everyone with trait Zoologist or Stargazer mood -1
+  success: You burn hard and leave her behind. On the scanners, she doesn't follow. She just watches you go.
+
+* {crew} studies the whale  [test: Tech 3]
+  if: crew has trait Academic or Bookworm or Zoologist
+  - time +2 days
+  success: Two days of readings: her song, her heat, the way she bends starlight around her. {crew} fills a whole new notebook and can't stop smiling.
+    - everyone with trait Academic or Bookworm or Zoologist mood +2
+    - relation {pilot} everyone with trait Academic or Bookworm or Zoologist +2
+    - 10% chance: {crew} tech +1
+  failure: The instruments can't make sense of her. Before {crew} can try again, she's gone.
+    - {crew} mood -1
+
+* {crew} wants to hunt her  [test: Toughness 5]
+  if: crew has trait Ruthless or Greedy
+  if: does not have part Whale Ivory Lance
+  - everyone with trait Zoologist or Pious or Gentle mood -3
+  - relation {pilot} everyone with trait Zoologist or Pious or Gentle -3
+  success: It takes everything the ship has. She dives away wounded, trailing light, and leaves behind a slab of ivory that will sell for a small fortune. Nobody aboard sleeps well that night.
+    - credits +200
+  failure: Her tail comes around like a closing door. The hull buckles, the lights die, and in the mess, the little ivory whale shatters on the floor.
+    - hull -3
+    - forget: whale_trophy
+
+* {crew} loads the Whale Ivory Lance  [test: Toughness 4]
+  if: crew has trait Ruthless or Greedy
+  if: has part Whale Ivory Lance
+  - everyone with trait Zoologist or Pious or Gentle mood -3
+  - relation {pilot} everyone with trait Zoologist or Pious or Gentle -3
+  success: The lance hums as it fires, and the hum is the same song. The whale hears her own kind coming at her and screams, a sound that goes on in the hull for hours. She dives away wounded, trailing light and ivory. Nobody aboard sleeps well that night.
+    - credits +200
+  failure: The lance sings, and she knows the song. Her tail comes around before the shot lands. The hull buckles, and in the mess, the little ivory whale shatters on the floor.
+    - hull -3
+    - forget: whale_trophy

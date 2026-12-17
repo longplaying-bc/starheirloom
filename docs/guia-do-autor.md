@@ -224,7 +224,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `credits >= 100` | também `fuel`, `supplies`, `spares`, `cargo`, `hull` |
 | `crew size >= 3` | quantas pessoas a bordo além do capitão |
 | `clues >= 2` | pistas do tesouro encontradas |
-| `has part Old Cannon` | a nave tem a peça |
+| `has part Old Cannon` / `does not have part Old Cannon` | a nave tem (ou não tem) a peça |
 
 **Memória e promessas**
 

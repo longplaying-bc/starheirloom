@@ -104,3 +104,11 @@ test('with "show:", an event whose {crew} has nobody to talk to still opens, wit
   assert.ok(picked);
   assert.deepEqual(visibleOptions(picked.event, st, picked.bindings, base), []);
 });
+test('"does not have part X" is the opposite of "has part X"', async () => {
+  const { parseCondition, evaluate } = await import('../js/content/conditions.js');
+  const { st } = setup();
+  const no = parseCondition('does not have part Old Cannon'), yes = parseCondition('has part Old Cannon');
+  assert.equal(evaluate(no, { state: st }).ok, true); assert.equal(evaluate(yes, { state: st }).ok, false);
+  st.ship.hold.push('old_cannon');
+  assert.equal(evaluate(no, { state: st }).ok, false); assert.equal(evaluate(yes, { state: st }).ok, true);
+});
