@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../js/content/loader.js';
-import { createCharacter } from '../js/rules/characters.js';
+import { createCharacter, makeChild } from '../js/rules/characters.js';
 import { newDynasty } from '../js/rules/world.js';
 import { fillText } from '../js/rules/events.js';
 import { parseCondition, evaluate } from '../js/content/conditions.js';
@@ -10,11 +10,11 @@ import { migrateState } from '../js/core/state.js';
 import { createRandom } from '../js/core/random.js';
 import { testState, worldContent } from './helpers.js';
 
-const names = { men: ['Bram'], women: ['Kara'], neutral: ['Wren'], people: ['Bram', 'Kara', 'Wren'], ships: ['Mule'] };
+const names = { men: ['Bram'], women: ['Kara'], neutral: ['Wren'], people: ['Bram', 'Kara', 'Wren'], ships: ['Mule'], surnames: ['Vale'] };
 const content = { ...worldContent, names };
 
 test('names are read from men, women and neutral files', async () => {
-  const files = { 'names/men.txt': 'Bram\n', 'names/women.txt': 'Kara\n', 'names/neutral.txt': 'Wren\n', 'names/ships.txt': 'Mule\n' };
+  const files = { 'names/men.txt': 'Bram\n', 'names/women.txt': 'Kara\n', 'names/neutral.txt': 'Wren\n', 'names/ships.txt': 'Mule\n', 'names/surnames.txt': 'Vale\n' };
   const index = { events: [], traits: [], parts: [], places: [], enemies: [], names: Object.keys(files) };
   const c = await loadContent(async (p) => files[p], index);
   assert.deepEqual(c.names, names);
@@ -24,8 +24,10 @@ test('people are men or women, half and half; names come from their own list', (
   for (let seed = 1; seed < 400; seed++) {
     const c = createCharacter(createRandom(seed), content, { age: 30 }, { year: 3100, month: 1 });
     count[c.gender]++;
-    if (c.name === 'Wren') { count.neutralName++; continue; }
-    assert.equal(c.name, c.gender === 'man' ? 'Bram' : 'Kara', `${c.gender} named ${c.name}`);
+    assert.equal(c.name.split(' ')[1], 'Vale', 'strangers have a family name');
+    const first = c.name.split(' ')[0];
+    if (first === 'Wren') { count.neutralName++; continue; }
+    assert.equal(first, c.gender === 'man' ? 'Bram' : 'Kara', `${c.gender} named ${c.name}`);
   }
   assert.equal(count.man + count.woman, 399);
   // about one in four men and women get a neutral name
@@ -34,7 +36,7 @@ test('people are men or women, half and half; names come from their own list', (
   assert.equal(createCharacter(createRandom(1), content, { age: 30, gender: 'woman' }, { year: 3100, month: 1 }).gender, 'woman');
 });
 test('neutral names are kept for later (nonbinary people, e.g. aliens)', () => {
-  assert.equal(createCharacter(createRandom(1), content, { age: 30, gender: 'nonbinary' }, { year: 3100, month: 1 }).name, 'Wren');
+  assert.equal(createCharacter(createRandom(1), content, { age: 30, gender: 'nonbinary' }, { year: 3100, month: 1 }).name, 'Wren Vale');
 });
 test('the player chooses the captain\'s gender', () => {
   const st = newDynasty(7, content, 'Vorn', { gender: 'woman' });
@@ -79,4 +81,12 @@ test('old saves get a gender from the name lists', () => {
   delete other.gender; other.name = 'Zzz';
   migrateState(st, content);
   assert.ok(['man', 'woman'].includes(other.gender), 'an unknown name becomes a man or a woman, never nonbinary');
+});
+
+test('a child carries the dynasty name when a parent does, whoever is listed first', () => {
+  const date = { year: 3100, month: 1 };
+  const recruit = createCharacter(createRandom(3), content, { age: 30, gender: 'woman' }, date);
+  const heir = { ...createCharacter(createRandom(4), content, { age: 30, gender: 'man' }, date), name: 'Bram Vorn' };
+  assert.equal(makeChild(createRandom(5), content, recruit, heir, date, 'Vorn').name.split(' ')[1], 'Vorn');
+  assert.equal(makeChild(createRandom(5), content, recruit, heir, date).name.split(' ')[1], 'Vale');
 });

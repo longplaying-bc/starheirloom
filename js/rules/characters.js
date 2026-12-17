@@ -5,7 +5,7 @@ import { childChance } from './family.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation, relationOf } from './relations.js';
 import { checkPromises } from './promises.js';
-import { rollGender, pickName } from './gender.js';
+import { rollGender, pickName, pickSurname } from './gender.js';
 import { rollHappenings } from './happenings.js';
 
 export { ageOf };
@@ -31,16 +31,19 @@ export function createCharacter(random, content, { age, traits, parents = [], na
   const bornMonth = random.int(1, 12);
   let bornYear = date.year - age;
   if (bornMonth > date.month) bornYear -= 1;
+  // Strangers come with a family name of their own (surnames.txt).
+  const fullName = name ?? [pickName(random, content.names, g), pickSurname(random, content.names)].filter(Boolean).join(' ');
   return {
     id: newId(random),
-    name: name ?? pickName(random, content.names, g), gender: g,
+    name: fullName, gender: g,
     born: { year: bornYear, month: bornMonth }, died: null,
     attributes, traits: [...chosen], mood: 5, wounded: false,
     relations: {}, bonds: {}, parents: [...parents], children: [], whereabouts: 'ship',
   };
 }
 
-export function makeChild(random, content, a, b, date) {
+// The child carries the dynasty's name when a parent does; otherwise the first parent's.
+export function makeChild(random, content, a, b, date, dynastyName) {
   const traits = new Set();
   for (const parent of [a, b]) {
     for (const t of parent.traits) {
@@ -54,7 +57,7 @@ export function makeChild(random, content, a, b, date) {
   }
   const gender = rollGender(random);
   const first = pickName(random, content.names, gender).split(' ')[0];
-  const family = surname(a.name) || surname(b.name);
+  const family = [a, b].map((p) => surname(p.name)).find((s) => dynastyName && s === dynastyName) || surname(a.name) || surname(b.name);
   const attributes = Object.fromEntries(ATTRIBUTES.map((k) => [k, clamp(Math.round((a.attributes[k] + b.attributes[k]) / 2) + random.int(-1, 1))]));
   return {
     id: newId(random), name: family ? `${first} ${family}` : first, gender,
@@ -144,7 +147,7 @@ function monthTick(random, state, content, messages) {
       const a = people[i], b = people[j];
       const p = childChance(state, content, a, b);
       if (p > 0 && random.chance(p)) {
-        const kid = makeChild(random, content, a, b, state.date);
+        const kid = makeChild(random, content, a, b, state.date, state.dynasty?.name);
         a.lastChild = b.lastChild = { year: state.date.year, month: state.date.month };
         state.characters[kid.id] = kid;
         state.crew.push(kid.id);

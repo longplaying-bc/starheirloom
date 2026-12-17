@@ -30,6 +30,12 @@ export function pickName(random, names, gender) {
   return pool.length ? random.pick(pool) : 'Nobody';
 }
 
+// A family name from surnames.txt, or none when the list is empty.
+export function pickSurname(random, names) {
+  const pool = names?.surnames ?? [];
+  return pool.length ? random.pick(pool) : '';
+}
+
 // For saves from before genders existed: guess from the name lists; any other name gets
 // a man or a woman, always the same one for the same name.
 export function genderFromName(names, fullName) {

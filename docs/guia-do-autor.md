@@ -465,7 +465,9 @@ Dá para criar tipos novos de parada, como um cemitério de naves ou um mosteiro
 
 ## 7. Nomes
 
-`men.txt`, `women.txt`, `neutral.txt` (cerca de 1 pessoa em 4 recebe um nome daqui) e `ships.txt`. Um nome por linha.
+`men.txt`, `women.txt`, `neutral.txt` (cerca de 1 pessoa em 4 recebe um nome daqui), `surnames.txt` e `ships.txt`. Um nome por linha.
+
+**Sobrenomes:** recrutas e pessoas que entram por eventos ganham um sobrenome sorteado de `surnames.txt`. O capitão usa o nome da família digitado na tela inicial. Um filho leva o nome da família quando um dos pais o tem; senão, leva o sobrenome de um dos pais.
 
 ---
 

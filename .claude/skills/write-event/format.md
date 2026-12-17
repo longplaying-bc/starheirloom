@@ -360,8 +360,9 @@ names: Kessa Port, Glass Ring, Anchorage Nine
 Rings of steel, docks that smell of fuel and fried noodles.
 ```
 
-## Names — `content/names/men.txt`, `women.txt`, `neutral.txt`, `ships.txt`
+## Names — `content/names/men.txt`, `women.txt`, `neutral.txt`, `surnames.txt`, `ships.txt`
 One name per line. About one person in four gets a name from `neutral.txt`, whatever their gender.
+Recruits and people who join through events get a family name from `surnames.txt`. A child takes the dynasty's name when a parent has it, otherwise a parent's.
 
 ## How the game treats mood, children and defeat (for writing events around them)
 - **Mood** (0..10) drifts one step every 3 months back toward 5. At 2 or less a person is miserable: −1 on
