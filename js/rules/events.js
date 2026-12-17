@@ -16,6 +16,7 @@ import { hasPower, settleMood } from './trait-powers.js';
 import { ADULT_LOVE } from './family.js';
 import { theShip } from './mutiny.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
+import { callName, fullName } from './naming.js';
 
 // Contexts that only get events written for them: "place: any" never shows up there.
 const STOP_CONTEXTS = new Set(['travel', 'desperate', 'clue', 'crew', 'busy', 'theft', 'desertion', 'fight', 'romance', 'mutiny', 'prison', 'retake']);
@@ -24,7 +25,6 @@ const uses = (event, who) => {
   const json = JSON.stringify(event);
   return json.includes(`{${who}}`) || json.includes(`"${who}"`) || (who === 'crew' && PROMISE_TYPES.test(json));
 };
-const first = (name) => name.split(' ')[0];
 
 // {crew} appears only in options that ask for a trait ("if: crew has trait Drunk"): the event can
 // happen even with nobody else aboard, since the captain may be the one with the trait.
@@ -100,7 +100,7 @@ export function startEvent(random, state, content, id, bindings = {}) {
 }
 
 export function fillText(text, state, bindings) {
-  const name = (id) => (id && state.characters[id] ? first(state.characters[id].name) : 'someone');
+  const name = (id) => (id && state.characters[id] ? callName(state.characters[id]) : 'someone');
   const leader = state.mutiny?.leaderId ?? state.memories?.mutiny?.about;
   const lost = state.memories?.left_crew_behind?.about;
   const ids = { pilot: state.pilotId, crew: bindings.crew, target: bindings.target, leader, lost };
@@ -220,7 +220,7 @@ export function destroyShip(state, cause = 'went down with the ship', random = n
     state.memories.left_crew_behind = { since, about: closest, lost, ship: shipName };
   }
   log(state, `Escaped alone in an escape pod when ${theShip(shipName)} was lost.`, 'chronicle');
-  return `The escape pod fires. ${first(pilot.name)} drifts away alone, hurt, and is picked up days later by a scrap tug that sells ${pilot.gender === 'woman' ? 'her' : 'him'} ${theShip(state.ship.name)}`;
+  return `The escape pod fires. ${callName(pilot)} drifts away alone, hurt, and is picked up days later by a scrap tug that sells ${pilot.gender === 'woman' ? 'her' : 'him'} ${theShip(state.ship.name)}`;
 }
 
 // Who an "everyone with trait X ... mood" effect touches.
@@ -238,7 +238,7 @@ export function previewOption(state, content, event, given, index) {
   const option = event.options[index];
   const b = optionBindings(event, state, given, content, index);
   const whoId = (w) => (w === 'pilot' ? state.pilotId : b[w]);
-  const nameOf = (id) => (state.characters[id] ? first(state.characters[id].name) : null);
+  const nameOf = (id) => (state.characters[id] ? callName(state.characters[id]) : null);
   const sure = [...option.effects, ...(!option.test && !option.random?.length ? option.success?.effects ?? [] : [])];
   const costs = [];
   const mood = new Map();
@@ -252,6 +252,7 @@ export function previewOption(state, content, event, given, index) {
     switch (e.type) {
       case 'resource': costs.push(`${signed(e.delta)}${e.upTo ? ` to ${e.upTo}` : ''} ${e.resource}`); break;
       case 'time': costs.push(e.days ? `${e.days} day${e.days === 1 ? ' passes' : 's pass'}` : e.weeks >= 4 ? `${Math.round(e.weeks / 4)} month(s) pass` : `${e.weeks} week(s) pass`); break;
+      case 'nickname': { const c = state.characters[whoId(e.who)]; if (c && e.nickname) costs.push(`${callName(c)} becomes "${e.nickname}"`); break; }
       case 'wound': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} is wounded`); break; }
       case 'leave': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} leaves`); break; }
       case 'die': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} dies`); break; }
@@ -312,30 +313,42 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       const c = person(e.who); if (!alive(c)) return null;
       if (ATTRIBUTES.includes(e.field)) c.attributes[e.field] = Math.max(1, Math.min(5, c.attributes[e.field] + e.delta));
       else c[e.field] = Math.max(0, Math.min(10, c[e.field] + e.delta));
-      return `${first(c.name)}: ${e.field} ${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}`;
+      return `${callName(c)}: ${e.field} ${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}`;
     }
     case 'trait': {
       const c = person(e.who); if (!alive(c)) return null;
       const name = content.traits[e.trait]?.name ?? e.trait;
-      if (e.gain) { if (!c.traits.includes(e.trait)) c.traits.push(e.trait); return `${first(c.name)} gains ${name}`; }
+      if (e.gain) { if (!c.traits.includes(e.trait)) c.traits.push(e.trait); return `${callName(c)} gains ${name}`; }
       c.traits = c.traits.filter((t) => t !== e.trait);
-      return `${first(c.name)} loses ${name}`;
+      return `${callName(c)} loses ${name}`;
     }
-    case 'wound': { const c = person(e.who); if (!alive(c)) return null; const more = wound(state, content, c); return [`${first(c.name)} is wounded`, ...more].join('. '); }
+    case 'nickname': {
+      const c = person(e.who); if (!alive(c)) return null;
+      const before = fullName(c);
+      if (!e.nickname) {
+        if (!c.nickname) return null;
+        const old = c.nickname; delete c.nickname;
+        return `${callName(c)} is no longer called "${old}"`;
+      }
+      c.nickname = e.nickname;
+      log(state, `${before} is now known as "${e.nickname}".`, 'chronicle');
+      return `${before} is now called "${e.nickname}"`;
+    }
+    case 'wound': { const c = person(e.who); if (!alive(c)) return null; const more = wound(state, content, c); return [`${callName(c)} is wounded`, ...more].join('. '); }
     case 'leave': {
       const c = person(e.who); if (!alive(c) || c.id === state.pilotId) return null;
-      leaveCrew(state, c.id); return `${first(c.name)} leaves the crew`;
+      leaveCrew(state, c.id); return `${callName(c)} leaves the crew`;
     }
-    case 'die': { const c = person(e.who); if (!alive(c)) return null; kill(state, c.id, `died (${source})`); return `${first(c.name)} dies`; }
-    case 'relation': if (whoId(e.a) === whoId(e.b)) return null; adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${first(person(e.a).name)} & ${first(person(e.b).name)}: relation ${signed(e.delta)}`;
+    case 'die': { const c = person(e.who); if (!alive(c)) return null; kill(state, c.id, `died (${source})`); return `${callName(c)} dies`; }
+    case 'relation': if (whoId(e.a) === whoId(e.b)) return null; adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${callName(person(e.a))} & ${callName(person(e.b))}: relation ${signed(e.delta)}`;
     case 'romance': case 'marry': {
       // Never between relatives or with a child, whatever an event says.
       const a = person(e.a), b = person(e.b);
       if (!alive(a) || !alive(b) || areRelatives(a, b) || ageOf(a, state.date) < ADULT_LOVE || ageOf(b, state.date) < ADULT_LOVE) return null;
       setBond(state, a.id, b.id, e.type === 'romance' ? 'romance' : 'married');
-      if (e.type === 'romance') return `${first(a.name)} and ${first(b.name)} fall for each other`;
+      if (e.type === 'romance') return `${callName(a)} and ${callName(b)} fall for each other`;
       log(state, `${a.name} married ${b.name}.`, 'chronicle');
-      return `${first(a.name)} and ${first(b.name)} are married`;
+      return `${callName(a)} and ${callName(b)} are married`;
     }
     case 'memory':
       if (e.remember) state.memories[e.key] = { since: { year: state.date.year, month: state.date.month }, ...(bindings.crew ? { about: bindings.crew } : {}) };
@@ -361,11 +374,12 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       for (const t of e.traits ?? []) if (!c.traits.includes(t)) c.traits.push(t);
       Object.assign(c.attributes, e.attributes ?? {});
       if (e.mood != null) c.mood = e.mood;
-      if (aboardCrew(state).length >= berths) return `No berth free for ${c.name}`;
+      if (e.nickname === '') delete c.nickname; else if (e.nickname) c.nickname = e.nickname;
+      if (aboardCrew(state).length >= berths) return `No berth free for ${fullName(c)}`;
       const everyone = aboard(state);
       state.characters[c.id] = c; state.crew.push(c.id);
       if (e.relation) for (const o of everyone) adjustRelation(state, c.id, o.id, e.relation);
-      return `${c.name} joins the crew`;
+      return `${fullName(c)} joins the crew`;
     }
     case 'gainPart': {
       if (!state.ship) return null;
@@ -376,19 +390,19 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     case 'groupMood': {
       const who = groupMoodWho(state, e, whoId);
       for (const c of who) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
-      return who.length ? `${who.map((c) => first(c.name)).join(', ')}: mood ${signed(e.delta)}` : null;
+      return who.length ? `${who.map((c) => callName(c)).join(', ')}: mood ${signed(e.delta)}` : null;
     }
     case 'groupRelation': {
       const other = whoId(e.who);
       const who = aboard(state).filter((c) => c.id !== other && c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without));
       for (const c of who) adjustRelation(state, other, c.id, e.delta);
-      return who.length ? `${first(person(e.who).name)} & ${who.map((c) => first(c.name)).join(', ')}: relation ${signed(e.delta)}` : null;
+      return who.length ? `${callName(person(e.who))} & ${who.map((c) => callName(c)).join(', ')}: relation ${signed(e.delta)}` : null;
     }
     case 'healOne': {
       const hurt = aboard(state).filter((c) => c.wounded);
       if (!hurt.length) return null;
       const c = random.pick(hurt); c.wounded = false;
-      return `${first(c.name)} recovers`;
+      return `${callName(c)} recovers`;
     }
     case 'everyoneMood': {
       for (const c of aboard(state)) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
@@ -418,7 +432,7 @@ function traitReactions(state, content, event, bindings, index) {
       const delta = (s?.reactions ?? []).reduce((sum, r) => sum + (r.when === 'chosen' ? (chosen.has(r.tag) ? r.delta : 0) : (offered.has(r.tag) && !chosen.has(r.tag) ? r.delta : 0)), 0);
       if (!delta) continue;
       c.mood = Math.max(0, Math.min(10, c.mood + delta));
-      lines.push(`${c.name} (${s.name}) ${delta > 0 ? 'liked that' : 'hated that'}: mood ${signed(delta)}`);
+      lines.push(`${callName(c)} (${s.name}) ${delta > 0 ? 'liked that' : 'hated that'}: mood ${signed(delta)}`);
     }
   }
   return lines;
@@ -459,7 +473,7 @@ export function chooseOption(random, state, content, { event, bindings: given },
     for (const c of aboard(state)) {
       if (c.id === check.whoId || !hasPower(c, content, 'superstitious')) continue;
       c.mood += check.success ? 1 : -1;
-      applied.push(`${c.name.split(' ')[0]} (superstitious) took it as a ${check.success ? 'good' : 'bad'} omen: mood ${check.success ? '+1' : '−1'}`);
+      applied.push(`${callName(c)} (superstitious) took it as a ${check.success ? 'good' : 'bad'} omen: mood ${check.success ? '+1' : '−1'}`);
     }
   }
   for (const c of aboard(state)) settleMood(c, content);

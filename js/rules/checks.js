@@ -3,13 +3,14 @@
 import { ageOf } from '../core/time.js';
 import { activeSides } from './sides.js';
 import { hasPower as sheetsHave } from './trait-powers.js';
+import { callName } from './naming.js';
 function modifiersFor(state, content, { whoId, attribute, action, tags = [], help = [] }) {
   const who = state.characters[whoId];
   const mods = [];
   const applies = (b) => b.attribute === attribute && (b.action === 'any' || b.action === action || tags.includes(b.action));
   for (const t of who.traits) {
     const sheet = content.traits[t];
-    for (const b of sheet?.bonuses ?? []) if (applies(b)) mods.push({ source: `${who.name} (${sheet.name})`, value: b.value });
+    for (const b of sheet?.bonuses ?? []) if (applies(b)) mods.push({ source: `${callName(who)} (${sheet.name})`, value: b.value });
   }
   // "ship bonus:" traits (Strategist) help everyone aboard, themselves included.
   if (who.whereabouts === 'ship') {
@@ -37,15 +38,15 @@ function modifiersFor(state, content, { whoId, attribute, action, tags = [], hel
     // The tester's own know-how counts first; otherwise someone else aboard lends a hand.
     const helper = helpers.find((c) => c.id === whoId) ?? helpers[0];
     const tname = helper && content.traits[helper.traits.find((t) => h.traits.includes(t))]?.name;
-    if (helper) mods.push({ source: helper.id === whoId ? `${helper.name} (${tname})` : `${helper.name} (${tname}) helps`, value: h.value });
+    if (helper) mods.push({ source: helper.id === whoId ? `${callName(helper)} (${tname})` : `${callName(helper)} (${tname}) helps`, value: h.value });
   }
   // Protective Parent: a child of theirs aboard.
   if (sheetsHave(who, content, 'protective') && Object.values(state.characters).some((c) => c.parents?.includes(who.id) && !c.died && c.whereabouts === 'ship'))
-    mods.push({ source: `${who.name} (child aboard)`, value: 1 });
-  if (who.mood <= 2) mods.push({ source: `${who.name} (low spirits)`, value: -1 });
-  if (who.mood >= 9) mods.push({ source: `${who.name} (high spirits)`, value: 1 });
-  if (who.wounded) mods.push({ source: `${who.name} (wounded)`, value: -2 });
-  if (state.date && ageOf(who, state.date) < 16) mods.push({ source: `${who.name} (young)`, value: -1 });
+    mods.push({ source: `${callName(who)} (child aboard)`, value: 1 });
+  if (who.mood <= 2) mods.push({ source: `${callName(who)} (low spirits)`, value: -1 });
+  if (who.mood >= 9) mods.push({ source: `${callName(who)} (high spirits)`, value: 1 });
+  if (who.wounded) mods.push({ source: `${callName(who)} (wounded)`, value: -2 });
+  if (state.date && ageOf(who, state.date) < 16) mods.push({ source: `${callName(who)} (young)`, value: -1 });
   return mods;
 }
 
@@ -65,7 +66,7 @@ export function rollCheck(random, state, content, args) {
   const luck = who.traits.map((t) => content.traits[t]).find((s) => s?.reroll);
   const year = state.date?.year ?? 0;
   if (base + roll < args.difficulty && luck && who.rerolledYear !== year) {
-    who.rerolledYear = year; firstRoll = roll; rerolledBy = `${who.name} (${luck.name})`;
+    who.rerolledYear = year; firstRoll = roll; rerolledBy = `${callName(who)} (${luck.name})`;
     roll = random.int(-2, 2);
   }
   const total = base + roll;

@@ -106,7 +106,7 @@ test('a minor pilot gets -1 on checks', () => {
   const st = testState();
   const p = st.characters[st.pilotId]; p.born = { year: st.date.year - 12, month: 1 };
   const r = rollCheck(fixedRandom(0), st, worldContent, { whoId: p.id, attribute: 'charm', difficulty: 1, action: 'any' });
-  assert.ok(r.modifiers.some((m) => m.source === `${p.name} (young)` && m.value === -1));
+  assert.ok(r.modifiers.some((m) => m.source === `${p.name.split(' ')[0]} (young)` && m.value === -1));
 });
 test('when the line ends, the last pilot still gets a chronicle', () => {
   const st = testState();

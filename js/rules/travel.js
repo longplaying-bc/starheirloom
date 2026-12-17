@@ -6,6 +6,7 @@ import { distanceBetween, revealClue } from './world.js';
 import { pickEvent } from './events.js';
 import { rollDesertion } from './happenings.js';
 import { hasPower, appetite } from './trait-powers.js';
+import { callName, fullName } from './naming.js';
 
 export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
 
@@ -38,7 +39,7 @@ function eat(random, state, months, content) {
   const people = aboard(state);
   const victim = people.length ? random.pick(people) : null;
   if (victim) victim.wounded = true;
-  return victim ? `Supplies ran out. ${victim.name.split(' ')[0]} is weak with hunger.` : 'Supplies ran out.';
+  return victim ? `Supplies ran out. ${callName(victim)} is weak with hunger.` : 'Supplies ran out.';
 }
 
 export function travel(random, state, content, stopId) {
@@ -149,14 +150,14 @@ export function doAction(random, state, content, action, args = {}) {
       state.resources.credits -= priceOf(state, content, PRICES.recruit, 'buy');
       state.characters[c.id] = c; state.crew.push(c.id);
       stop.recruits.splice(args.index, 1);
-      return { text: `${c.name} joins the crew.`, ok: true, messages: spendWeek(random, state, content) };
+      return { text: `${fullName(c)} joins the crew.`, ok: true, messages: spendWeek(random, state, content) };
     }
     case 'rest': {
       const healed = [];
       const medic = aboard(state).some((m) => hasPower(m, content, 'medic'));
       for (const c of aboard(state)) {
         c.mood = Math.min(10, c.mood + 1);
-        if (c.wounded && (medic || random.chance(0.5))) { c.wounded = false; healed.push(c.name.split(' ')[0]); }
+        if (c.wounded && (medic || random.chance(0.5))) { c.wounded = false; healed.push(callName(c)); }
       }
       return { text: healed.length ? `Rested. ${healed.join(', ')} recovered.` : 'Rested a week.', ok: true, messages: spendWeek(random, state, content) };
     }

@@ -10,6 +10,7 @@ import { rollCheck } from './checks.js';
 import { imprison } from './captivity.js';
 import { precariousShip } from './inheritance.js';
 import { pickEvent } from './events.js';
+import { callName, fullName } from './naming.js';
 
 // "the Mule", but "The Long Way Round" as it is.
 export const theShip = (name, cap = false) => (/^the\s/i.test(name) ? name : `${cap ? 'The' : 'the'} ${name}`);
@@ -82,7 +83,7 @@ export function endMutiny(state) {
 export function mutineersLeave(state) {
   if (!state.mutiny) return null;
   const { mutineers } = activeSides(state);
-  for (const id of mutineers) leaveCrew(state, id, `${state.characters[id].name} was thrown off the ship after a mutiny.`);
+  for (const id of mutineers) leaveCrew(state, id, `${fullName(state.characters[id])} was thrown off the ship after a mutiny.`);
   rememberMutiny(state, 'mutineers_expelled');
   endMutiny(state);
   return mutineers.length ? 'The mutineers are thrown off the ship' : null;
@@ -114,7 +115,7 @@ export function forgiveMutineers(state) {
 // Used when no mutiny event is written: the captain faces them alone (Charm 3).
 export function mutinyFallback(random, state, content) {
   const leader = state.characters[currentLeader(state)];
-  const name = leader ? leader.name.split(' ')[0] : 'Someone';
+  const name = leader ? callName(leader) : 'Someone';
   const others = activeSides(state).mutineers.length - 1;
   const opening = `${name}${others > 0 ? ` and ${others} other${others === 1 ? '' : 's'}` : ''} seize the bridge.`;
   const check = rollCheck(random, state, content, { whoId: state.pilotId, attribute: 'charm', difficulty: 3, action: 'any' });
@@ -135,7 +136,7 @@ export function abandonShip(random, state, content) {
     const c = state.characters[id];
     return alive(c) && !m.mutineers.includes(id) && (m.loyal.includes(id) || family(c));
   });
-  for (const id of state.crew.filter((x) => !keep.includes(x))) leaveCrew(state, id, `${state.characters[id].name} stayed with the mutineers.`);
+  for (const id of state.crew.filter((x) => !keep.includes(x))) leaveCrew(state, id, `${fullName(state.characters[id])} stayed with the mutineers.`);
   for (const id of keep) state.characters[id].whereabouts = 'ship';
   const leader = state.characters[m.leaderId];
   if (state.ship) log(state, `Lost ${theShip(state.ship.name)} to a mutiny led by ${leader ? leader.name : 'the crew'}.`, 'chronicle');

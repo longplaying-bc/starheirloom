@@ -36,6 +36,13 @@ export function pickSurname(random, names) {
   return pool.length ? random.pick(pool) : '';
 }
 
+// How often a stranger (a recruit) already goes by a nickname from nicknames.txt.
+export const NICKNAME_CHANCE = 0.25;
+export function pickNickname(random, names) {
+  const pool = names?.nicknames ?? [];
+  return pool.length && random.next() < NICKNAME_CHANCE ? random.pick(pool) : '';
+}
+
 // For saves from before genders existed: guess from the name lists; any other name gets
 // a man or a woman, always the same one for the same name.
 export function genderFromName(names, fullName) {

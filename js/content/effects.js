@@ -31,6 +31,8 @@ const rules = [
   [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]) })],
   [new RegExp(`^${WHO}\\s+(${STATS.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'stat', who: m[1].toLowerCase(), field: m[2].toLowerCase(), delta: Number(m[3]) })],
   [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+"?([^"]+)"?$`, 'i'), (m) => ({ type: 'trait', who: m[1].toLowerCase(), trait: key(m[3]), gain: m[2].toLowerCase() === 'gains' })],
+  [new RegExp(`^${WHO}\\s+(?:is\\s+)?nicknamed\\s+"([^"]+)"$`, 'i'), (m) => ({ type: 'nickname', who: m[1].toLowerCase(), nickname: m[2].trim() })],
+  [new RegExp(`^${WHO}\\s+loses (?:the |their |a )?nickname$`, 'i'), (m) => ({ type: 'nickname', who: m[1].toLowerCase(), nickname: '' })],
   [new RegExp(`^${WHO}\\s+wounded$`, 'i'), (m) => ({ type: 'wound', who: m[1].toLowerCase() })],
   [new RegExp(`^${WHO}\\s+leaves$`, 'i'), (m) => ({ type: 'leave', who: m[1].toLowerCase() })],
   [new RegExp(`^${WHO}\\s+dies$`, 'i'), (m) => ({ type: 'die', who: m[1].toLowerCase() })],
@@ -81,7 +83,9 @@ function recruitDetails(m) {
     else if ((p = part.match(/^trait\s+"?([^"]+)"?$/i))) e.traits = [...(e.traits ?? []), key(p[1])];
     else if ((p = part.match(/^relation everyone\s+([+-]\d+)$/i))) e.relation = Number(p[1]);
     else if ((p = part.match(/^mood\s+(\d+)$/i))) e.mood = Math.min(10, Number(p[1]));
-    else return { error: `didn't understand "${part}" in recruit (use: a man / a woman, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2)` };
+    else if ((p = part.match(/^nicknamed\s+"([^"]+)"$/i))) e.nickname = p[1].trim();
+    else if ((p = part.match(/^no nickname$/i))) e.nickname = '';
+    else return { error: `didn't understand "${part}" in recruit (use: a man / a woman, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2, nicknamed "Doc")` };
   }
   return e;
 }

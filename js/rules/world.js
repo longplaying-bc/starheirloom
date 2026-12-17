@@ -105,6 +105,7 @@ export function newDynasty(seed, content, name, { firstName = '', crew = 0, gend
   state.dynasty.name = name;
   const pilot = createCharacter(random, content, { age: random.int(20, 25), gender }, state.date);
   pilot.name = `${firstName.trim() || pilot.name.split(' ')[0]} ${name}`;
+  delete pilot.nickname; // the captain earns one in events, like anyone born aboard
   state.characters[pilot.id] = pilot;
   state.pilotId = pilot.id;
   state.crew = [];

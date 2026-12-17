@@ -1,3 +1,4 @@
+import { callName } from '../rules/naming.js';
 // Tiny helpers to build the page without any framework.
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -27,7 +28,7 @@ export function art(path, label = '', size = 128) {
 
 export const button = (label, onclick, attrs = {}) => el('button', { onclick, ...attrs }, label);
 export const percent = (p) => `${Math.round(p * 100)}%`;
-export const firstName = (c) => c.name.split(' ')[0];
+export const firstName = (c) => callName(c);
 
 // Same as el(), for SVG drawings.
 export function svg(tag, attrs = {}, ...children) {

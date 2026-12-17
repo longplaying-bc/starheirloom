@@ -190,6 +190,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `crew age >= 18`, `pilot age > 50` | idade |
 | `crew is a woman` / `crew is a man` | gênero |
 | `crew is family` / `crew is not family` | parente do capitão |
+| `crew has a nickname` / `crew has no nickname` | tem (ou não) apelido; vale também `pilot` e `target` |
 | `crew is loyal` | alguém leal |
 | `crew is lover` / `crew is spouse` | o amor ou o cônjuge do capitão |
 | `pilot in romance` / `pilot not in romance` | |
@@ -257,10 +258,11 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `{crew} mood +2` | humor |
 | `{pilot} charm +1` | habilidade (piloting, toughness, tech, charm) |
 | `{crew} gains trait "Battle Scar"` / `{crew} loses trait "Resentful"` | |
+| `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | dá ou tira um apelido; daí em diante o jogo chama a pessoa pelo apelido |
 | `{crew} wounded` / `{crew} dies` | |
 | `{crew} leaves` | sai da tripulação e fica na parada |
 | `recruit` / `recruit with trait Medic` | alguém novo entra na tripulação |
-| `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2` | recruta com detalhes; cada parte é opcional (`a woman`, `someone nonbinary`; qualquer atributo de 1 a 5) |
+| `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2, nicknamed "Doc"` | recruta com detalhes; cada parte é opcional (`no nickname` garante que venha sem apelido) (`a woman`, `someone nonbinary`; qualquer atributo de 1 a 5) |
 
 **Relações e todos a bordo**
 
@@ -465,7 +467,9 @@ Dá para criar tipos novos de parada, como um cemitério de naves ou um mosteiro
 
 ## 7. Nomes
 
-`men.txt`, `women.txt`, `neutral.txt` (cerca de 1 pessoa em 4 recebe um nome daqui), `surnames.txt` e `ships.txt`. Um nome por linha.
+`men.txt`, `women.txt`, `neutral.txt` (cerca de 1 pessoa em 4 recebe um nome daqui), `surnames.txt`, `nicknames.txt` e `ships.txt`. Um nome por linha.
+
+**Apelidos:** cerca de 1 recruta em 4 já chega com um apelido de `nicknames.txt`; os outros (e o capitão) só ganham apelido em eventos, com `{crew} nicknamed "X"`. Quem tem apelido é chamado por ele em todo texto (`{crew}` vira o apelido); a tela Crew mostra o nome completo: Kara "Sparks" Okafor.
 
 **Sobrenomes:** recrutas e pessoas que entram por eventos ganham um sobrenome sorteado de `surnames.txt`. O capitão usa o nome da família digitado na tela inicial. Um filho leva o nome da família quando um dos pais o tem; senão, leva o sobrenome de um dos pais.
 

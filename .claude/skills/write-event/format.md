@@ -217,6 +217,7 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 | `promised see_homeworld` | someone the captain made that promise to (becomes `{crew}`) |
 | `crew broke promise see_homeworld` | the captain broke that promise to them |
 | `crew is family` / `crew is not family` | the captain's parent, child or sibling |
+| `crew has a nickname` / `crew has no nickname` | also `pilot` and `target` |
 | `crew is a woman` / `crew is a man` / `crew is nonbinary` | also `pilot`, `target`, and `is not a …` |
 | `has part X` | installed or in the hold |
 | `mutineers outnumber loyal` / `loyal outnumber mutineers` | during a mutiny |
@@ -244,6 +245,7 @@ interactions, so the option never shows up for them at all.
 | `fuel +1 to 3` | a rolled amount, from the first number to the second |
 | `{crew} mood +2` | also an attribute (`{pilot} charm +1`) |
 | `{crew} gains trait "Resentful"` / `{crew} loses trait "Resentful"` | |
+| `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | gives or drops a nickname; from then on `{crew}` and every message use it |
 | `{crew} wounded` / `{crew} dies` | |
 | `relation {pilot} {crew} +2` | the relation between two people (−10..+10); `relation pilot crew +2` also works. There is no loyalty: this one number is everything |
 | `{crew} leaves` | they leave the crew and stay at this stop |
@@ -254,7 +256,7 @@ interactions, so the option never shows up for them at all.
 | `clue` | the player finds the next clue toward the treasure |
 | `chronicle: Paid an old debt.` | a line for this life's chronicle |
 | `recruit` / `recruit with trait Gambler` | a new crew member joins (if there's a berth) |
-| `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2` | a recruit with details; every part is optional (`a woman`, `someone nonbinary`; any attribute 1–5) |
+| `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2, nicknamed "Doc"` | a recruit with details; every part is optional (`no nickname` forbids one) (`a woman`, `someone nonbinary`; any attribute 1–5) |
 | `gain part Old Cannon` / `break random part` | |
 | `time +2 months` / `time +3 weeks` / `time +2 days` | days add up into weeks and months like travel does |
 | `everyone mood +1` | everyone aboard (0..10) |
@@ -360,9 +362,9 @@ names: Kessa Port, Glass Ring, Anchorage Nine
 Rings of steel, docks that smell of fuel and fried noodles.
 ```
 
-## Names — `content/names/men.txt`, `women.txt`, `neutral.txt`, `surnames.txt`, `ships.txt`
+## Names — `content/names/men.txt`, `women.txt`, `neutral.txt`, `surnames.txt`, `nicknames.txt`, `ships.txt`
 One name per line. About one person in four gets a name from `neutral.txt`, whatever their gender.
-Recruits and people who join through events get a family name from `surnames.txt`. A child takes the dynasty's name when a parent has it, otherwise a parent's.
+Recruits and people who join through events get a family name from `surnames.txt`; about one in four also comes with a nickname from `nicknames.txt` (others earn one with `{crew} nicknamed "X"`). People with a nickname are called by it everywhere; the crew sheet shows Kara "Sparks" Okafor. A child takes the dynasty's name when a parent has it, otherwise a parent's.
 
 ## How the game treats mood, children and defeat (for writing events around them)
 - **Mood** (0..10) drifts one step every 3 months back toward 5. At 2 or less a person is miserable: −1 on

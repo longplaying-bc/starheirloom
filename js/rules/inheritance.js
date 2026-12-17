@@ -4,6 +4,7 @@ import { alive } from '../content/conditions.js';
 import { newShip } from './ship.js';
 import { relationOf, isLoyal } from './relations.js';
 import { abandonShip } from './mutiny.js';
+import { fullName } from './naming.js';
 
 export const lifeOver = (state) => !alive(state.characters[state.pilotId]);
 
@@ -11,10 +12,10 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function writeChronicle(state) {
   const p = state.characters[state.pilotId];
-  const parts = [`${p.name}, ${ageOf(p, state.date)} years old.`];
+  const parts = [`${fullName(p)}, ${ageOf(p, state.date)} years old.`];
   const priority = { chronicle: 0, death: 1, birth: 1, other: 2 };
   const entries = state.lifeLog
-    .filter((l) => !(l.kind === 'death' && l.text.startsWith(p.name)))
+    .filter((l) => !(l.kind === 'death' && l.text.startsWith(fullName(p))))
     .map((l, i) => ({ ...l, i }))
     .sort((a, b) => priority[a.kind] - priority[b.kind] || a.i - b.i)
     .slice(0, 5)
@@ -68,7 +69,7 @@ export function passInheritance(random, state, content, heirId) {
   state.resources.credits = Math.floor(state.resources.credits * 0.25);
   state.resources.cargo = Math.floor(state.resources.cargo * 0.5);
   if (!state.ship) state.ship = precariousShip(random, content);
-  state.ship.history.push(`Passed to ${heir.name} in ${state.date.year}.`);
+  state.ship.history.push(`Passed to ${fullName(heir)} in ${state.date.year}.`);
   // Crew who dislike the new captain leave at this stop, unless they are Loyal.
   state.crew = state.crew.filter((id) => {
     const c = state.characters[id];

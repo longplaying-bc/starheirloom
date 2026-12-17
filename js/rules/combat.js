@@ -5,6 +5,7 @@ import { shipStats, breakPart, repairHull, partRisks } from './ship.js';
 import { applyEffect, destroyShip } from './events.js';
 import { aboard, log } from './characters.js';
 import { imprison } from './captivity.js';
+import { callName } from './naming.js';
 
 function intentOf(enemy, type, charged) {
   const value = type === 'shoot' ? enemy.damage * (charged ? 2 : 1) : type === 'repair' ? 2 : type === 'board' ? 1 : 0;
@@ -47,7 +48,7 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
   const a = combatActions(state, content, combat).find((x) => x.id === action);
   if (!a || !a.available) throw new Error(a?.reason ?? 'Unknown action.');
   const who = state.characters[whoId];
-  const first = who.name.split(' ')[0];
+  const first = callName(who);
   const lines = [];
   const check = { ...rollCheck(random, state, content, { whoId, attribute: a.attribute, difficulty: a.difficulty, action }), whoId };
   const stats = shipStats(state.ship, content);
@@ -86,7 +87,7 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
     if (dmg > 0) {
       if (random.chance(0.25)) {
         const people = aboard(state);
-        if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`${v.name.split(' ')[0]} is wounded.`); }
+        if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`${callName(v)} is wounded.`); }
       }
       if (random.chance(0.15)) { const p = breakPart(random, state.ship, content); if (p) lines.push(`${p} breaks.`); }
     }
@@ -114,7 +115,7 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
     combat.hull = Math.min(combat.hullMax, combat.hull + intent.value); lines.push(`The ${enemy.name} patches itself up.`);
   } else if (intent.type === 'board') {
     const people = aboard(state);
-    if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`Boarders! ${v.name.split(' ')[0]} is wounded before they're pushed out.`); }
+    if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`Boarders! ${callName(v)} is wounded before they're pushed out.`); }
   }
   combat.turn += 1;
   combat.intent = intentOf(enemy, random.pick(enemy.intents), combat.charged);

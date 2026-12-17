@@ -43,6 +43,7 @@ const rules = [
   [/^(crew|target) is (not )?a mutineer$/i, (m) => ({ type: 'mutineer', who: m[1].toLowerCase(), negate: !!m[2] })],
   [new RegExp(`^mutineers\\s*${OP}\\s*(\\d+)$`, 'i'), (m) => ({ type: 'mutineers', op: m[1], value: Number(m[2]) })],
   [/^(pilot|crew|target) is (not )?(a man|a woman|nonbinary)$/i, (m) => ({ type: 'gender', who: m[1].toLowerCase(), gender: m[3].toLowerCase().replace(/^a /, ''), negate: !!m[2] })],
+  [/^(pilot|crew|target) has (a|no) nickname$/i, (m) => ({ type: 'nickname', who: m[1].toLowerCase(), negate: m[2].toLowerCase() === 'no' })],
   [/^crew is (not )?family$/i, (m) => ({ type: 'family', negate: !!m[1] })],
   [/^crew is loyal$/i, () => ({ type: 'loyal' })],
   [/^crew is (lover|spouse|partner)$/i, (m) => ({ type: 'partner', bond: { lover: 'romance', spouse: 'married', partner: 'any' }[m[1].toLowerCase()] })],
@@ -114,6 +115,10 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
     case 'gender': return withRoles([cond.who], { state, bindings, random }, (id) => {
       const c = state.characters[id(cond.who)];
       return alive(c) && (c.gender === cond.gender) !== cond.negate;
+    });
+    case 'nickname': return withRoles([cond.who], { state, bindings, random }, (id) => {
+      const c = state.characters[id(cond.who)];
+      return alive(c) && !!c.nickname !== cond.negate;
     });
     case 'family': return withRoles(['crew'], { state, bindings, random }, (id) => {
       const c = state.characters[id('crew')];

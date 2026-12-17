@@ -5,9 +5,10 @@ import { ageOf } from '../core/time.js';
 import { relationOf } from './relations.js';
 import { pickEvent } from './events.js';
 import { spendDays } from './travel.js';
+import { callName } from './naming.js';
 
 export const TALK_DAYS = 2;
-const first = (c) => c.name.split(' ')[0];
+const first = callName;
 
 export function availability(state, id) {
   const c = state.characters[id];

@@ -3,6 +3,7 @@ import { addMonths, monthsBetween } from '../core/time.js';
 import { aboardCrew, alive } from '../content/conditions.js';
 import { adjustRelation } from './relations.js';
 import { log } from './characters.js';
+import { callName } from './naming.js';
 
 const clampMood = (v) => Math.max(0, Math.min(10, v));
 
@@ -11,7 +12,7 @@ export function makePromise(state, id, key, months) {
   if (!alive(c)) return null;
   c.promises ??= {};
   c.promises[key] = { due: addMonths(state.date, months) };
-  return `Promised ${c.name.split(' ')[0]}: ${key.replace(/_/g, ' ')}`;
+  return `Promised ${callName(c)}: ${key.replace(/_/g, ' ')}`;
 }
 
 export function keepPromise(state, id, key) {
@@ -20,7 +21,7 @@ export function keepPromise(state, id, key) {
   delete c.promises[key];
   adjustRelation(state, id, state.pilotId, 3);
   c.mood = clampMood(c.mood + 2);
-  return `Kept a promise to ${c.name.split(' ')[0]}`;
+  return `Kept a promise to ${callName(c)}`;
 }
 
 // Monthly: promises past their month are broken. Promises to people no longer aboard just lapse.
@@ -35,8 +36,8 @@ export function checkPromises(state) {
       adjustRelation(state, c.id, state.pilotId, -3);
       c.mood = clampMood(c.mood - 2);
       c.brokenPromises = [...(c.brokenPromises ?? []), key];
-      log(state, `Broke a promise to ${c.name.split(' ')[0]}.`, 'chronicle');
-      messages.push(`You broke your promise to ${c.name.split(' ')[0]}.`);
+      log(state, `Broke a promise to ${callName(c)}.`, 'chronicle');
+      messages.push(`You broke your promise to ${callName(c)}.`);
     }
   }
   return messages;

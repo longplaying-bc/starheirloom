@@ -8,6 +8,7 @@ import { inBand } from './bands.js';
 import { startMutiny, rememberMutiny } from './mutiny.js';
 import { spendDays, destinations } from './travel.js';
 import { pickEvent } from './events.js';
+import { callName, fullName } from './naming.js';
 
 export const PRISON = { autoReleaseAfterWeeks: 26, autoReleaseChance: 0.1, shipMovesEveryWeeks: 8 };
 const DESERTION_CHANCE = 0.15; // the same as happenings' CHANCES.desertion
@@ -23,7 +24,7 @@ export function imprison(state, content, captor) {
   state.queue = [];
   if (captor === 'mutineers') rememberMutiny(state, 'imprisoned_by_mutineers');
   log(state, `Imprisoned by ${captorName(captor)}.`, 'chronicle');
-  return `${pilot.name.split(' ')[0]} is imprisoned by ${captorName(captor)}`;
+  return `${callName(pilot)} is imprisoned by ${captorName(captor)}`;
 }
 
 export function free(state) {
@@ -34,7 +35,7 @@ export function free(state) {
   pilot.whereabouts = 'ship';
   if (state.mutiny) state.mutiny.retakePending = true;
   log(state, `Walked free after ${weeks} week${weeks === 1 ? '' : 's'} in captivity.`, 'chronicle');
-  return `${pilot.name.split(' ')[0]} is free`;
+  return `${callName(pilot)} is free`;
 }
 
 // Once a month while held by anyone but mutineers: the unhappy may leave the waiting ship.
@@ -43,8 +44,8 @@ export function captivityDesertions(random, state, content) {
     const c = state.characters[id];
     if (!alive(c) || c.whereabouts !== 'ship' || ageOf(c, state.date) < 16 || isLoyal(content, c)) continue;
     if (!inBand(relationOf(state, id, state.pilotId), 'dislikes') || !random.chance(DESERTION_CHANCE)) continue;
-    leaveCrew(state, id, `${c.name} left the ship while the captain was imprisoned.`);
-    state.captivity.news.push(`${c.name.split(' ')[0]} left the ship while you were away.`);
+    leaveCrew(state, id, `${fullName(c)} left the ship while the captain was imprisoned.`);
+    state.captivity.news.push(`${callName(c)} left the ship while you were away.`);
   }
 }
 

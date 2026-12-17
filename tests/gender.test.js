@@ -10,7 +10,7 @@ import { migrateState } from '../js/core/state.js';
 import { createRandom } from '../js/core/random.js';
 import { testState, worldContent } from './helpers.js';
 
-const names = { men: ['Bram'], women: ['Kara'], neutral: ['Wren'], people: ['Bram', 'Kara', 'Wren'], ships: ['Mule'], surnames: ['Vale'] };
+const names = { men: ['Bram'], women: ['Kara'], neutral: ['Wren'], people: ['Bram', 'Kara', 'Wren'], ships: ['Mule'], surnames: ['Vale'], nicknames: [] };
 const content = { ...worldContent, names };
 
 test('names are read from men, women and neutral files', async () => {

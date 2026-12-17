@@ -5,8 +5,9 @@ import { childChance } from './family.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation, relationOf } from './relations.js';
 import { checkPromises } from './promises.js';
-import { rollGender, pickName, pickSurname } from './gender.js';
+import { rollGender, pickName, pickSurname, pickNickname } from './gender.js';
 import { rollHappenings } from './happenings.js';
+import { callName, fullName } from './naming.js';
 
 export { ageOf };
 let counter = 0;
@@ -33,9 +34,11 @@ export function createCharacter(random, content, { age, traits, parents = [], na
   if (bornMonth > date.month) bornYear -= 1;
   // Strangers come with a family name of their own (surnames.txt).
   const fullName = name ?? [pickName(random, content.names, g), pickSurname(random, content.names)].filter(Boolean).join(' ');
+  // Some strangers already go by a nickname; others earn one in events.
+  const nickname = name ? '' : pickNickname(random, content.names);
   return {
     id: newId(random),
-    name: fullName, gender: g,
+    name: fullName, ...(nickname ? { nickname } : {}), gender: g,
     born: { year: bornYear, month: bornMonth }, died: null,
     attributes, traits: [...chosen], mood: 5, wounded: false,
     relations: {}, bonds: {}, parents: [...parents], children: [], whereabouts: 'ship',
@@ -84,7 +87,7 @@ export function kill(state, id, cause) {
   const c = state.characters[id];
   if (!alive(c)) return;
   c.died = { year: state.date.year, month: state.date.month, cause };
-  log(state, `${c.name} ${cause}.`, 'death');
+  log(state, `${fullName(c)} ${cause}.`, 'death');
 }
 
 const MOOD_DRIFT_MONTHS = 3;
@@ -102,7 +105,7 @@ function monthTick(random, state, content, messages) {
   for (const c of people) {
     // Illness that comes on its own (Sickly).
     const sick = maxPower(c, content, 'sickly');
-    if (sick && !c.wounded && random.chance(sick / 100)) { wound(state, content, c, messages); messages.push(`${c.name.split(' ')[0]} fell ill.`); }
+    if (sick && !c.wounded && random.chance(sick / 100)) { wound(state, content, c, messages); messages.push(`${callName(c)} fell ill.`); }
     // A medic aboard: the wounded may get better on their own.
     if (c.wounded && people.some((m) => m !== c && hasPower(m, content, 'medic')) && random.chance(0.25)) c.wounded = false;
   }
@@ -120,7 +123,7 @@ function monthTick(random, state, content, messages) {
     const rival = people.find((o) => o.id !== c.id && !loves.includes(o.id) && loves.some((l) => relationOf(state, l, o.id) >= 6));
     if (!rival) continue;
     c.mood = Math.max(0, c.mood - 1); adjustRelation(state, c.id, rival.id, -1);
-    messages.push(`${c.name.split(' ')[0]} is jealous of ${rival.name.split(' ')[0]}.`);
+    messages.push(`${callName(c)} is jealous of ${callName(rival)}.`);
   }
   // A natural leader brings two people aboard a little closer every month.
   if (people.length > 1 && people.some((c) => hasPower(c, content, 'leader'))) {
@@ -152,7 +155,7 @@ function monthTick(random, state, content, messages) {
         state.characters[kid.id] = kid;
         state.crew.push(kid.id);
         a.children.push(kid.id); b.children.push(kid.id);
-        log(state, `${kid.name} was born to ${a.name} and ${b.name}.`, 'birth');
+        log(state, `${kid.name} was born to ${fullName(a)} and ${fullName(b)}.`, 'birth');
         messages.push(`${kid.name} was born!`);
       }
     }
@@ -166,7 +169,7 @@ function monthTick(random, state, content, messages) {
     const old = 50 + sumPower(c, content, 'lifespan'); // Long-Lived +10, Frail -10
     if (age >= old && random.chance((age - old) * 0.0015)) {
       kill(state, id, 'died of old age');
-      messages.push(`${c.name} died of old age.`);
+      messages.push(`${fullName(c)} died of old age.`);
     }
   }
   for (const c of aboard(state)) settleMood(c, content);
@@ -195,7 +198,7 @@ export function wound(state, content, c, messages = []) {
   for (const p of aboard(state)) {
     if (!c.parents?.includes(p.id) || !hasPower(p, content, 'protective')) continue;
     p.mood = Math.max(0, p.mood - 3);
-    messages.push(`${p.name.split(' ')[0]} is beside ${p.gender === 'woman' ? 'herself' : p.gender === 'man' ? 'himself' : 'themself'} with worry.`);
+    messages.push(`${callName(p)} is beside ${p.gender === 'woman' ? 'herself' : p.gender === 'man' ? 'himself' : 'themself'} with worry.`);
   }
   return messages;
 }

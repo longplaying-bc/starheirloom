@@ -11,9 +11,10 @@ import { log, leaveCrew } from './characters.js';
 import { captivityDesertions } from './captivity.js';
 import { mutinyChance, startMutiny, mutinyFallback, MISERABLE } from './mutiny.js';
 import { ADULT_LOVE } from './family.js';
+import { callName, fullName } from './naming.js';
 
 export const CHANCES = { theft: 0.05, fight: 0.08, romance: 0.05, desertion: 0.15 };
-const first = (c) => c.name.split(' ')[0];
+const first = callName;
 const adultsAboard = (state) => aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
 const pairs = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
 const hasPartner = (state, c) => Object.entries(c.bonds ?? {}).some(([id, b]) => (b === 'romance' || b === 'married') && alive(state.characters[id]));
@@ -79,7 +80,7 @@ function fallback(state, h) {
       state.memories.theft = { since: { year: state.date.year, month: state.date.month }, about: c.id };
       return `A quarter of the credits is gone. ${first(c)} won't meet your eyes.`;
     case 'desertion':
-      leaveCrew(state, c.id, `${c.name} deserted at ${stop}.`);
+      leaveCrew(state, c.id, `${fullName(c)} deserted at ${stop}.`);
       return `${first(c)} is gone at dawn, kit and all. They stay behind at ${stop}.`;
     case 'fight':
       c.wounded = true; t.wounded = true;
