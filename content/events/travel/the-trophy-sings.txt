@@ -9,7 +9,7 @@ Then something answers from outside.
 
 A void whale glides alongside the ship. A living one, vast as a small moon. One eye, wider than the bridge window, watches you in perfect silence.
 
-* {crew} sings back  [test: Charm 4]
+* {crew} sings back  [test: Charm 3]
   if: crew has trait Multilingual or Zoologist
   success: {crew} hums the trophy's song back, note for note, then adds a few of {crew:his} own. The eye blinks, slowly. The whale answers. → event: the-whale-answers
   failure: {crew} tries, but the notes come out wrong. The whale listens a moment longer, then loses interest and turns away into the dark.
@@ -54,7 +54,7 @@ A void whale glides alongside the ship. A living one, vast as a small moon. One 
   failure: The instruments can't make sense of her. Before {crew} can try again, she's gone.
     - {crew} mood -1
 
-* {crew} wants to hunt her  [test: Toughness 5]
+* {crew} wants to hunt her  [test: Toughness 4]
   if: crew has trait Ruthless or Greedy
   if: does not have part Whale Ivory Lance
   - everyone with trait Zoologist or Pious or Gentle mood -3
@@ -65,7 +65,7 @@ A void whale glides alongside the ship. A living one, vast as a small moon. One 
     - hull -3
     - forget: whale_trophy
 
-* {crew} loads the Whale Ivory Lance  [test: Toughness 4]
+* {crew} loads the Whale Ivory Lance  [test: Toughness 3]
   if: crew has trait Ruthless or Greedy
   if: has part Whale Ivory Lance
   - everyone with trait Zoologist or Pious or Gentle mood -3
