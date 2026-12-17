@@ -1,0 +1,47 @@
+# The Race Is Lost
+place: chained
+same crew: yes
+
+The finish buoys flash past.
+
+* See where you placed
+  random: Fourth. Out of the money. Before anyone can stop {target:him}, {target} grabs the radio: "RIGGED! The whole thing was RIGGED, you bolt-sucking cheats!" The whole belt hears it. The whole belt boos.
+    if: target has trait Hothead or Reckless or Instigator
+    - everyone without trait Hothead or Reckless or Instigator mood -1
+    - everyone with trait Hothead or Reckless or Instigator mood -2
+  random: Second place, after a duel so close the two ships traded paint on every turn. Not the pot, but not nothing.
+    if: someone aboard has trait Ace or Daredevil Pilot
+    - credits +250
+    - everyone with trait Ace or Daredevil Pilot mood +1
+  random: There is only one way to win, and it's insane. {crew} takes it: straight through a tumbling cluster of rocks, scraping the hull on every one. First place! The ship will never be the same.
+    if: someone aboard has trait Daredevil Pilot
+    - credits +500
+    - remember: won_the_belt_run
+    - hull -3
+    - fuel -1
+    - everyone with trait Daredevil Pilot or Reckless or Ruthless mood +3
+    - everyone with trait Obsessive mood -1
+    - relation {pilot} everyone with trait Obsessive -1
+    - everyone with trait Coward or Ex-Military or Strategist mood -2
+  random: A shortcut nobody else knows: a crack between two rocks, barely wider than the ship. You come out of it on the podium, in third, minus some paint.
+    if: someone aboard has trait Navigator or Ex-Smuggler
+    - credits +250
+    - hull -1
+  random: Seventh. A respectable seventh. Nobody remembers seventh.
+    - everyone without trait Melancholic mood -1
+  random: Right before the line, another racer slams into your flank on purpose. You spin out. They finish. The officials see nothing.
+    - everyone with trait Resentful or Daredevil Pilot mood -1
+    - hull -1
+    - 10% chance: {crew} gains trait "Shell-Shocked"
+  random: Third place! A spot on the podium, a handful of credits and a very small medal.
+    - credits +150
+    - everyone without trait Greedy mood +1
+  random: Oops. {target}, too nervous to sit still, leans on the console at exactly the wrong moment. The thrusters cut out for two whole seconds. The pack flies by.
+    if: target has trait Butterfingers
+    - everyone without trait Butterfingers mood -1
+    - {target} mood -3
+    - relation {target} {crew} -2
+  random: A rock drifts into the racing line, too big to dodge. One well-placed shot splits it in two, and {crew} flies through the gap onto the podium.
+    if: someone aboard has trait Gunner or Daredevil Pilot
+    - credits +250
+    - everyone without trait Shell-Shocked mood +1

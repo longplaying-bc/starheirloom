@@ -1,0 +1,132 @@
+# The Belt Run
+place: asteroids
+
+Every channel on the radio bursts to life at once.
+
+"—AND WELCOME, scrap-eaters and star-chasers, to the BELT RUN! Forty rocks, nine laps, zero rules, and one fat pot of credits for whoever is still flying at the end!"
+
+Outside the viewport, the belt is ablaze with light. Racing ships painted like carnival masks idle between the tumbling rocks, engines snarling. Spectator barges hang at the edges, packed with people screaming bets at one another. Someone has strung a finish line of blinking buoys between two asteroids the size of cities.
+
+"Entry is a hundred! Bets are open! Last year's champion is still in the hospital, so it's ANYBODY'S RACE!"
+
+* {crew} takes the helm and enters the race  [test: Piloting 3]
+  if: credits >= 100
+  if: fuel >= 1
+  help: Navigator or Strategist +1
+  - credits -100
+  - fuel -1
+  - everyone with trait Daredevil Pilot or Ace mood +2
+  - relation {pilot} everyone with trait Daredevil Pilot or Ace +2
+  - everyone with trait Coward mood -1
+  success: {crew} threads the first gauntlet clean and climbs through the pack, lap after lap, rock after rock. → event: the-final-lap
+  failure: A rock the size of a house, half a second too late on the stick, and {crew} spins out of the lane while the pack roars past. The race is over before it began.
+    - everyone with trait Ace or Greedy mood -1
+
+* Bet on a racer
+  if: credits >= 50
+  - credits -50
+  - everyone with trait Gambler mood +2
+  - relation {pilot} everyone with trait Gambler +2
+  random: Your racer crosses the line first, and the bookie pays out with a very sour face.
+    - credits +300
+  random: Your racer clips a buoy on the last lap and tumbles out of the race. The ticket is worthless. At least it was exciting.
+    if: credits >= 50
+    - everyone with trait Gambler mood +1
+  random: Your racer clips a buoy on the last lap and tumbles out of the race. The ticket is worthless, and so, nearly, is the ship's purse. Nobody says it out loud, but everyone is counting what's left.
+    if: credits < 50
+    - everyone with trait Gambler mood +1
+    - everyone without trait Reckless or Gambler mood -1
+    - relation {pilot} everyone without trait Reckless or Gambler -1
+
+* Stop and watch
+  - time +2 days
+  - everyone without trait Daredevil Pilot or Ace mood +1
+  random: {crew} disappears into the galley and comes back with a tray of fried somethings on sticks. Nobody asks what they are. Everybody has seconds.
+    if: crew has trait Cook
+    - everyone mood +1
+    - relation {crew} everyone +1
+  random: "A race like this calls for a drink," {crew} announces, producing a bottle from nowhere, and then a second one.
+    if: crew has trait Drunk
+    - every adult without trait Pious or Protective Parent mood +1
+    - relation {crew} every adult without trait Pious or Protective Parent +1
+    - everyone with trait Pious or Protective Parent mood -1
+    - 50% chance: {crew} mood -2
+  random: A steward in white gloves hails the ship: {crew} has been recognized, and the whole crew is invited to watch from a private skybox barge. There are tiny sandwiches.
+    if: crew has trait Noble or Famous
+    - everyone without trait Anarchist mood +2
+    - everyone with trait Anarchist mood -1
+  random: The organizers recognize the ship of a former champion, and the whole crew is invited to watch from a private skybox barge. There are tiny sandwiches.
+    if: remembers won_the_belt_run
+    if: nobody aboard has trait Noble or Famous
+    - everyone without trait Anarchist mood +2
+    - everyone with trait Anarchist mood -1
+  random: On the fourth lap, a racer takes a turn too tight and hits a rock at full burn. The explosion lights up the whole belt. The crowd goes silent, then wild.
+    - everyone with trait Daredevil Pilot or Reckless or Instigator or Ruthless or Pyromaniac mood +2
+    - everyone without trait Daredevil Pilot or Reckless or Instigator or Ruthless or Pyromaniac or Shell-Shocked mood -1
+    - everyone with trait Shell-Shocked mood -2
+  random: {crew} barely watches the race at all. Behind the ships, the belt glitters against a nebula the color of old wine, and {crew:he} can't look away.
+    if: crew has trait Stargazer
+    - {crew} mood +2
+    - relation {pilot} {crew} +2
+  random: Your ship is parked in the middle of the track! Racers scream past close enough to scratch the paint, and one of them does.
+    if: nobody aboard has trait Ace or Daredevil Pilot or Ex-Military or Veteran
+    - hull -2 to -1
+    - everyone without trait Reckless or Anarchist or Ruthless mood -1
+  random: It's a legendary race: three ships trading the lead on every lap, wingtip to wingtip, all the way to the buoys. People will talk about this one for years.
+    - everyone without trait Ace or Daredevil Pilot or Gambler or Stargazer mood +2
+    - everyone with trait Ace or Daredevil Pilot or Gambler or Stargazer mood +3
+  random: {crew} won't stop talking about how races like this move more credits through the belt than half the stations in the sector. It is, somehow, fascinating.
+    if: crew has trait Economist
+    - {crew} mood +2
+    - relation {pilot} {crew} +2
+  random: The start is delayed, and delayed again: one of the star racers refuses to fly until the finish buoys are repainted in their favorite color.
+    - time +1 weeks
+    - everyone with trait Noble or Famous mood +1
+    - everyone with trait Hothead or Grump mood -1
+  random: A solar storm rolls through the belt, and the race is postponed. Everyone waits.
+    - time +1 weeks
+    - everyone with trait Gambler or Hothead mood -1
+    - everyone with trait Pious mood +1
+  random: The belt's star racer does what she always does: takes the lead on the first lap and wins by a mile. The crowd adores her.
+    - everyone with traits Ace and Jealous mood -2
+  random: The commentary is in an alien language, and {crew} translates all of it: the insults, the rivalries, the ship that is secretly three smaller ships. It's the best race anyone has ever heard.
+    if: crew has trait Multilingual
+    - everyone with trait Gambler or Multilingual mood +2
+    - everyone without trait Gambler or Multilingual mood +1
+
+* {crew} sketches the race
+  if: crew has trait Artist
+  - {crew} mood +2
+  - relation {pilot} {crew} +2
+  success: By the last lap, {crew} has filled a whole notebook: ships, rocks, the crowd, the explosions. It's the best work {crew:he} has done in months.
+
+* {crew} offers to help the race medics
+  if: crew has trait Medic
+  - credits +50
+  - time +1 weeks
+  - everyone with trait Medic or Pious or Gentle mood +1
+  - relation {pilot} everyone with trait Medic or Pious or Gentle +1
+  success: A week of burns, broken arms and one racer who insists on flying with a concussion. The organizers pay, and they say thanks.
+
+* {crew} joins a racer's pit crew  [test: Tech 3]
+  if: crew has trait Tinkerer or Obsessive
+  - {crew} mood +2
+  - relation {pilot} {crew} +2
+  - credits +30
+  success: Four seconds flat. The racer comes out of the pit ahead of the pack and never looks back, and pays {crew} a winner's bonus.
+    - credits +70
+    - everyone mood +1
+  failure: A stuck bolt, a dropped wrench, and the racer leaves the pit three seconds late. {crew} hears about it on the radio for the rest of the race.
+    - everyone with trait Tinkerer or Ace mood -1
+
+* {crew} goes scavenging in the wrecks  [test: Tech 3]
+  if: crew has trait Klepto or Butterfingers or Ruthless or Ex-Military or Obsessive
+  - everyone with trait Gentle or Peacemaker or Polite mood -1
+  - everyone with trait Klepto or Butterfingers mood +2
+  - relation {pilot} everyone with trait Klepto or Butterfingers +2
+  success: Races like this always leave things behind, and crashes leave more. {crew} slips into the debris field while everyone else is watching the leaders. → event: the-scavenged-wreck
+  failure: {crew} spends hours in the debris field and comes back with a dented helmet and nothing else.
+
+* Ignore it and fly on
+  - everyone with trait Ace or Reckless mood -1
+  success: The belt's lights fade behind you. Somewhere back there, someone is winning.

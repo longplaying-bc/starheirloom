@@ -12,6 +12,7 @@ place: station                              ← where it can happen (see below)
 condition: crew has trait Ex-Smuggler or Gambler   ← optional, repeatable
 weight: 10                                  ← optional: how common (default 10)
 unique: yes                                 ← optional: happens only once per dynasty
+same crew: yes                              ← optional, chained events: {crew} stays who acted in the event before; nobody else steps up
 show: 3                                     ← optional: at most 3 of the trait options ("if: crew has trait X"), at random, each from a different person; the other options always show
 
 A man with a bionic eye blocks the ramp.    ← the story text (any length)
@@ -66,7 +67,9 @@ mixed with a test or with `success:` / `failure:` in the same option.
 
 To make one outcome likelier, write it twice. An outcome can have its own `if:` (indented under it):
 it can only be drawn when that is true. An outcome with `if: crew has trait Artist` (or `crew is partner`)
-names whoever fits as its `{crew}`, like options do (below).
+names whoever fits as its `{crew}`, like options do (below). To keep `{crew}` (say, the racer) and bring in
+someone else, use `if: target has trait Hothead`: `{target}` becomes an adult of the crew with the trait, never `{crew}`.
+A child never becomes `{crew}` or `{target}` through a trait.
 
 **Options for someone with a trait.** An option with `if: crew has trait Drunk` is about whoever
 aboard has that trait, the captain included: if the event's `{crew}` (picked at random) doesn't have
@@ -81,7 +84,8 @@ Several traits: `help: Medic or Botanist +1`.
 **Who tries it.** An option whose text names `{crew}` ("{crew} shoots the slab") is tried by `{crew}`.
 When `{crew}` was picked at random, the player may pick anyone else who fits the option's `if:` lines
 (e.g. any Gunner aboard, captain included), and that person becomes `{crew}` for the result. An option
-that names only `{pilot}` is always tried by the captain.
+that names only `{pilot}` is always tried by the captain. An option with a test whose text names `{crew}`
+("{crew} takes the helm") can also be taken by a captain sailing alone, who then is `{crew}`.
 
 ### Tags: options that go with or against a trait
 Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
@@ -191,7 +195,8 @@ leader` picks the leader if they are aboard (say, forgiven). Example:
 ### Conditions
 | Write | Meaning |
 |---|---|
-| `crew has trait X or Y` | someone aboard has one of the traits (becomes `{crew}`) |
+| `crew has trait X or Y` | an adult aboard has one of the traits (becomes `{crew}`) |
+| `target has trait X or Y` | in an option or outcome `if:`: an adult of the crew, not `{crew}`, with the trait (becomes `{target}`) |
 | `crew is lover` / `crew is spouse` | the captain's partner is aboard (becomes `{crew}`) |
 | `pilot has trait X` | the captain has the trait |
 | `pilot does not have trait X` | also `crew does not have trait X` |
@@ -242,10 +247,12 @@ interactions, so the option never shows up for them at all.
 | Write | Meaning |
 |---|---|
 | `credits -300` | also `fuel`, `supplies`, `spares`, `cargo`, `hull` (hull 0 destroys the ship!) |
-| `fuel +1 to 3` | a rolled amount, from the first number to the second |
+| `fuel +1 to 3` | a rolled amount, from the first number to the second (`hull -2 to -1` works too) |
 | `{crew} mood +2` | also an attribute (`{pilot} charm +1`) |
 | `{crew} gains trait "Resentful"` / `{crew} loses trait "Resentful"` | |
 | `10% chance: {pilot} gains trait "Ruthless"` | any effect, but only that often (1–99%); not shown in the option preview |
+| `{crew} gains trait "Ace" or "Famous"` | one of them, at random, among those they lack |
+| `{crew} gets a nickname: "Champ", "Comet"` | one of them, at random, only if they have no nickname yet |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | gives or drops a nickname; from then on `{crew}` and every message use it |
 | `{crew} wounded` / `{crew} dies` | |
 | `relation {pilot} {crew} +2` | the relation between two people (−10..+10); `relation pilot crew +2` also works. There is no loyalty: this one number is everything |
@@ -263,6 +270,9 @@ interactions, so the option never shows up for them at all.
 | `everyone mood +1` | everyone aboard (0..10) |
 | `everyone with trait Pious or Blessed mood +2` | everyone aboard with one of the traits, captain included |
 | `relation {pilot} everyone with trait Botanist -1` | between the captain and everyone with the trait |
+| `relation {crew} everyone +1` | between {crew} and everyone else aboard |
+| `everyone with traits Ace and Jealous mood -2` | only those with **all** the traits |
+| `every adult without trait Pious mood +1` | like `everyone`, without children (also `relation {crew} every adult …`) |
 | `relation {pilot} everyone without trait Gambler or Reckless -2` | between the captain and everyone else aboard WITHOUT the traits |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | everyone aboard EXCEPT those with one of the traits, captain included |
 | `everyone with trait Gambler on good terms with {crew} mood +2` | those with the trait whose relation to {crew} is above 0 (`bad terms` = below 0) |

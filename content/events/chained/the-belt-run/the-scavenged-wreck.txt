@@ -1,0 +1,15 @@
+# The Scavenged Wreck
+place: chained
+
+The wreck is still warm. Most of it is slag, but not all of it.
+
+* See what {crew} brought back
+  random: A crate of spare parts, barely singed.
+    - spares +1
+  random: A fuel cell, still half full.
+    - fuel +1
+  random: A pouch of credit chips, wedged under a seat.
+    - credits +25
+  random: An escape pod, in perfect condition. Never launched. What a shame: it looks like nobody had time to use it.
+    - gain part Escape Pod
+    - everyone without trait Ruthless or Melancholic mood -1

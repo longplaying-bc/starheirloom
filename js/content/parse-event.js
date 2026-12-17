@@ -5,13 +5,13 @@ import { parseEffect, ATTRIBUTES, attributeError } from './effects.js';
 import { key } from '../core/key.js';
 import { PRONOUN_FORMS } from '../rules/gender.js';
 
-const HEADERS = ['place', 'condition', 'weight', 'unique', 'show'];
+const HEADERS = ['place', 'condition', 'weight', 'unique', 'show', 'same_crew'];
 // Records what an event refers to (traits, parts, enemies, events, memories) and on which line,
 // so the verifier can point at the exact line when a name doesn't exist.
 export function refsOf(obj) {
   switch (obj.type) {
-    case 'crewTrait': case 'pilotTrait': case 'roleLacksTrait': case 'someoneTrait': case 'groupMood': case 'groupRelation': return obj.traits.map((id) => ({ kind: 'trait', id }));
-    case 'trait': return [{ kind: 'trait', id: obj.trait }];
+    case 'crewTrait': case 'targetTrait': case 'pilotTrait': case 'roleLacksTrait': case 'someoneTrait': case 'groupMood': case 'groupRelation': return obj.traits.map((id) => ({ kind: 'trait', id }));
+    case 'trait': return (obj.traits ?? [obj.trait]).map((id) => ({ kind: 'trait', id }));
     case 'recruit': return [obj.trait, ...(obj.traits ?? [])].filter(Boolean).map((id) => ({ kind: 'trait', id }));
     case 'part': return [{ kind: 'part', id: obj.part }];
     case 'gainPart': return [{ kind: 'part', id: obj.part }];
@@ -75,7 +75,7 @@ export function parseEvent(text, file) {
     else if (name === 'show') {
       const n = Number(value.replace(/\s*options?$/i, ''));
       if (!(n >= 1)) err(l.number, `show must be a number, e.g. "show: 3" (at most 3 of the trait options, each from a different person)`); else event.showMax = n;
-    }
+    } else if (name === 'same_crew') event.sameCrew = /^(yes|true|sim)$/i.test(value);
   }
 
   // Body text until the first option.

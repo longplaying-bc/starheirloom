@@ -13,6 +13,7 @@ const BANDS = { 'is devoted to': 'devoted', 'is close to': 'close', 'is friends 
 
 const rules = [
   [/^crew has trait (.+)$/i, (m) => ({ type: 'crewTrait', traits: splitOr(m[1]) })],
+  [/^target has trait (.+)$/i, (m) => ({ type: 'targetTrait', traits: splitOr(m[1]) })],
   [/^(someone aboard has|nobody aboard has) traits? (.+)$/i, (m) => ({ type: 'someoneTrait', traits: splitOr(m[2]), negate: /^nobody/i.test(m[1]) })],
   [/^(someone in the crew has|nobody in the crew has) traits? (.+)$/i, (m) => ({ type: 'someoneTrait', traits: splitOr(m[2]), negate: /^nobody/i.test(m[1]), crewOnly: true })],
   [/^someone is wounded$/i, () => ({ type: 'someoneWounded' })],
@@ -104,10 +105,15 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
         const c = state.characters[bindings.crew];
         return alive(c) && c.traits.some((t) => cond.traits.includes(t)) ? yes() : no;
       }
-      let candidates = aboardCrew(state).filter((c) => c.traits.some((t) => cond.traits.includes(t)));
+      // {crew} is never a child: a child with the trait doesn't make the event (or option) happen.
+      let candidates = aboardCrew(state).filter((c) => c.traits.some((t) => cond.traits.includes(t)) && (!state.date || ageOf(c, state.date) >= 16));
       if (random) candidates = random.shuffle(candidates);
       return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
     }
+    case 'targetTrait': return withRoles(['target'], { state, bindings, random }, (id) => {
+      const c = state.characters[id('target')];
+      return alive(c) && c.traits.some((t) => cond.traits.includes(t));
+    });
     case 'promised': case 'brokePromise': return withRoles(['crew'], { state, bindings, random }, (id) => {
       const c = state.characters[id('crew')];
       return alive(c) && (cond.type === 'promised' ? !!c.promises?.[cond.key] : (c.brokenPromises ?? []).includes(cond.key));

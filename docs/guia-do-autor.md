@@ -78,6 +78,7 @@ condition: crew has trait Medic ← só acontece se for verdade (opcional, pode 
 weight: 10                      ← quão comum (opcional, padrão 10; 20 = o dobro)
 unique: yes                     ← acontece uma vez só por dinastia (opcional)
 show: 3                         ← mostra no máximo 3 das opções de traço ("if: crew has trait X"), sorteadas, cada uma de uma pessoa diferente; as outras opções aparecem sempre (opcional)
+same crew: yes                  ← só em evento encadeado: o {crew} continua sendo quem agiu no evento anterior, e ninguém mais pode tomar o lugar dele (opcional)
 ```
 
 ### 2.3 Opções: o que pode acontecer quando o jogador escolhe
@@ -104,7 +105,7 @@ O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de �
 
 **Ajuda de quem está a bordo:** numa opção com teste, `help: Botanist +1` dá +1 ao teste se alguém a bordo tiver o traço, inclusive quem faz o teste.
 
-**Quem tenta:** se o texto da opção cita `{crew}` ("{crew} shoots the slab"), é essa pessoa quem faz o teste. Quando `{crew}` foi sorteado, o jogador pode escolher outra pessoa que cumpra os `if:` da opção (por exemplo, qualquer Gunner a bordo, inclusive o capitão), e ela passa a ser o `{crew}` do resultado. Se a opção cita só `{pilot}`, quem tenta é sempre o capitão.
+**Quem tenta:** se o texto da opção cita `{crew}` ("{crew} shoots the slab"), é essa pessoa quem faz o teste. Uma opção com teste assim ("{crew} takes the helm") também pode ser feita pelo capitão sozinho a bordo: ele vira o `{crew}`. Quando `{crew}` foi sorteado, o jogador pode escolher outra pessoa que cumpra os `if:` da opção (por exemplo, qualquer Gunner a bordo, inclusive o capitão), e ela passa a ser o `{crew}` do resultado. Se a opção cita só `{pilot}`, quem tenta é sempre o capitão.
 
 **Com sorteio** ("chance de A, ou B, ou C"):
 ```
@@ -117,7 +118,9 @@ O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de �
 ```
 Para deixar uma saída mais provável, escreva-a duas vezes. Uma saída pode ter seu próprio `if:` e só é sorteada quando ele é verdadeiro.
 
-**Opção para quem tem um traço:** `if: crew has trait Drunk` faz a opção aparecer se alguém a bordo for Drunk, inclusive o capitão, e nela `{crew}` é essa pessoa. Várias opções assim podem aparecer juntas, cada uma com a sua pessoa.
+**Saída sobre outra pessoa:** numa saída, `if: crew has trait Cook` faz do Cook o `{crew}` (se o `{crew}` foi sorteado). Para manter o `{crew}` (por exemplo, quem está pilotando) e trazer mais alguém, use `if: target has trait Hothead`: o `{target}` passa a ser um adulto da tripulação com o traço, nunca o próprio `{crew}`. Ex.: `random: {target} grabs the radio and insults {crew}'s rival.`
+
+**Opção para quem tem um traço:** `if: crew has trait Drunk` faz a opção aparecer se algum adulto a bordo for Drunk, inclusive o capitão, e nela `{crew}` é essa pessoa (uma criança com o traço não conta). Várias opções assim podem aparecer juntas, cada uma com a sua pessoa.
 
 **Opção que só aparece às vezes:**
 ```
@@ -249,6 +252,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 |---|---|
 | `credits -300`, `fuel +1`, `supplies +2`, `spares +1`, `cargo +1` | |
 | `fuel +1 to 3` | quantidade sorteada, entre o primeiro e o segundo número |
+| `hull -2 to -1` | também com números negativos: perde 1 ou 2 |
 | `hull -2` | dano na nave; casco 0 destrói a nave |
 
 **Pessoas**
@@ -259,6 +263,8 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `{pilot} charm +1` | habilidade (piloting, toughness, tech, charm) |
 | `{crew} gains trait "Battle Scar"` / `{crew} loses trait "Resentful"` | |
 | `10% chance: {pilot} gains trait "Ruthless"` | o efeito depois dos dois-pontos só acontece nessa porcentagem das vezes (1 a 99); serve para qualquer efeito e fica em segredo na prévia |
+| `{crew} gains trait "Ace" or "Famous"` | um dos traços, sorteado entre os que a pessoa ainda não tem |
+| `{crew} gets a nickname: "Champ", "Comet", "Flash"` | um desses apelidos, sorteado, **só se a pessoa ainda não tiver apelido** |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | dá ou tira um apelido; daí em diante o jogo chama a pessoa pelo apelido |
 | `{crew} wounded` / `{crew} dies` | |
 | `{crew} leaves` | sai da tripulação e fica na parada |
@@ -275,6 +281,9 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `romance {pilot} {crew}` / `marry {pilot} {crew}` | só a partir dos 18 e nunca entre parentes |
 | `everyone with trait Pious or Blessed mood +2` | todos a bordo com o traço |
 | `relation {pilot} everyone with trait Botanist -1` | relação do capitão com todos que têm o traço |
+| `relation {crew} everyone +1` | relação de `{crew}` com todos os outros a bordo |
+| `everyone with traits Ace and Jealous mood -2` | só quem tem **os dois** traços |
+| `every adult without trait Pious mood +1` | como `everyone`, mas sem as crianças (também em `relation {crew} every adult …`) |
 | `relation {pilot} everyone without trait Gambler or Reckless -2` | relação do capitão com todos MENOS quem tem os traços |
 | `everyone without trait Botanist or Shell-Shocked mood +1` | todos a bordo, MENOS quem tem um dos traços |
 | `everyone with trait Gambler on good terms with {crew} mood +2` | quem tem o traço e gosta de {crew} (relação acima de 0; `bad terms` = abaixo de 0) |

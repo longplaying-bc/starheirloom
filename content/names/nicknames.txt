@@ -123,3 +123,6 @@ Ying
 Yang
 Ziggy
 Zip
+Champ
+Lightning
+Ace

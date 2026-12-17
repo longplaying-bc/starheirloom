@@ -29,16 +29,24 @@ const uses = (event, who) => {
 // {crew} appears only in options that ask for a trait ("if: crew has trait Drunk"): the event can
 // happen even with nobody else aboard, since the captain may be the one with the trait.
 const traitOption = (o) => o.showIf.some((c) => c.type === 'crewTrait' || c.type === 'partner');
+// An option with a test whose text names {crew} ("{crew} takes the helm") can be taken by the
+// captain too, and random: outcomes that ask for a trait bring in whoever has it.
+const stepUp = (o) => o.test && o.text.includes('{crew}');
+const withoutTraitOutcomes = (o) => ({ ...o, random: (o.random ?? []).filter((r) => !(r.showIf ?? []).some((c) => PICKS_CREW.has(c.type))) });
 const crewOnlyInTraitOptions = (event) => {
   const { options, ...rest } = event;
-  return !uses(rest, 'crew') && options.every((o) => traitOption(o) || !uses(o, 'crew'));
+  return !uses(rest, 'crew') && options.every((o) => traitOption(o) || stepUp(o) || !uses(withoutTraitOutcomes(o), 'crew'));
 };
+// {target} named only inside random: outcomes is chosen there, by the outcome's if: lines.
+const usesOutsideOutcomes = (event, who) => uses({ ...event, options: event.options.map((o) => ({ ...o, random: undefined })) }, who);
 
 // Option "if:" lines that name {target}: the target is chosen among people who make one true.
 const targetTests = (event) => event.options.flatMap((o) => o.showIf).filter((c) => JSON.stringify(c).includes('"target"'));
 
 function bindPeople(random, state, content, event, bindings) {
   const b = { ...bindings };
+  // "same crew: yes": the {crew} of the event before stays; nobody else steps up.
+  if (event.sameCrew && b.crew) delete b.crewRandom;
   if (!b.crew && uses(event, 'crew')) {
     let adults = aboardCrew(state).filter((c) => ageOf(c, state.date) >= 16);
     // Held by mutineers: a friend in the crew is the one who shows up, if there is one.
@@ -47,7 +55,7 @@ function bindPeople(random, state, content, event, bindings) {
     if (adults.length) b.crew = random.pick(adults).id;
     b.crewRandom = true; // options that ask for a trait may bring in someone else (optionBindings)
   }
-  if (!b.target && uses(event, 'target')) {
+  if (!b.target && usesOutsideOutcomes(event, 'target')) {
     let others = aboardCrew(state).filter((c) => c.id !== b.crew && ageOf(c, state.date) >= 16);
     if (state.mutiny && !state.captivity) { const loyal = activeSides(state).loyal; others = others.filter((c) => loyal.includes(c.id)); }
     if (!others.length) return null;
@@ -143,13 +151,26 @@ function pickShown(random, state, content, event, b) {
 
 // The same for a random: outcome with its own if: lines ("crew has trait Artist", "crew is partner").
 const PICKS_CREW = new Set(['crewTrait', 'partner']);
-function bindFor(conds, state, bindings, content) {
+function bindFor(conds, state, given, content, random = null) {
+  const bindings = conds.some((c) => c.type === 'targetTrait') ? bindTarget(conds, state, given, content, random) : given;
   if (!bindings.crewRandom || !conds.some((c) => PICKS_CREW.has(c.type))) return bindings;
   const fits = (b) => conds.every((c) => evaluate(c, { state, bindings: b, content }).ok);
   if (bindings.crew && fits(bindings)) return bindings;
-  const people = [...aboardCrew(state).filter((c) => c.id !== bindings.target && ageOf(c, state.date) >= 16), state.characters[state.pilotId]];
+  let people = [...aboardCrew(state).filter((c) => c.id !== bindings.target && ageOf(c, state.date) >= 16), state.characters[state.pilotId]];
+  if (random) people = random.shuffle(people);
   const other = people.find((c) => alive(c) && fits({ ...bindings, crew: c.id }));
   return other ? { ...bindings, crew: other.id } : { ...bindings, crew: null };
+}
+
+// "if: target has trait Hothead": {target} is an adult of the crew (not {crew}) with the trait.
+function bindTarget(conds, state, bindings, content, random) {
+  const asks = conds.filter((c) => c.type === 'targetTrait');
+  const fits = (b) => asks.every((c) => evaluate(c, { state, bindings: b, content }).ok);
+  if (bindings.target && fits(bindings)) return bindings;
+  let people = aboardCrew(state).filter((c) => c.id !== bindings.crew && ageOf(c, state.date) >= 16);
+  if (random) people = random.shuffle(people);
+  const other = people.find((c) => fits({ ...bindings, target: c.id }));
+  return other ? { ...bindings, target: other.id } : { ...bindings, target: null };
 }
 
 export function visibleOptions(event, state, bindings, content) {
@@ -224,11 +245,13 @@ export function destroyShip(state, cause = 'went down with the ship', random = n
 }
 
 // Who an "everyone with trait X ... mood" effect touches.
+// Those an "everyone with trait …" effect is about ("Ace and Jealous" asks for both).
+const hasGroupTraits = (c, e) => (e.traits ?? []).length > 0 && (e.allTraits ? e.traits.every((t) => c.traits.includes(t)) : c.traits.some((t) => e.traits.includes(t)));
 function groupMoodWho(state, e, whoId) {
   const toward = e.terms && whoId(e.terms.who);
   // "on good terms" = relation above 0, "on bad terms" = below 0, toward that person.
   const onTerms = (c) => !e.terms || (c.id !== toward && (e.terms.good ? relationOf(state, c.id, toward) > 0 : relationOf(state, c.id, toward) < 0));
-  return aboard(state).filter((c) => c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without) && onTerms(c)
+  return aboard(state).filter((c) => hasGroupTraits(c, e) !== Boolean(e.without) && onTerms(c) && (!e.adults || ageOf(c, state.date) >= 16)
     && (!e.childAboard || aboard(state).some((k) => k.parents?.includes(c.id))));
 }
 
@@ -250,19 +273,19 @@ export function previewOption(state, content, event, given, index) {
   const traitName = (c, traits) => content.traits[c.traits.find((t) => traits.includes(t))]?.name;
   for (const e of sure) {
     switch (e.type) {
-      case 'resource': costs.push(`${signed(e.delta)}${e.upTo ? ` to ${e.upTo}` : ''} ${e.resource}`); break;
+      case 'resource': costs.push(`${signed(e.delta)}${e.upTo != null ? ` to ${e.upTo < 0 ? signed(e.upTo) : e.upTo}` : ''} ${e.resource}`); break;
       case 'time': costs.push(e.days ? `${e.days} day${e.days === 1 ? ' passes' : 's pass'}` : e.weeks >= 4 ? `${Math.round(e.weeks / 4)} month(s) pass` : `${e.weeks} week(s) pass`); break;
-      case 'nickname': { const c = state.characters[whoId(e.who)]; if (c && e.nickname) costs.push(`${callName(c)} becomes "${e.nickname}"`); break; }
+      case 'nickname': { const c = state.characters[whoId(e.who)]; if (c && e.nickname) costs.push(`${callName(c)} becomes "${e.nickname}"`); else if (c && e.choices && !c.nickname) costs.push(`${callName(c)} gets a nickname`); break; }
       case 'wound': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} is wounded`); break; }
       case 'leave': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} leaves`); break; }
       case 'die': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} dies`); break; }
       case 'recruit': costs.push('someone joins the crew'); break;
       case 'stat': if (e.field === 'mood') feel(state.characters[whoId(e.who)], e.delta); break;
-      case 'everyoneMood': for (const c of aboard(state)) feel(c, e.delta); break;
+      case 'everyoneMood': for (const c of aboard(state)) if (!e.adults || ageOf(c, state.date) >= 16) feel(c, e.delta); break;
       case 'groupMood': for (const c of groupMoodWho(state, e, whoId)) feel(c, e.delta, e.without ? null : traitName(c, e.traits)); break;
       // How people feel about the captain counts too.
       case 'groupRelation': if (whoId(e.who) === state.pilotId) for (const c of aboard(state)) {
-        if (c.id !== state.pilotId && c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without)) feel(c, e.delta, e.without ? null : traitName(c, e.traits));
+        if (c.id !== state.pilotId && hasGroupTraits(c, e) !== Boolean(e.without) && (!e.adults || ageOf(c, state.date) >= 16)) feel(c, e.delta, e.without ? null : traitName(c, e.traits));
       } break;
       case 'relation': {
         const [a, z] = [whoId(e.a), whoId(e.b)];
@@ -300,14 +323,15 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
   const person = (w) => state.characters[whoId(w)];
   switch (e.type) {
     case 'resource': {
+      const amount = e.upTo != null ? random.int(e.delta, e.upTo) : e.delta;
       if (e.resource === 'hull') {
         if (!state.ship) return null;
-        state.ship.hull = Math.max(0, Math.min(state.ship.hullMax, state.ship.hull + e.delta));
+        state.ship.hull = Math.max(0, Math.min(state.ship.hullMax, state.ship.hull + amount));
         if (state.ship.hull === 0) { const pod = destroyShip(state, undefined, random, content); return pod ? `The ship breaks apart! ${pod}` : 'The ship breaks apart!'; }
       } else {
-        state.resources[e.resource] = Math.max(0, state.resources[e.resource] + (e.upTo ? random.int(e.delta, e.upTo) : e.delta));
+        state.resources[e.resource] = Math.max(0, state.resources[e.resource] + amount);
       }
-      return `${signed(e.delta)} ${e.resource}`;
+      return `${signed(amount)} ${e.resource}`;
     }
     case 'stat': {
       const c = person(e.who); if (!alive(c)) return null;
@@ -317,15 +341,27 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     }
     case 'trait': {
       const c = person(e.who); if (!alive(c)) return null;
-      const name = content.traits[e.trait]?.name ?? e.trait;
-      if (e.gain) { if (!c.traits.includes(e.trait)) c.traits.push(e.trait); return `${callName(c)} gains ${name}`; }
-      c.traits = c.traits.filter((t) => t !== e.trait);
-      return `${callName(c)} loses ${name}`;
+      const nameOf = (t) => content.traits[t]?.name ?? t;
+      if (e.gain) {
+        // "gains trait "Ace" or "Famous"": one they don't have yet, at random.
+        const pool = (e.traits ?? [e.trait]).filter((t) => !c.traits.includes(t));
+        if (!pool.length) return null;
+        const t = e.traits ? random.pick(pool) : pool[0];
+        c.traits.push(t); return `${callName(c)} gains ${nameOf(t)}`;
+      }
+      const lost = (e.traits ?? [e.trait]).filter((t) => c.traits.includes(t));
+      if (!lost.length) return null;
+      c.traits = c.traits.filter((t) => !lost.includes(t));
+      return `${callName(c)} loses ${lost.map(nameOf).join(', ')}`;
     }
     case 'chance': return random.chance(e.percent / 100) ? applyEffect(random, state, content, e.effect, bindings, source) : null;
     case 'nickname': {
       const c = person(e.who); if (!alive(c)) return null;
       const before = fullName(c);
+      if (e.choices) {
+        if (c.nickname) return null; // "gets a nickname": only someone without one
+        e = { ...e, nickname: random.pick(e.choices) };
+      }
       if (!e.nickname) {
         if (!c.nickname) return null;
         const old = c.nickname; delete c.nickname;
@@ -395,7 +431,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     }
     case 'groupRelation': {
       const other = whoId(e.who);
-      const who = aboard(state).filter((c) => c.id !== other && c.traits.some((t) => e.traits.includes(t)) !== Boolean(e.without));
+      const who = aboard(state).filter((c) => c.id !== other && hasGroupTraits(c, e) !== Boolean(e.without) && (!e.adults || ageOf(c, state.date) >= 16));
       for (const c of who) adjustRelation(state, other, c.id, e.delta);
       return who.length ? `${callName(person(e.who))} & ${who.map((c) => callName(c)).join(', ')}: relation ${signed(e.delta)}` : null;
     }
@@ -406,7 +442,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       return `${callName(c)} recovers`;
     }
     case 'everyoneMood': {
-      for (const c of aboard(state)) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
+      for (const c of aboard(state).filter((p) => !e.adults || ageOf(p, state.date) >= 16)) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
       return `Everyone's mood ${signed(e.delta)}`;
     }
     case 'relationAll': {
@@ -460,6 +496,7 @@ export function chooseOption(random, state, content, { event, bindings: given },
     const named = option.text.includes('{crew}') ? bindings.crew : option.text.includes('{pilot}') ? state.pilotId : null;
     const who = whoId ?? (named || bestFor(state, content, option.test.attribute, 'any', option.test.difficulty, tags, help));
     check = { ...rollCheck(random, state, content, { whoId: who, attribute: option.test.attribute, difficulty: option.test.difficulty, action: 'any', tags, help }), whoId: who };
+    if (option.text.includes('{crew}') && !bindings.crew) bindings = { ...bindings, crew: who };
   }
   run(option.effects);
   const drawn = !check && option.random?.length ? pickOutcome(random, state, content, option, bindings) : null;
@@ -488,7 +525,7 @@ export function chooseOption(random, state, content, { event, bindings: given },
 
 // One random: outcome, among those whose if: lines (if any) are true.
 function pickOutcome(random, state, content, option, bindings) {
-  const fitting = option.random.map((block) => ({ block, b: bindFor(block.showIf ?? [], state, bindings, content) }))
+  const fitting = option.random.map((block) => ({ block, b: bindFor(block.showIf ?? [], state, bindings, content, random) }))
     .filter(({ block, b }) => (block.showIf ?? []).every((c) => evaluate(c, { state, bindings: b, content }).ok));
   return fitting.length ? random.pick(fitting) : null;
 }

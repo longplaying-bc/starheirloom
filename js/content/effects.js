@@ -16,22 +16,34 @@ const ANY_WHO = '\\{?(pilot|crew|target)\\}?';
 const N = '([+-]\\d+)';
 
 const traitList = (s) => s.split(/\s+or\s+|\s*,\s*/i).map((t) => key(t.replace(/"/g, ''))).filter(Boolean);
+// "Ace and Jealous": only people with all of them.
+const traitsOf = (s) => (/\s+and\s+/i.test(s) ? { traits: s.split(/\s+and\s+/i).map((t) => key(t.replace(/"/g, ''))), allTraits: true } : { traits: traitList(s) });
 
 const rules = [
   [new RegExp(`^everyone with traits?\\s+(.+?)\\s+on (good|bad) terms with\\s+${ANY_WHO}\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), terms: { who: m[3].toLowerCase(), good: m[2].toLowerCase() === 'good' }, delta: Number(m[4]) })],
   [new RegExp(`^everyone with traits?\\s+(.+?)\\s+and a child aboard\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), childAboard: true, delta: Number(m[2]) })],
-  [new RegExp(`^everyone with traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), delta: Number(m[2]) })],
+  [new RegExp(`^everyone with traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', ...traitsOf(m[1]), delta: Number(m[2]) })],
   [new RegExp(`^everyone without traits?\\s+(.+?)\\s+mood\\s+${N}$`, 'i'), (m) => ({ type: 'groupMood', traits: traitList(m[1]), without: true, delta: Number(m[2]) })],
   [new RegExp(`^relation\\s+${ANY_WHO}\\s+everyone without traits?\\s+(.+?)\\s+${N}$`, 'i'), (m) => ({ type: 'groupRelation', who: m[1].toLowerCase(), traits: traitList(m[2]), without: true, delta: Number(m[3]) })],
   [new RegExp(`^relation\\s+${ANY_WHO}\\s+everyone with traits?\\s+(.+?)\\s+${N}$`, 'i'), (m) => ({ type: 'groupRelation', who: m[1].toLowerCase(), traits: traitList(m[2]), delta: Number(m[3]) })],
+  [new RegExp(`^relation\\s+${ANY_WHO}\\s+everyone\\s+${N}$`, 'i'), (m) => ({ type: 'groupRelation', who: m[1].toLowerCase(), traits: [], without: true, delta: Number(m[2]) })],
   [/^heal someone wounded$/i, () => ({ type: 'healOne' })],
   [new RegExp(`^${WHO}\\s+(${Object.keys(OLD_ATTRIBUTES).join('|')})\\s+${N}$`, 'i'), (m) => ({ error: attributeError(m[2]) })],
   [new RegExp(`^${WHO}\\s+loyalty\\s+${N}$`, 'i'), (m) => ({ error: `loyalty is gone — write relation {${m[1].toLowerCase()}} {pilot} ${m[2]}` })],
-  [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}\\s+to\\s+(\\d+)$`, 'i'), (m) => (Number(m[3]) > Number(m[2]) ? { type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]), upTo: Number(m[3]) } : { error: `"${m[2]} to ${m[3]}": the second number must be bigger` })],
+  [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}\\s+to\\s+([+-]?\\d+)$`, 'i'), (m) => (Number(m[3]) > Number(m[2]) ? { type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]), upTo: Number(m[3]) } : { error: `"${m[2]} to ${m[3]}": the second number must be bigger` })],
   [new RegExp(`^(${RESOURCES.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'resource', resource: m[1].toLowerCase(), delta: Number(m[2]) })],
   [new RegExp(`^${WHO}\\s+(${STATS.join('|')})\\s+${N}$`, 'i'), (m) => ({ type: 'stat', who: m[1].toLowerCase(), field: m[2].toLowerCase(), delta: Number(m[3]) })],
-  [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+"?([^"]+)"?$`, 'i'), (m) => ({ type: 'trait', who: m[1].toLowerCase(), trait: key(m[3]), gain: m[2].toLowerCase() === 'gains' })],
+  [new RegExp(`^${WHO}\\s+(gains|loses) trait\\s+(.+)$`, 'i'), (m) => {
+    // "gains trait "Ace" or "Famous"": one of them, at random, among those they don't have yet.
+    const traits = m[3].split(/"?\s+or\s+"?/i).map((t) => key(t.replace(/"/g, ''))).filter(Boolean);
+    return { type: 'trait', who: m[1].toLowerCase(), trait: traits[0], ...(traits.length > 1 ? { traits } : {}), gain: m[2].toLowerCase() === 'gains' };
+  }],
   [new RegExp(`^${WHO}\\s+(?:is\\s+)?nicknamed\\s+"([^"]+)"$`, 'i'), (m) => ({ type: 'nickname', who: m[1].toLowerCase(), nickname: m[2].trim() })],
+  [new RegExp(`^${WHO}\\s+gets a nickname:?\\s+(.+)$`, 'i'), (m) => {
+    // One of the names, at random, and only if they have no nickname yet.
+    const choices = [...m[2].matchAll(/"([^"]+)"/g)].map((x) => x[1].trim()).filter(Boolean);
+    return choices.length ? { type: 'nickname', who: m[1].toLowerCase(), choices, ifNone: true } : { error: 'write the nicknames in quotes: {crew} gets a nickname: "Champ", "Comet"' };
+  }],
   [new RegExp(`^${WHO}\\s+loses (?:the |their |a )?nickname$`, 'i'), (m) => ({ type: 'nickname', who: m[1].toLowerCase(), nickname: '' })],
   [new RegExp(`^${WHO}\\s+wounded$`, 'i'), (m) => ({ type: 'wound', who: m[1].toLowerCase() })],
   [new RegExp(`^${WHO}\\s+leaves$`, 'i'), (m) => ({ type: 'leave', who: m[1].toLowerCase() })],
@@ -64,6 +76,11 @@ const rules = [
 
 export function parseEffect(phrase) {
   const p = phrase.trim().replace(/\s+/g, ' ');
+  // "every adult …" is "everyone …" without the children.
+  if (/(^|\s)every adult(\s|$)/i.test(p) && !/^\d+\s*%/.test(p)) {
+    const e = parseEffect(p.replace(/(^|\s)every adult(?=\s|$)/i, '$1everyone'));
+    return e.error || !['groupMood', 'groupRelation', 'everyoneMood'].includes(e.type) ? (e.error ? e : { error: `"every adult" only works with mood and relation of a group` }) : { ...e, adults: true };
+  }
   // "10% chance: {pilot} gains trait "Ruthless"" — the effect happens only now and then.
   const chance = p.match(/^(\d+)\s*%\s*chance\s*:\s*(.+)$/i);
   if (chance) {

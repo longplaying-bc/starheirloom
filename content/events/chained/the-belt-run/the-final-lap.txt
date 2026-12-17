@@ -1,0 +1,16 @@
+# The Final Lap
+place: chained
+same crew: yes
+
+Last lap. {crew} is up near the front, close enough to read the graffiti on the ship ahead. The finish buoys blink in the distance. The announcer has lost his voice entirely and is just screaming.
+
+* {crew} pushes for the finish line  [test: Piloting 4]
+  success: {crew} finds a gap that isn't there, squeezes through it, and crosses the line first. The barges explode in horns and fireworks. Somebody throws a trophy at the ship. It bounces off the hull, but it's the thought that counts.
+    - credits +500
+    - remember: won_the_belt_run
+    - 25% chance: {crew} gets a nickname: "Champ", "Lightning", "Rocket", "Comet", "Flash", "Ace"
+    - 10% chance: {crew} gains trait "Ace" or "Famous"
+    - 10% chance: {crew} piloting +1
+    - 50% chance: {crew} loses trait "Coward"
+  failure: The ship ahead won't give an inch, and the buoys come up fast. → event: the-race-is-lost
+    - everyone with trait Ace mood -1
