@@ -1,0 +1,40 @@
+# The Biggest Fan
+place: chained
+
+{crew} leans toward the comm. "You've reached the famous {crew}. Who's this?" The voice whispers: "You left me."
+
+* Block the signal  [test: Tech 2]
+  success: Static, then silence. The fan has been blocked. For now.
+    - everyone with trait Tinkerer or Famous mood +2
+    - relation {pilot} everyone with trait Tinkerer or Famous +2
+  failure: The radio sparks. The voice keeps talking through the smoke.
+    - hull -1
+
+* {crew} tries to talk to the "fan"  [test: Charm 3]
+  if: crew has trait Famous
+  success: The conversation makes no sense at all, but it ends kindly. The voice says goodbye. It never calls again.
+    - everyone with trait Famous mood +1
+    - relation {pilot} everyone with trait Famous +1
+    - forget: left_the_miner
+    - remember: miner_laid_to_rest
+  failure: {crew} talks to the voice until dawn. It was not a fan. It was never a fan.
+    - {crew} gains trait "Nightmares"
+
+* {crew} tells the voice exactly where it can go
+  if: crew has trait Ruthless or Reckless
+  - everyone with trait Famous or Pious or Gentle or Coward or Superstitious mood -2
+  - relation {pilot} everyone with trait Famous or Pious or Gentle or Coward or Superstitious -2
+  success: It does not go there. It doesn't go anywhere.
+
+* {crew} speaks to the "fan" gently  [test: Charm 2]
+  if: crew has trait Gentle or Polite
+  success: The line is a mess of static, but the voice sounds calmer. Then happy. Then gone.
+    - everyone mood +1
+    - forget: left_the_miner
+    - remember: miner_laid_to_rest
+  failure: When the voice answers, it does not sound like a fan at all.
+    - everyone with trait Famous mood -4
+
+* Ignore it
+  - everyone mood -1
+  success: The fan keeps calling. Nobody picks up.

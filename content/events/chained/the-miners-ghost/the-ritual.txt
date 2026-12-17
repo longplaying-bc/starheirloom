@@ -1,0 +1,21 @@
+# The Ritual
+place: chained
+
+Candles, salt, a few words in an old language. {crew} says it will cost 20 credits in supplies, and a little dignity.
+
+* Do the ritual
+  if: credits >= 20
+  - credits -20
+  - everyone with trait Pious or Gentle or Veteran or Peacemaker or Nightmares or Obsessive or Survivor's Guilt mood +2
+  - relation {pilot} everyone with trait Pious or Gentle or Veteran or Peacemaker or Nightmares or Obsessive or Survivor's Guilt +2
+  - everyone with trait Ruthless mood -1
+  success: The candles gutter all at once. The comm sighs, and goes quiet for good.
+    - forget: left_the_miner
+    - remember: miner_laid_to_rest
+
+* "This is nonsense."
+  - everyone with trait Pious mood -2
+  - relation {pilot} everyone with trait Pious -2
+  - everyone with trait Veteran or Peacemaker or Nightmares or Obsessive or Survivor's Guilt mood -1
+  - everyone with trait Ruthless or Grump mood +1
+  success: {crew} blows out the candles, one by one, without a word.

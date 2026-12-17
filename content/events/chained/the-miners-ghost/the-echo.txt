@@ -1,0 +1,12 @@
+# The Echo
+place: chained
+
+The voice is louder near the port engines. Whatever this is, you're flying right through the middle of it.
+
+* Punch it  [test: Piloting 3]
+  success: The ship lurches clear. The voice fades to static, then to nothing. For now.
+    - everyone with trait Bookworm or Daredevil Pilot or Tinkerer or Ace or Coward mood +2
+    - relation {pilot} everyone with trait Bookworm or Daredevil Pilot or Tinkerer or Ace or Coward +2
+  failure: You clip something in the dark. The hull shrieks. The voice laughs.
+    - hull -1
+    - everyone with trait Coward or Strategist or Obsessive or Ex-Military mood -1

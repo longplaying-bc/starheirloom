@@ -1,0 +1,30 @@
+# The Miner's Ghost
+place: travel
+condition: remembers left_the_miner
+weight: 5
+
+At 3 a.m. ship time, every light on the deck flickers at once. Then the comm crackles, and a voice that should be dead whispers: "You left me."
+
+* "It's just a nightmare." {pilot} tries to ignore it, for as long as that works  [test: Toughness 3]
+  help: Botanist or Medic +1
+  success: {pilot} sleeps with a pillow over {pilot:his} head. The voice is still there in the morning, but so is {pilot}.
+  failure: {pilot} lies awake every night, listening. When sleep finally comes, so does the miner.
+    - {pilot} gains trait "Nightmares"
+
+* "It's a spirit, and it's cursing us!"
+  - everyone without trait Pious mood -3
+  success: Nobody sleeps well after that. The pious just pray louder.
+
+* Ask the crew what they make of it
+  if: someone in the crew has trait Pious or Academic or Bookworm or Daredevil Pilot or Tinkerer or Navigator or Famous or Coward or Obsessive or Melancholic or Survivor's Guilt
+  success: Everyone is awake anyway. You gather in the galley. → event: the-crew-and-the-ghost
+
+* Turn back to his rock and finish what you left undone
+  if: fuel >= 2
+  - fuel -2
+  - time +2 weeks
+  - everyone without trait Pious or Gentle or Survivor's Guilt mood +1
+  - everyone with trait Pious or Gentle or Survivor's Guilt mood +2
+  success: The rock is right where you left it. So is he. You do it properly this time. On the way back, the comm stays silent.
+    - forget: left_the_miner
+    - remember: miner_laid_to_rest

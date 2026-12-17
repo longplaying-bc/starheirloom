@@ -1,0 +1,62 @@
+# The Crew and the Ghost
+place: chained
+show: 3
+
+The comm crackles again while everyone argues. Nobody looks at it.
+
+* {crew} is sure of it: "It's his spirit. It followed us. We have to let it go."
+  if: crew has trait Pious
+  if: crew is not the captain
+  success: {crew} is already lighting candles. → event: the-ritual
+
+* {crew} explains: long voyages do strange things to a ship's systems, and to the people in it. "It'll pass."
+  if: crew has trait Academic
+  if: crew is not the captain
+  random: {crew} was right. A week later, the voice is gone, and everyone feels a little foolish.
+    - {pilot} mood +1
+    - {crew} mood +1
+    - relation {pilot} {crew} +1
+  random: {crew} was wrong. The voice doesn't pass. It gets into {pilot}'s dreams instead.
+    - {pilot} gains trait "Nightmares"
+
+* {crew} thinks it's a distorted frequency: "We're flying through some kind of echo. Let's get out of here."
+  if: crew has trait Bookworm or Daredevil Pilot or Tinkerer or Navigator
+  if: crew is not the captain
+  success: Someone takes the helm. → event: the-echo
+
+* {crew} perks up: "A voice on the comm at 3 a.m.? It's a fan. They always find me."
+  if: crew has trait Famous
+  if: crew is not the captain
+  success: {crew} is already fixing {crew:his} hair. → event: the-biggest-fan
+
+* {crew} wants to check the ship before anyone says "ghost" again  [test: Tech 3]
+  if: crew has trait Coward or Tinkerer or Obsessive
+  if: crew is not the captain
+  success: A loose cable, rubbing against the comm array. {crew} tapes it down. The voice stops.
+  failure: Every cable is fine. Every system is fine. The voice keeps talking. It is not a mechanical problem.
+    - everyone without trait Coward mood -2
+    - everyone with trait Coward mood -3
+
+* {crew} says quietly: "Maybe he just wants company."
+  if: crew has trait Melancholic
+  if: crew is not the captain
+  - time +2 days
+  - {crew} mood +2
+  random: {crew} spends two nights talking to the voice about rocks and stars and being alone. On the third night, it says "thank you", and never speaks again.
+    - forget: left_the_miner
+    - remember: miner_laid_to_rest
+  random: {crew} spends two nights listening. The voice tells {crew:him} things no one should hear.
+    - {crew} gains trait "Nightmares"
+
+* {crew} takes the comm: "It's my fault. I should have gone back for you."  [test: Charm 3]
+  if: crew has trait Survivor's Guilt
+  if: crew is not the captain
+  success: A long silence. Then, very softly: "I know." The voice never comes back. For the first time in years, {crew} sleeps through the night.
+    - {crew} loses trait "Survivor's Guilt"
+    - forget: left_the_miner
+    - remember: miner_laid_to_rest
+  failure: The voice only answers: "You left me." Again. And again.
+    - {crew} mood -3
+
+* "We'll deal with it ourselves."
+  success: The arguing goes on until dawn. The voice outlasts it.
