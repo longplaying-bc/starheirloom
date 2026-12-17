@@ -64,6 +64,14 @@ const rules = [
 
 export function parseEffect(phrase) {
   const p = phrase.trim().replace(/\s+/g, ' ');
+  // "10% chance: {pilot} gains trait "Ruthless"" — the effect happens only now and then.
+  const chance = p.match(/^(\d+)\s*%\s*chance\s*:\s*(.+)$/i);
+  if (chance) {
+    const percent = Number(chance[1]);
+    if (percent < 1 || percent > 99) return { error: `"${percent}% chance": use a number from 1 to 99` };
+    const effect = parseEffect(chance[2]);
+    return effect.error ? effect : { type: 'chance', percent, effect };
+  }
   for (const [re, build] of rules) {
     const m = p.match(re);
     if (m) return build(m);

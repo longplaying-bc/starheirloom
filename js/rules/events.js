@@ -322,6 +322,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       c.traits = c.traits.filter((t) => t !== e.trait);
       return `${callName(c)} loses ${name}`;
     }
+    case 'chance': return random.chance(e.percent / 100) ? applyEffect(random, state, content, e.effect, bindings, source) : null;
     case 'nickname': {
       const c = person(e.who); if (!alive(c)) return null;
       const before = fullName(c);

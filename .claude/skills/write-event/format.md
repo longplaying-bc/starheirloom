@@ -245,6 +245,7 @@ interactions, so the option never shows up for them at all.
 | `fuel +1 to 3` | a rolled amount, from the first number to the second |
 | `{crew} mood +2` | also an attribute (`{pilot} charm +1`) |
 | `{crew} gains trait "Resentful"` / `{crew} loses trait "Resentful"` | |
+| `10% chance: {pilot} gains trait "Ruthless"` | any effect, but only that often (1–99%); not shown in the option preview |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | gives or drops a nickname; from then on `{crew}` and every message use it |
 | `{crew} wounded` / `{crew} dies` | |
 | `relation {pilot} {crew} +2` | the relation between two people (−10..+10); `relation pilot crew +2` also works. There is no loyalty: this one number is everything |

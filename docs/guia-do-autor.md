@@ -258,6 +258,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `{crew} mood +2` | humor |
 | `{pilot} charm +1` | habilidade (piloting, toughness, tech, charm) |
 | `{crew} gains trait "Battle Scar"` / `{crew} loses trait "Resentful"` | |
+| `10% chance: {pilot} gains trait "Ruthless"` | o efeito depois dos dois-pontos só acontece nessa porcentagem das vezes (1 a 99); serve para qualquer efeito e fica em segredo na prévia |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | dá ou tira um apelido; daí em diante o jogo chama a pessoa pelo apelido |
 | `{crew} wounded` / `{crew} dies` | |
 | `{crew} leaves` | sai da tripulação e fica na parada |

@@ -35,3 +35,4 @@ A distress beacon blinks on a rock barely bigger than your ship. Under a slab of
   - everyone with trait Survivor's Guilt mood -2
   success: His beacon keeps blinking behind you for a long, long time.
     - remember: left_the_miner
+    - 10% chance: {pilot} gains trait "Ruthless"

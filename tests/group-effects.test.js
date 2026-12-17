@@ -5,6 +5,7 @@ import { parseEffect } from '../js/content/effects.js';
 import { parseCondition, evaluate } from '../js/content/conditions.js';
 import { startEvent, chooseOption, pickEvent } from '../js/rules/events.js';
 import { contentWithEvents, testState, worldContent, fixedRandom } from './helpers.js';
+import { createRandom } from '../js/core/random.js';
 
 const T = (id, name) => ({ id, name, bonuses: [], clashes: [], likes: [], reactions: [], inheritable: true });
 const traits = { ...worldContent.traits, artist: T('artist', 'Artist'), pious: T('pious', 'Pious'), blessed: T('blessed', 'Blessed'), botanist: T('botanist', 'Botanist'), medic: T('medic', 'Medic') };
@@ -215,4 +216,20 @@ test('someone in the crew has a trait: the captain does not count', () => {
 });
 test('relation with everyone without a trait', () => {
   assert.deepEqual(parseEffect('relation {pilot} everyone without trait Gambler or Reckless -2'), { type: 'groupRelation', who: 'pilot', traits: ['gambler', 'reckless'], without: true, delta: -2 });
+});
+test('"N% chance:" applies the effect only now and then', async () => {
+  const { parseEffect } = await import('../js/content/effects.js');
+  assert.deepEqual(parseEffect('10% chance: {pilot} gains trait "Ruthless"'), { type: 'chance', percent: 10, effect: { type: 'trait', who: 'pilot', trait: 'ruthless', gain: true } });
+  assert.ok(parseEffect('0% chance: everyone mood +1').error);
+  assert.ok(parseEffect('10% chance: fly to the moon').error);
+  const T2 = { ...traits, ruthless: T('ruthless', 'Ruthless') };
+  const content = { ...base, traits: T2 };
+  const ev = parseEvent('# X\nplace: asteroids\n\nx\n\n* Leave\n  - 10% chance: {pilot} gains trait "Ruthless"\n', 'asteroids/x.txt').event;
+  let got = 0;
+  for (let seed = 1; seed <= 1000; seed++) {
+    const { st, pilot } = setup(content);
+    chooseOption(createRandom(seed), st, content, { event: ev, bindings: {} }, 0);
+    if (pilot.traits.includes('ruthless')) got++;
+  }
+  assert.ok(got > 60 && got < 140, String(got));
 });

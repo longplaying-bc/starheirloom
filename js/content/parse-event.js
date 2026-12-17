@@ -19,6 +19,7 @@ export function refsOf(obj) {
     case 'freed': return [{ kind: 'freed', id: 'freed' }];
     case 'goCombat': return [{ kind: 'enemy', id: obj.id }];
     case 'goEvent': return [{ kind: 'event', id: obj.id }];
+    case 'chance': return refsOf(obj.effect);
     case 'promise': return [{ kind: 'promiseWrite', id: obj.key }];
     case 'keepPromise': return [{ kind: 'promiseRead', id: obj.key }, { kind: 'promiseKeep', id: obj.key }];
     case 'promised': case 'brokePromise': return [{ kind: 'promiseRead', id: obj.key }];
