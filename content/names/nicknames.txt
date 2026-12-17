@@ -29,6 +29,7 @@ Daisy
 Dash
 Door
 Deuce
+DaVinci
 Doc
 Dodger
 Dusty
@@ -87,6 +88,7 @@ Pebble
 Pepper
 Pocket
 Professor
+Picasso
 Puddle
 Quasar
 Rabbit
