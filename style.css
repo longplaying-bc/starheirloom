@@ -72,3 +72,10 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .pronouns { color: var(--dim); font-weight: normal; }
 .prison-banner { color: #e0a060; font-weight: bold; }
 .prison .story { font-size: 1.05em; }
+
+.relations { border-collapse: collapse; margin: 6px 0; }
+.relations th, .relations td { padding: 4px 10px; border: 1px solid var(--line); text-align: center; font-size: 14px; }
+.relations th { color: var(--dim); font-weight: normal; }
+.relations td.good { color: var(--good); }
+.relations td.bad { color: var(--bad); }
+.relations td.dim { color: var(--dim); }
