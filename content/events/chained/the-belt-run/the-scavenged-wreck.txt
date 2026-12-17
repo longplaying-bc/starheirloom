@@ -12,4 +12,4 @@ The wreck is still warm. Most of it is slag, but not all of it.
     - credits +25
   random: An escape pod, in perfect condition. Never launched. What a shame: it looks like nobody had time to use it.
     - gain part Escape Pod
-    - everyone without trait Ruthless or Melancholic mood -1
+    - everyone without trait Ruthless or Melancholic or Obsessive or Veteran or Ex-Military or Reckless mood -1
