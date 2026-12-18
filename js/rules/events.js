@@ -52,6 +52,7 @@ function bindPeople(random, state, content, event, bindings) {
     // Held by mutineers: a friend in the crew is the one who shows up, if there is one.
     if (state.captivity && state.mutiny) { const loyal = activeSides(state).loyal; if (adults.some((c) => loyal.includes(c.id))) adults = adults.filter((c) => loyal.includes(c.id)); }
     if (!adults.length && !crewOnlyInTraitOptions(event)) return null;
+    if (adults.some((c) => c.id !== b.target)) adults = adults.filter((c) => c.id !== b.target); // a {target} carried from the event before stays someone else
     if (adults.length) b.crew = random.pick(adults).id;
     b.crewRandom = true; // options that ask for a trait may bring in someone else (optionBindings)
   }
@@ -160,26 +161,36 @@ function pickShown(random, state, content, event, b) {
 
 // The same for a random: outcome with its own if: lines ("crew has trait Artist", "crew is partner").
 const PICKS_CREW = new Set(['crewTrait', 'partner']);
-function bindFor(conds, state, given, content, random = null) {
-  const bindings = conds.some((c) => c.type === 'targetTrait') ? bindTarget(conds, state, given, content, random) : given;
-  if (!bindings.crewRandom || !conds.some((c) => PICKS_CREW.has(c.type))) return bindings;
-  const fits = (b) => conds.every((c) => evaluate(c, { state, bindings: b, content }).ok);
-  if (bindings.crew && fits(bindings)) return bindings;
-  let people = [...aboardCrew(state).filter((c) => c.id !== bindings.target && ageOf(c, state.date) >= 16), state.characters[state.pilotId]];
-  if (random) people = random.shuffle(people);
-  const other = people.find((c) => alive(c) && fits({ ...bindings, crew: c.id }));
-  return other ? { ...bindings, crew: other.id } : { ...bindings, crew: null };
-}
-
-// "if: target has trait Hothead": {target} is an adult of the crew (not {crew}) with the trait.
-function bindTarget(conds, state, bindings, content, random) {
-  const asks = conds.filter((c) => c.type === 'targetTrait');
-  const fits = (b) => asks.every((c) => evaluate(c, { state, bindings: b, content }).ok);
-  if (bindings.target && fits(bindings)) return bindings;
-  let people = aboardCrew(state).filter((c) => c.id !== bindings.crew && ageOf(c, state.date) >= 16);
-  if (random) people = random.shuffle(people);
-  const other = people.find((c) => fits({ ...bindings, target: c.id }));
-  return other ? { ...bindings, target: other.id } : { ...bindings, target: null };
+function bindFor(conds, state, given, content, random = null, outcome = false) {
+  const aboutTarget = (c) => c.type === 'targetTrait' || (outcome && JSON.stringify(c).includes('"target"'));
+  const targetConds = conds.filter(aboutTarget);
+  const crewConds = conds.filter((c) => !aboutTarget(c));
+  const picksCrew = given.crewRandom && crewConds.some((c) => PICKS_CREW.has(c.type));
+  if (!picksCrew && !targetConds.length) return given;
+  const shuffle = (l) => (random ? random.shuffle(l) : l);
+  const fits = (list, b) => list.every((c) => evaluate(c, { state, bindings: b, content }).ok);
+  // {target}: someone of the crew, not {crew}, who makes the if: lines true; an adult, unless an
+  // if: asks for an age ("if: target age < 16").
+  const kids = targetConds.some((c) => c.type === 'age');
+  const targetFor = (b) => {
+    if (!targetConds.length) return b;
+    if (b.target && b.target !== b.crew && fits(targetConds, b)) return b;
+    const t = shuffle(aboardCrew(state).filter((c) => c.id !== b.crew && (kids || ageOf(c, state.date) >= 16)))
+      .find((c) => fits(targetConds, { ...b, target: c.id }));
+    return t ? { ...b, target: t.id } : null;
+  };
+  // {crew}: the one given, if it fits; when {crew} was picked at random, someone else who does
+  // (an option or outcome asking for a trait, or "if: crew dislikes target" with nobody to dislike).
+  const keepTarget = !targetConds.length && given.target;
+  const everyone = () => shuffle([...aboardCrew(state).filter((c) => c.id !== keepTarget && ageOf(c, state.date) >= 16), state.characters[state.pilotId]].filter(alive))
+    .filter((c) => c.id !== given.crew).map((c) => ({ ...given, crew: c.id }));
+  const tries = [given, ...(given.crewRandom && (picksCrew || targetConds.length) ? everyone() : [])];
+  for (const b of tries) {
+    if (b.crew && !fits(crewConds.filter((c) => !JSON.stringify(c).includes('"target"')), b)) continue;
+    const found = targetFor(b);
+    if (found && fits(conds, found)) return found;
+  }
+  return { ...given, ...(picksCrew ? { crew: null } : {}), ...(targetConds.length ? { target: null } : {}) };
 }
 
 export function visibleOptions(event, state, bindings, content) {
@@ -534,7 +545,8 @@ export function chooseOption(random, state, content, { event, bindings: given },
 
 // One random: outcome, among those whose if: lines (if any) are true.
 function pickOutcome(random, state, content, option, bindings) {
-  const fitting = option.random.map((block) => ({ block, b: bindFor(block.showIf ?? [], state, bindings, content, random) }))
-    .filter(({ block, b }) => (block.showIf ?? []).every((c) => evaluate(c, { state, bindings: b, content }).ok));
+  const fitting = option.random.map((block) => ({ block, b: bindFor(block.showIf ?? [], state, bindings, content, random, true) }))
+    .filter(({ block, b }) => (block.showIf ?? []).every((c) => evaluate(c, { state, bindings: b, content }).ok
+      && !(/"(a|b|who)":"crew"|"crewTrait"/.test(JSON.stringify(c)) && !b.crew) && !(/"target"|"targetTrait"/.test(JSON.stringify(c)) && !b.target)));
   return fitting.length ? random.pick(fitting) : null;
 }

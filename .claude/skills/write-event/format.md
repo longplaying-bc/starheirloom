@@ -69,6 +69,8 @@ To make one outcome likelier, write it twice. An outcome can have its own `if:` 
 it can only be drawn when that is true. An outcome with `if: crew has trait Artist` (or `crew is partner`)
 names whoever fits as its `{crew}`, like options do (below). To keep `{crew}` (say, the racer) and bring in
 someone else, use `if: target has trait Hothead`: `{target}` becomes an adult of the crew with the trait, never `{crew}`.
+Any `if:` about `{target}` in an outcome picks it: `if: target age < 16` picks a child; `if: crew dislikes target`
+looks for a pair who dislike each other (a `{crew}` picked at random may change). If nobody fits, that outcome isn't drawn.
 A child never becomes `{crew}` or `{target}` through a trait.
 
 **Options for someone with a trait.** An option with `if: crew has trait Drunk` is about whoever

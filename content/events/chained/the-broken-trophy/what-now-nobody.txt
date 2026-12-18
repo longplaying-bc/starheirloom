@@ -1,0 +1,41 @@
+# What Now?
+place: chained
+
+Nobody to blame, then. Just a broken whale on the floor, and the whole crew standing around her in their pajamas.
+
+* {crew} glues her back together  [test: Tech 3]
+  if: crew has trait Tinkerer
+  success: Resin, clamps and a whole night of patience. In the morning she is whole again, with a thin pale scar across her back. You'd have to know where to look.
+    - {crew} mood +2
+    - relation {crew} everyone with trait Artist +1
+  failure: The glue holds for a moment. Then the crack runs on, and she comes apart in {crew}'s hands, in a dozen pieces this time.
+    - {crew} mood -1
+    - forget: whale_trophy
+
+* {crew} fills the crack with gold  [test: Tech 4]
+  if: crew has trait Artist
+  if: credits >= 50
+  - credits -50
+  success: {crew} melts down 50 credits' worth of gold and fills the crack with it, slowly, the old way. The whale is more beautiful now than before she broke. A thin golden river runs down her back.
+    - remember: golden_whale_trophy
+    - everyone mood +1
+    - everyone with trait Artist mood +2
+  failure: The gold is too hot. The ivory hisses, splits, and crumbles into white dust on the workbench. {crew} doesn't say a word for the rest of the day.
+    - {crew} mood -3
+    - forget: whale_trophy
+
+* {crew} bakes a consolation cake
+  if: crew has trait Cook
+  success: It's shaped like a whale. It's not a very good whale. Everyone eats it anyway, and somehow the broken trophy matters a little less.
+    - everyone mood +1
+    - everyone with trait Artist mood +1
+
+* Put her back on the shelf, cracked
+  success: She goes back where she was, crack and all. Some of the crew say she looks sad now. Some say she looks like she's been through something, like the rest of you.
+    - everyone with trait Artist mood -1
+
+* Throw the pieces into the void
+  - forget: whale_trophy
+  - everyone with trait Superstitious mood +2
+  - everyone with trait Artist mood -3
+  success: Some things aren't meant to be kept. The pieces drift out of the airlock and away, still faintly white against the dark.

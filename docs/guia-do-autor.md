@@ -118,7 +118,7 @@ O teste soma a habilidade, os bônus de traços e peças, o humor e um dado de �
 ```
 Para deixar uma saída mais provável, escreva-a duas vezes. Uma saída pode ter seu próprio `if:` e só é sorteada quando ele é verdadeiro.
 
-**Saída sobre outra pessoa:** numa saída, `if: crew has trait Cook` faz do Cook o `{crew}` (se o `{crew}` foi sorteado). Para manter o `{crew}` (por exemplo, quem está pilotando) e trazer mais alguém, use `if: target has trait Hothead`: o `{target}` passa a ser um adulto da tripulação com o traço, nunca o próprio `{crew}`. Ex.: `random: {target} grabs the radio and insults {crew}'s rival.`
+**Saída sobre outra pessoa:** numa saída, `if: crew has trait Cook` faz do Cook o `{crew}` (se o `{crew}` foi sorteado). Para manter o `{crew}` (por exemplo, quem está pilotando) e trazer mais alguém, use `if: target has trait Hothead`: o `{target}` passa a ser um adulto da tripulação com o traço, nunca o próprio `{crew}`. Ex.: `random: {target} grabs the radio and insults {crew}'s rival.` Qualquer `if:` sobre o `{target}` numa saída serve para escolhê-lo: `if: target age < 16` escolhe uma criança (o culpado de *The Broken Trophy*), e `if: crew dislikes target` procura um par que não se gosta, trocando o `{crew}` sorteado se for preciso. Se ninguém serve, essa saída não é sorteada.
 
 **Opção para quem tem um traço:** `if: crew has trait Drunk` faz a opção aparecer se algum adulto a bordo for Drunk, inclusive o capitão, e nela `{crew}` é essa pessoa (uma criança com o traço não conta). Várias opções assim podem aparecer juntas, cada uma com a sua pessoa.
 

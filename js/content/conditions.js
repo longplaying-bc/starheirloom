@@ -107,7 +107,7 @@ export function evaluate(cond, { state, bindings = {}, random, content } = {}) {
         return alive(c) && c.traits.some((t) => cond.traits.includes(t)) ? yes() : no;
       }
       // {crew} is never a child: a child with the trait doesn't make the event (or option) happen.
-      let candidates = aboardCrew(state).filter((c) => c.traits.some((t) => cond.traits.includes(t)) && (!state.date || ageOf(c, state.date) >= 16));
+      let candidates = aboardCrew(state).filter((c) => c.id !== bindings.target && c.traits.some((t) => cond.traits.includes(t)) && (!state.date || ageOf(c, state.date) >= 16));
       if (random) candidates = random.shuffle(candidates);
       return candidates.length ? yes({ ...bindings, crew: candidates[0].id }) : no;
     }

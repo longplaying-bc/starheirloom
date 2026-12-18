@@ -1,0 +1,22 @@
+# The Broken Trophy
+place: travel
+condition: remembers whale_trophy
+unique: yes
+
+A crash from the mess, loud enough to wake the whole ship.
+
+On the floor, among spilled tea and a broken shelf, lies the little ivory whale. There is a crack across her back, from the blowhole to the tail. She isn't singing.
+
+* Find out who did it
+  - everyone with trait Artist mood -2
+  random: {target} is standing in the doorway, holding half of the shelf and wearing the face of someone who has done this many, many times before. "It just... jumped," {target:he} says. → event: what-now
+    if: target has trait Butterfingers
+  random: You find {target} hiding under the table, eyes huge, still holding a toy rocket. The rocket has a fresh ivory scratch on its nose. → event: what-now
+    if: target age < 16
+  random: {crew} and {target} are on opposite sides of the mess, both breathing hard. Nobody remembers who threw the first punch. Everybody remembers who knocked the shelf over: {target}. → event: what-now
+    if: target has trait Brawler or Hothead or Reckless
+    if: crew dislikes target
+  random: {crew} and {target} are on opposite sides of the mess, both breathing hard. {crew} started it, everyone agrees on that. But it was {target} who fell into the shelf. → event: what-now
+    if: crew has trait Brawler or Hothead or Reckless
+    if: crew dislikes target
+  random: Nobody. The mess was empty. The log shows a bit of turbulence at the exact moment of the crash: a pocket of rough gravity, nothing more. Or so the log says. → event: what-now-nobody

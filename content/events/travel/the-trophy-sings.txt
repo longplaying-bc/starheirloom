@@ -9,8 +9,16 @@ Then something answers from outside.
 
 A void whale glides alongside the ship. A living one, vast as a small moon. One eye, wider than the bridge window, watches you in perfect silence.
 
+* {crew} sings back  [test: Charm 2]
+  if: crew has trait Multilingual or Zoologist
+  if: remembers golden_whale_trophy
+  success: The golden crack along the trophy's back glows as {crew} sings, and the song comes out clearer than any voice should. The eye blinks, slowly. The whale answers. → event: the-whale-answers
+  failure: {crew} tries, but the notes come out wrong. The whale listens a moment longer, then loses interest and turns away into the dark.
+    - {crew} mood -1
+
 * {crew} sings back  [test: Charm 3]
   if: crew has trait Multilingual or Zoologist
+  if: does not remember golden_whale_trophy
   success: {crew} hums the trophy's song back, note for note, then adds a few of {crew:his} own. The eye blinks, slowly. The whale answers. → event: the-whale-answers
   failure: {crew} tries, but the notes come out wrong. The whale listens a moment longer, then loses interest and turns away into the dark.
     - {crew} mood -1
@@ -28,6 +36,7 @@ A void whale glides alongside the ship. A living one, vast as a small moon. One 
 
 * Give the trophy back to the void
   - forget: whale_trophy
+  - forget: golden_whale_trophy
   - everyone with trait Pious or Melancholic or Superstitious mood +3
   - everyone without trait Pious or Melancholic or Superstitious mood +2
   success: You gather at the airlock, and the little ivory whale drifts out into the dark. The great whale sings one long, long note, then turns and is gone.
@@ -64,6 +73,7 @@ A void whale glides alongside the ship. A living one, vast as a small moon. One 
   failure: Her tail comes around like a closing door. The hull buckles, the lights die, and in the mess, the little ivory whale shatters on the floor.
     - hull -3
     - forget: whale_trophy
+    - forget: golden_whale_trophy
 
 * {crew} loads the Whale Ivory Lance  [test: Toughness 3]
   if: crew has trait Ruthless or Greedy
@@ -75,3 +85,4 @@ A void whale glides alongside the ship. A living one, vast as a small moon. One 
   failure: The lance sings, and she knows the song. Her tail comes around before the shot lands. The hull buckles, and in the mess, the little ivory whale shatters on the floor.
     - hull -3
     - forget: whale_trophy
+    - forget: golden_whale_trophy
