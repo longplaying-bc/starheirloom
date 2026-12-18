@@ -37,5 +37,6 @@ Nobody to blame, then. Just a broken whale on the floor, and the whole crew stan
 * Throw the pieces into the void
   - forget: whale_trophy
   - everyone with trait Superstitious mood +2
+  - everyone with trait Stargazer mood +1
   - everyone with trait Artist mood -3
   success: Some things aren't meant to be kept. The pieces drift out of the airlock and away, still faintly white against the dark.
