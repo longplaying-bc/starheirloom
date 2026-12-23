@@ -91,3 +91,12 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .crew-post { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
 .crew-post .name { width: 9em; }
 button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2a1c; }
+
+/* Fights on foot */
+.foe { white-space: normal; margin: 4px 0; }
+.foe .life { white-space: nowrap; }
+.foe .intent { display: block; }
+.foe.down, .crew-post.down { color: var(--dim); }
+.fight .crew-post .name { width: auto; min-width: 15em; }
+.choice { margin-right: 12px; }
+.choice button { font-size: 13px; padding: 2px 8px; }

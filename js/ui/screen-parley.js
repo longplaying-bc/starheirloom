@@ -2,20 +2,20 @@
 import { el, button, art } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar } from './common.js';
-import { turnReport } from './screen-combat.js';
+import { turnReport } from './fight-parts.js';
 import { concludeFight } from '../rules/endings.js';
-import { parleyOptions, chooseParley, talkLine } from '../rules/parley.js';
+import { enemyOf, parleyOptions, chooseParley, talkLine } from '../rules/parley.js';
 
 register('parley', (data) => {
   const st = app.state, c = app.content;
   const { combat, last } = data;
-  const enemy = c.enemies[combat.enemyId];
+  const enemy = enemyOf(c, combat);
   const choose = (index) => {
     const { ending, ...res } = act((r, s, cc) => {
       const told = chooseParley(r, s, cc, combat, index);
       return { ...told, ending: told.end && concludeFight(r, s, cc, combat, told.end, told) };
     });
-    show('combat', { combat, last: { results: [], text: res.text, applied: res.applied, lines: res.lines },
+    show(combat.foot ? 'fight' : 'combat', { combat, last: { results: [], text: res.text, applied: res.applied, lines: res.lines },
       ...(res.end ? { end: res.end, ending, lines: res.lines } : {}) });
   };
   const options = parleyOptions(st, c, combat, combat.parley?.ids ?? []).map((o) => {
@@ -24,8 +24,8 @@ register('parley', (data) => {
       notes.length ? el('div', { class: 'preview' }, notes.join(' · ')) : null);
   });
   return el('section', { class: 'parley' }, statusBar(st),
-    el('div', { class: 'scene' }, art(`art/enemies/${combat.enemyId}.png`, enemy.name),
-      el('div', {}, el('h2', {}, `The ${enemy.name} is listening`), enemy.talk ? el('p', { class: 'story' }, talkLine(st, c, combat)) : null)),
+    el('div', { class: 'scene' }, art(`art/${combat.foot ? 'foes' : 'enemies'}/${combat.enemyId}.png`, enemy.name),
+      el('div', {}, el('h2', {}, combat.foot ? 'They are listening' : `The ${enemy.name} is listening`), enemy.talk ? el('p', { class: 'story' }, talkLine(st, c, combat)) : null)),
     turnReport(st, c, last),
     el('div', { class: 'options' }, options, el('div', { class: 'option' }, button('Back to the fight', () => choose(null)))));
 });

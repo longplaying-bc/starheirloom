@@ -145,3 +145,7 @@ test('a lone wounded captain with no gifts always gets to an end', () => {
     assert.ok(end, `seed ${seed}`);
   }
 });
+test('"The miner" is "the miner" in the middle of a sentence', () => {
+  const st = crewOf(1); const c = start(st, 'miner'); const r = go(st, c, { attack: [st.pilotId] });
+  assert.match(r.results[0].lines[0], / hit the miner for 2/); assert.match(r.lines[0], /^The miner hits /);
+});

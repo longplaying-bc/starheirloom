@@ -185,6 +185,48 @@ try {
   // With the shield full, sending someone to Repair by hand picks the hull, in plain sight.
   await page.click('.crew-post[data-who="mate"] button[data-post="repair"]');
   assert.match(await page.textContent('.repair-choice button[aria-pressed="true"]'), /1 spare/);
+
+  // A fight on foot, from an event: the bars, who is about to be hit, and the posts.
+  const shot = async (name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }); };
+  await edit(`
+    for (const id of [st.pilotId, 'mate']) Object.assign(st.characters[id], { traits: [], wounded: false, attributes: { piloting: 1, toughness: 4, tech: 4, charm: 4 } });
+    const next = { type: 'fight', id: 'drunk_miner', with: ['crew', 'pilot'] };
+    st.screen = { type: 'event', data: { eventId: 'bar-brawl', bindings: { crew: 'mate' }, result: { index: 1, text: 'He swings.', check: null, applied: [], next, bindings: { crew: 'mate' } } } };`);
+  await page.reload();
+  await page.click('text=Fight!');
+  await page.waitForSelector('.fight .foe');
+  assert.match(await page.textContent('.foe .intent'), /Next, hits (Ana|Kara) for 2/);
+  assert.match(await page.textContent('.fighter[data-who="mate"]'), /6\/6/);
+  assert.equal(await chance('attack'), '100%');
+  await page.click('.crew-post[data-who="mate"] button[data-post="help"]');
+  assert.equal(await page.$$eval('.help-who button[aria-pressed="true"]', (l) => l.length), 1, 'someone is picked to be helped');
+  await page.setViewportSize({ width: 390, height: 400 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
+  await page.locator('text=Go!').scrollIntoViewIfNeeded();
+  await page.click('.crew-post[data-who="mate"] button[data-post="flee"]');
+  assert.ok(await page.evaluate(() => scrollY) > 100, 'changing posts keeps the page where it was');
+  await page.click('.crew-post[data-who="mate"] button[data-post="help"]');
+  await page.setViewportSize({ width: 390, height: 844 }); await shot('fight-phone');
+  await page.setViewportSize({ width: 1280, height: 720 }); await shot('fight');
+  await page.click('text=Go!');
+  await page.waitForSelector('.fight .turn-result, .combat-end');
+  const turn = await page.textContent('#screen');
+  await page.reload(); await page.waitForSelector('.fight, .combat-end');
+  assert.equal(await page.textContent('#screen'), turn, 'the same turn after a reload');
+  // Winning tells the event's ending, and only once.
+  await edit(`
+    const c = st.screen.data.combat; st.resources.credits = 100;
+    c.story = { eventId: 'bar-brawl', index: 1, option: 'Let {crew} handle it', bindings: { crew: 'mate' } };
+    c.foes[0].life = 1; c.fighters.forEach((f) => { f.life = f.lifeMax; }); c.posts = { attack: [st.pilotId, 'mate'], help: [], flee: [], interact: [] };
+    st.screen = { type: 'fight', data: { combat: c } };`);
+  await page.reload(); await page.waitForSelector('.fight .foe');
+  await page.click('text=Go!'); await page.waitForSelector('.combat-end');
+  assert.match(await page.textContent('.combat-end'), /One punch\. The bar applauds/);
+  await shot('fight-end');
+  const credits = JSON.parse(await saved()).resources.credits; assert.equal(credits, 130);
+  await page.reload(); await page.waitForSelector('.combat-end');
+  assert.equal(JSON.parse(await saved()).resources.credits, credits, 'the ending is not applied again');
+  await page.click('text=Continue'); await page.waitForSelector('.crewline');
   await edit(`st.screen = { type: 'place', data: null };`);
   await page.reload();
   await page.waitForSelector('.crewline');

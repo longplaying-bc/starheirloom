@@ -86,3 +86,10 @@ test('a saved interaction with a deleted enemy returns to the stop', () => {
   pruneReferences(st, worldContent);
   assert.equal(st.screen.type, 'place');
 });
+test('a saved fight on foot survives unless its foe is gone', () => {
+  for (const type of ['fight', 'parley']) for (const [enemyId, stays] of [['moe', true], ['gone', false], ['mutineers', true]]) {
+    const content = { ...worldContent, foes: { moe: {} } }; const st = testState(content);
+    st.screen = { type, data: { combat: { foot: true, enemyId } } }; pruneReferences(st, content);
+    assert.equal(st.screen.type, stays ? type : 'place', `${type} ${enemyId}`);
+  }
+});

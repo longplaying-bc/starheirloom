@@ -3,7 +3,7 @@
 // Getting through to the enemy opens its interactions instead (see parley.js).
 import { rollPost } from './checks.js';
 import { shipStats, breakPart, repairHull, partRisks } from './ship.js';
-import { applyEffect, destroyShip, testers } from './events.js';
+import { applyEffect, destroyShip, namesList, testers } from './events.js';
 import { aboard, log } from './characters.js';
 import { imprison } from './captivity.js';
 import { callName } from './naming.js';
@@ -16,7 +16,6 @@ const BASE_SHIELD = 2; // what any ship can raise, without a shield part
 const PATCH = 2;
 
 const plus = (n) => `(+${n})`;
-const listNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
 
 function intentOf(enemy, combat, type) {
   const damage = Math.max(0, enemy.damage + combat.damageBonus);
@@ -182,7 +181,7 @@ export function combatTurn(random, state, content, combat, { posts: orders = {},
     if (block) { results.push({ post, check: null, lines: [block] }); continue; }
     const { attribute, difficulty } = status[post];
     const check = { ...rollPost(random, state, content, { ids, attribute, difficulty, action: post }), attribute, difficulty };
-    const told = DO[post](random, state, content, combat, check, listNames(ids.map((id) => callName(state.characters[id]))), ids);
+    const told = DO[post](random, state, content, combat, check, namesList(ids.map((id) => callName(state.characters[id]))), ids);
     told.push(...partRisks(random, state.ship, content, post));
     results.push({ post, check, lines: told });
     if (combat.hull <= 0) { lines.push(...finishVictory(random, state, content, combat)); return done('victory'); }

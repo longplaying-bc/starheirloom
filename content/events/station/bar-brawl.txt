@@ -10,13 +10,13 @@ A drunk miner decides {crew} looked at him funny.
   - {crew} mood +1
   success: He cries on {crew}'s shoulder about his ex-wife. You make a friend.
 
-* Let {crew} handle it  [test: Toughness 3]
+* Let {crew} handle it
   tags: violent
-  success: One punch. The bar applauds. Free drinks all night.
+  - → fight: Drunk Miner, with {crew}
+  victory: One punch. The bar applauds. Free drinks all night.
     - {crew} mood +2
     - credits +30
-  failure: The miner was a professional. {crew} wakes up in the medbay.
-    - {crew} wounded
+  defeat: The miner was a professional. {crew} wakes up in the medbay.
     - credits -40
 
 * Leave before it starts

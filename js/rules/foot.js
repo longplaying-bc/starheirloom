@@ -2,7 +2,7 @@
 // person has a life, each foe says whom it will hit, and whoever drops to 0 is out, wounded.
 import { alive } from '../content/conditions.js';
 import { rollPost } from './checks.js';
-import { fillText, testers } from './events.js';
+import { fillText, namesList, whoFights } from './events.js';
 import { log, wound } from './characters.js';
 import { activeSides } from './sides.js';
 import { currentLeader } from './mutiny.js';
@@ -13,7 +13,7 @@ export const FOOT_POSTS = ['attack', 'help', 'flee', 'interact'];
 const ATTRIBUTE = { attack: 'toughness', help: 'tech', flee: 'piloting', interact: 'charm' };
 export const FOOT = { difficulty: 3, baseLife: 2, damage: 2, patch: 2, recover: 2, maxFoes: 3 };
 
-const listNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+const mid = (name) => name.replace(/^The /, 'the '); // inside a sentence
 const gate = (reason) => ({ open: !reason, reason: reason || undefined });
 
 function lifeOf(c) {
@@ -35,10 +35,7 @@ export function startFight(random, state, content, { id, with: roles, bindings =
   const enemy = enemyOf(content, { foot: true, enemyId: id });
   const { foes, outside } = foesOf(state, { ...enemy, id }, bindings);
   if (!foes.length) return null;
-  const able = testers(state, content, bindings.crew);
-  const named = roles && roles.map((r) => (r === 'pilot' ? state.pilotId : bindings[r]));
-  const chosen = able.filter((c) => named?.includes(c.id));
-  const fighters = (chosen.length ? chosen : able).map((c) => ({ id: c.id, ...lifeOf(c) }));
+  const fighters = whoFights(state, content, roles, bindings).map((c) => ({ id: c.id, ...lifeOf(c) }));
   const combat = {
     foot: true, enemyId: id, name: enemy.name, fighters, outside, distance: 0, turn: 0, log: [],
     foes: foes.map((f) => ({ ...f, charged: false, move: null, intent: null })),
@@ -149,9 +146,9 @@ export function hurt(state, content, combat, who, amount) {
 const DO = {
   attack(state, content, combat, check, who) {
     const foe = combat.foes[combat.target];
-    if (!check.success) return [`${who} missed ${foe.name}.`];
+    if (!check.success) return [`${who} missed ${mid(foe.name)}.`];
     const damage = Math.min(foe.life, FOOT.damage + check.extra);
-    return [`${who} hit ${foe.name} for ${damage}.`, ...hurt(state, content, combat, foe, damage)];
+    return [`${who} hit ${mid(foe.name)} for ${damage}.`, ...hurt(state, content, combat, foe, damage)];
   },
   help(state, content, combat, check, who) {
     const f = combat.fighters.find((x) => x.id === combat.helped);
@@ -201,7 +198,7 @@ export function footTurn(random, state, content, combat, { posts: orders = {}, t
     if (block) { results.push({ post, check: null, lines: [block] }); continue; }
     const { attribute, difficulty } = status[post];
     const check = { ...rollPost(random, state, content, { ids, attribute, difficulty, action: post, foot: true }), attribute, difficulty };
-    results.push({ post, check, lines: DO[post](state, content, combat, check, listNames(ids.map((id) => callName(state.characters[id]))), ids) });
+    results.push({ post, check, lines: DO[post](state, content, combat, check, namesList(ids.map((id) => callName(state.characters[id]))), ids) });
     if (!standing(state, combat).foes.length) { lines.push(...winFight(state, combat)); return done('victory'); }
     if (combat.distance >= enemyOf(content, combat).distance) return done('escaped');
     if (combat.parley) return done(null, true);
