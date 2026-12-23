@@ -172,6 +172,19 @@ try {
   await page.click('.parley .options button:not([disabled])');
   await page.waitForSelector('.posts, .combat-end');
   assert.equal(JSON.parse(await saved()).screen.data.combat.parley, null);
+  // The Interact row doesn't promise a chance when the people on it have nothing to say.
+  await edit(`
+    const c = { enemyId: 'pirate_cutter', name: 'Pirate Cutter', hull: 9, hullMax: 9, shield: 0, turn: 1, charged: false, intent: { type: 'charge', value: 0 }, log: [],
+      used: [0, 1], posts: { shoot: ['mate'], repair: [], flee: [], interact: [st.pilotId] }, shipShield: 2, repair: 'shield' };
+    st.characters.mate.traits = ['ex-smuggler']; st.ship.hull = 4; st.resources.spares = 2;
+    st.screen = { type: 'combat', data: { combat: c } };`);
+  await page.reload();
+  await page.waitForSelector('.posts');
+  assert.match(await page.textContent('.post[data-post="interact"]'), /No one there has anything to say/);
+  assert.equal(await page.$('.post[data-post="interact"] .chance'), null);
+  // With the shield full, sending someone to Repair by hand picks the hull, in plain sight.
+  await page.click('.crew-post[data-who="mate"] button[data-post="repair"]');
+  assert.match(await page.textContent('.repair-choice button[aria-pressed="true"]'), /1 spare/);
   await edit(`st.screen = { type: 'place', data: null };`);
   await page.reload();
   await page.waitForSelector('.crewline');

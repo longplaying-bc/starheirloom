@@ -7,7 +7,7 @@ import { applyEffect, destroyShip, testers } from './events.js';
 import { aboard, log } from './characters.js';
 import { imprison } from './captivity.js';
 import { callName } from './naming.js';
-import { interactionsOf, parleyOptions } from './parley.js';
+import { interactionsOf, parleyOptions, talkBlock } from './parley.js';
 
 export const POSTS = ['shoot', 'repair', 'flee', 'interact'];
 const ATTRIBUTE = { shoot: 'toughness', repair: 'tech', flee: 'piloting', interact: 'charm' };
@@ -73,7 +73,8 @@ export function postStatus(state, content, combat) {
   const talks = interactionsOf(state, content, combat).options;
   const everyone = testers(state, content).map((c) => c.id);
   const silent = !talks.length ? `The ${enemy.name} won't talk.`
-    : !parleyOptions(state, content, combat, everyone).length && 'There is nothing left to say.';
+    : !parleyOptions(state, content, combat, everyone).length ? 'There is nothing left to say.'
+      : talkBlock(state, content, combat, everyone);
   const post = (id, g, difficulty = DIFFICULTY) => ({ ...g, attribute: ATTRIBUTE[id], difficulty });
   return {
     shoot: post('shoot', gate()),
@@ -84,13 +85,15 @@ export function postStatus(state, content, combat) {
 }
 
 // Before a new turn: people who can't serve any more leave their posts, and closed posts empty.
+// Repair may fall back to the shield (free), but never to the hull: that costs a spare, so the
+// player has to choose it.
 export function tidyPosts(state, content, combat) {
   combat.shipShield = Math.min(combat.shipShield, shipShieldMax(state, content));
   const able = new Set(testers(state, content).map((c) => c.id));
   const status = postStatus(state, content, combat);
   for (const p of POSTS) combat.posts[p] = status[p].open ? (combat.posts[p] ?? []).filter((id) => able.has(id)) : [];
-  const other = combat.repair === 'hull' ? 'shield' : 'hull';
-  if (!status.repair[combat.repair].open && status.repair[other].open) combat.repair = other;
+  if (combat.repair === 'hull' && !status.repair.hull.open) combat.repair = 'shield';
+  if (!status.repair[combat.repair].open) combat.posts.repair = [];
 }
 
 function checkOrders(state, content, combat, posts, repair) {
@@ -175,10 +178,8 @@ export function combatTurn(random, state, content, combat, { posts: orders = {},
   for (const post of POSTS) {
     const ids = posts[post];
     if (!ids.length) continue;
-    if (post === 'interact' && !parleyOptions(state, content, combat, ids).length) {
-      results.push({ post, check: null, lines: ['No one there has anything to say.'] });
-      continue;
-    }
+    const block = post === 'interact' && talkBlock(state, content, combat, ids);
+    if (block) { results.push({ post, check: null, lines: [block] }); continue; }
     const { attribute, difficulty } = status[post];
     const check = { ...rollPost(random, state, content, { ids, attribute, difficulty, action: post }), attribute, difficulty };
     const told = DO[post](random, state, content, combat, check, listNames(ids.map((id) => callName(state.characters[id]))), ids);

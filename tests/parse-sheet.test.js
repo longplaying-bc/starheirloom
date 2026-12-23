@@ -139,3 +139,11 @@ test('the enemy examples in the guides are valid', async () => {
     assert.ok(sheet.options.length >= 3 && sheet.talk && sheet.interact === 3, file);
   }
 });
+
+test('interact and distance need a whole number of at least 1', () => {
+  for (const line of ['distance: 0', 'distance:', 'distance: 1.5', 'interact:', 'interact: -1']) {
+    const { errors } = parseSheet(`# T\nhull: 3\n${line}\n`, 'enemies/t.txt', 'enemy');
+    assert.match(errors[0]?.message ?? 'no error', /whole number, 1 or more/, line);
+    assert.equal(errors[0].line, 3);
+  }
+});

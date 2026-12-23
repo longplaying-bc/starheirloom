@@ -171,3 +171,12 @@ test('only a shot that reaches the hull wounds', () => {
   go(st, c, {}, { chances: true });
   assert.ok(Object.values(st.characters).some((x) => x.wounded));
 });
+
+test('a full shield never turns Repair into spending spares by itself', () => {
+  const st = crewOf(); st.ship.hull = 3; st.resources.spares = 2;
+  const c = startCombat('charger', content, st); c.shipShield = 2;
+  Object.assign(c, { repair: 'shield', posts: { shoot: [cap(st)], repair: [mate(st)], flee: [], interact: [] } });
+  tidyPosts(st, content, c);
+  assert.equal(c.repair, 'shield');
+  assert.deepEqual(c.posts.repair, []);
+});

@@ -3,7 +3,7 @@ import { el, button, art } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar } from './common.js';
 import { turnReport } from './screen-combat.js';
-import { parleyOptions, chooseParley } from '../rules/parley.js';
+import { parleyOptions, chooseParley, talkLine } from '../rules/parley.js';
 
 register('parley', (data) => {
   const st = app.state, c = app.content;
@@ -21,7 +21,7 @@ register('parley', (data) => {
   });
   return el('section', { class: 'parley' }, statusBar(st),
     el('div', { class: 'scene' }, art(`art/enemies/${combat.enemyId}.png`, enemy.name),
-      el('div', {}, el('h2', {}, `The ${enemy.name} is listening`), enemy.talk ? el('p', { class: 'story' }, enemy.talk) : null)),
+      el('div', {}, el('h2', {}, `The ${enemy.name} is listening`), enemy.talk ? el('p', { class: 'story' }, talkLine(st, c, combat)) : null)),
     turnReport(st, c, last),
     el('div', { class: 'options' }, options, el('div', { class: 'option' }, button('Back to the fight', () => choose(null)))));
 });

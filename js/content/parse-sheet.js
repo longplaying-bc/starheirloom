@@ -60,6 +60,7 @@ export function parseSheet(text, file, kind) {
     if (!m || !KEYS[kind].includes(k)) { err(l.number, `unknown line: ${l.content} (expected one of: ${KEYS[kind].join(', ').replace(/_/g, ' ')})`); continue; }
     const v = m[2].trim();
     const num = () => { const n = Number(v); if (Number.isNaN(n)) err(l.number, `${m[1]} must be a number`); return n; };
+    const whole = () => { if (/^[1-9]\d*$/.test(v)) return Number(v); err(l.number, `${m[1]} must be a whole number, 1 or more`); return 1; };
     switch (`${kind}.${k}`) {
       case 'trait.bonus': case 'part.bonus': {
         const b = parseBonus(v); if (b.error) err(l.number, b.error); else sheet.bonuses.push(b); break;
@@ -138,8 +139,8 @@ export function parseSheet(text, file, kind) {
           const e = parseEffect(phrase); if (e.error) err(l.number, e.error); else sheet.reward.push(e);
         }
         break;
-      case 'enemy.interact': sheet.interact = num(); break;
-      case 'enemy.distance': sheet.distance = num(); break;
+      case 'enemy.interact': sheet.interact = whole(); break;
+      case 'enemy.distance': sheet.distance = whole(); break;
       case 'enemy.talk': sheet.talk = v; break;
       case 'enemy.negotiable': sheet.negotiable = yes(v); break;
       case 'enemy.defeat': {

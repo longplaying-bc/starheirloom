@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startCombat, combatTurn, postStatus, tidyPosts } from '../js/rules/combat.js';
-import { parleyOptions, chooseParley } from '../js/rules/parley.js';
+import { parleyOptions, chooseParley, talkBlock, talkLine } from '../js/rules/parley.js';
 import { parseSheet } from '../js/content/parse-sheet.js';
 import { testState, worldContent, fixedRandom } from './helpers.js';
 
@@ -158,4 +158,54 @@ test('an interaction can lead to an event', () => {
   assert.equal(r.end, 'deal');
   assert.deepEqual(r.next, { type: 'event', id: 'his-lair' });
   assert.equal(r.bindings.crew, s.cap);
+});
+
+// Found in review.
+const SONG = '* {crew} sings\n  if: crew has trait Artist\n  - end fight\n\n* Pay\n  - credits -100\n  - end fight';
+test('the Interact post knows when nobody on it has something to say', () => {
+  const s = scene('* {crew} sings\n  if: crew has trait Artist\n  - end fight');
+  assert.equal(talkBlock(s.st, s.content, s.c, [s.cap]), 'No one there has anything to say.');
+  assert.equal(talkBlock(s.st, s.content, s.c, [s.cap, s.mate]), null);
+});
+test('Interact is closed when nothing left can be paid for', () => {
+  const s = scene(BRIBE, { credits: 50 });
+  assert.equal(postStatus(s.st, s.content, s.c).interact.open, false);
+  assert.equal(postStatus(s.st, s.content, s.c).interact.reason, "You don't have 100 credits.");
+  const mixed = scene(SONG, { credits: 50 });
+  assert.equal(postStatus(mixed.st, mixed.content, mixed.c).interact.open, true);
+  assert.equal(talkBlock(mixed.st, mixed.content, mixed.c, [mixed.cap]), "You don't have 100 credits.");
+  const r = combatTurn(fixedRandom(2), mixed.st, mixed.content, mixed.c, { posts: { interact: [mixed.cap] } });
+  assert.equal(r.parley, false);
+});
+test('a shield part broken by an interaction lowers the shield before the shot', () => {
+  const s = scene('* Overload\n  - break random part');
+  s.content.parts = { ...s.content.parts, ward: { id: 'ward', name: 'Ward', slot: 'shield', effects: [{ field: 'shield', value: 2 }], bonuses: [] } };
+  s.st.ship.slots = { weapon1: null, weapon2: null, engine: null, shield: { part: 'ward', broken: false }, utility1: null, utility2: null };
+  s.c.shipShield = 4; s.c.damageBonus = 1; s.c.intent = { type: 'shoot', value: 3 }; s.talk();
+  s.choose(0);
+  assert.equal(s.st.ship.hull, s.st.ship.hullMax - 1);
+});
+test('losing the ship ends the fight even with an escape pod', () => {
+  const s = scene('* Ram it\n  - hull -99');
+  s.content.parts = { ...s.content.parts, pod: { id: 'pod', name: 'Escape Pod', slot: 'utility', effects: [], bonuses: [], escapePod: true } };
+  s.st.ship.slots.utility2 = { part: 'pod', broken: false }; s.talk();
+  const r = s.choose(0);
+  assert.ok(s.st.ship, 'the pod gave the captain a small ship');
+  assert.equal(r.end, 'over');
+  assert.deepEqual(r.lines, []);
+});
+test('an interaction already used is not refused again', () => {
+  const s = scene('* {crew} sings\n  if: crew has trait Artist\n  tags: beauty\n  - enemy loses turn\n\n* Flash the lights\n  - enemy loses turn');
+  s.content.traits.artist.reactions = [{ tag: 'beauty', when: 'refused', delta: -2 }];
+  const mood = s.st.characters[s.mate].mood;
+  s.talk([s.mate]); s.choose(0); s.talk([s.mate]);
+  assert.deepEqual(s.list([s.mate])[0].dislikes, []);
+  s.choose(1);
+  assert.equal(s.st.characters[s.mate].mood, mood);
+});
+
+test('what they say can use names', () => {
+  const s = scene(`talk: "{pilot}? And {crew}!"\n\n${BRIBE}`); s.talk([s.mate]);
+  s.st.characters[s.cap].name = 'Ada Vorn'; s.st.characters[s.cap].nickname = '';
+  assert.equal(talkLine(s.st, s.content, s.c), '"Ada? And Kara!"');
 });

@@ -3,6 +3,7 @@ import { el, button, art, percent, firstName } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar, postSummary, followEvent } from './common.js';
 import { POSTS, upgradeCombat, tidyPosts, postStatus, combatTurn, describeIntent, shipShieldMax } from '../rules/combat.js';
+import { talkBlock } from '../rules/parley.js';
 import { predictPost } from '../rules/checks.js';
 import { testers } from '../rules/events.js';
 import { shipStats } from '../rules/ship.js';
@@ -42,6 +43,7 @@ register('combat', (data) => {
   const assign = (id, post) => {
     for (const p of POSTS) combat.posts[p] = combat.posts[p].filter((x) => x !== id);
     if (post) combat.posts[post].push(id);
+    if (post === 'repair' && !status.repair[combat.repair].open) combat.repair = combat.repair === 'hull' ? 'shield' : 'hull';
     redraw();
   };
 
@@ -54,6 +56,8 @@ register('combat', (data) => {
     const row = (cls, ...rest) => el('div', { class: `post ${cls}`, 'data-post': p }, el('strong', {}, LABEL[p]), ...rest);
     if (!s.open) return row('closed', el('span', { class: 'hint' }, s.reason));
     if (!ids.length) return row('empty', el('span', { class: 'hint' }, 'nobody'), p === 'repair' ? repairChoice() : null);
+    const block = p === 'interact' && talkBlock(st, c, combat, ids);
+    if (block) return row('', el('span', { class: 'error' }, block));
     const o = predictPost(st, c, { ids, attribute: s.attribute, difficulty: s.difficulty, action: p });
     const parts = [
       ...o.people.map((x) => `${firstName(st.characters[x.id])} ${x.value}`),

@@ -26,17 +26,34 @@ function shortOf(state, option) {
   return short ? `You don't have ${short[1]} ${short[0]}.` : null;
 }
 
+const byCharm = (state, content, ids) => predictPost(state, content, { ids, attribute: 'charm', difficulty: 0, action: 'interact' }).people.map((p) => p.id);
+// The interactions still on offer: used ones are gone, so nobody can be said to refuse them.
+const unused = (event, combat) => event.options.map((o, i) => i).filter((i) => !combat.used.includes(i));
+
+// Why these people can't get anything out of talking now, or null if they can.
+export function talkBlock(state, content, combat, ids) {
+  const options = parleyOptions(state, content, combat, ids);
+  if (!options.length) return 'No one there has anything to say.';
+  return options.some((o) => o.open) ? null : options[0].reason;
+}
+
+// What the enemy says when it starts listening, with names filled in.
+export function talkLine(state, content, combat) {
+  const [crew] = byCharm(state, content, combat.parley?.ids ?? []);
+  return fillText(content.enemies[combat.enemyId].talk ?? '', state, { crew });
+}
+
 // What the people on Interact can do now. {crew} is the best talker among them who fits the
 // option's if: lines; people on other posts don't count.
 export function parleyOptions(state, content, combat, ids) {
   const event = interactionsOf(state, content, combat);
   if (!event.options.length || !ids.length) return [];
-  const talkers = predictPost(state, content, { ids, attribute: 'charm', difficulty: 0, action: 'interact' }).people.map((p) => p.id);
-  const visible = talkers.map((crew) => ({ crew, can: visibleOptions(event, state, { crew }, content) }));
+  const shown = unused(event, combat);
+  const visible = byCharm(state, content, ids).map((crew) => ({ crew, can: visibleOptions(event, state, { crew, shown }, content) }));
   return event.options.flatMap((option, index) => {
-    const who = combat.used.includes(index) ? null : visible.find((v) => v.can.includes(index));
+    const who = visible.find((v) => v.can.includes(index));
     if (!who) return [];
-    const { costs, likes, dislikes } = previewOption(state, content, event, { crew: who.crew }, index);
+    const { costs, likes, dislikes } = previewOption(state, content, event, { crew: who.crew, shown }, index);
     const reason = shortOf(state, option);
     return [{ index, crew: who.crew, text: fillText(option.text, state, { crew: who.crew }), costs, likes, dislikes,
       surprise: Boolean(option.random) || option.effects.some((e) => e.type === 'chance'), open: !reason, reason }];
@@ -69,19 +86,23 @@ export function chooseParley(random, state, content, combat, index) {
   const none = { text: '', applied: [], next: null, bindings: {} };
   const outcome = { over: false };
   const wasCaptive = Boolean(state.captivity);
+  const ship = state.ship;
   let told = none;
   if (index !== null) {
     const option = parleyOptions(state, content, combat, combat.parley?.ids ?? []).find((o) => o.index === index);
     if (!option?.open) throw new Error(option?.reason ?? "That can't be done now.");
-    combat.used.push(index);
-    told = chooseOption(random, state, content, { event: interactionsOf(state, content, combat), bindings: { crew: option.crew } }, index, null,
+    const event = interactionsOf(state, content, combat);
+    told = chooseOption(random, state, content, { event, bindings: { crew: option.crew, shown: unused(event, combat) } }, index, null,
       (e) => combatEffect(random, state, content, combat, outcome, e));
+    combat.used.push(index);
   }
   combat.parley = null;
   const { text, next, bindings } = told;
   const applied = told.applied.filter(Boolean);
   const done = (end, lines = []) => { combat.log.push(...[text, ...applied, ...lines].filter(Boolean)); return { text, applied, lines, end, next, bindings }; };
-  if (!state.ship || !alive(state.characters[state.pilotId]) || (state.captivity && !wasCaptive)) return done('over');
+  // An escape pod leaves the captain in another ship: that fight is over too.
+  if (state.ship !== ship || !alive(state.characters[state.pilotId]) || (state.captivity && !wasCaptive)) return done('over');
+  combat.shipShield = Math.min(combat.shipShield, shipShieldMax(state, content)); // the shield part may have broken
   if (combat.hull <= 0) return done('victory', finishVictory(random, state, content, combat));
   if (outcome.over || next) return done('deal');
   const reply = enemyTurn(random, state, content, combat);
