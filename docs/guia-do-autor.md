@@ -491,6 +491,6 @@ Dá para criar tipos novos de parada, como um cemitério de naves ou um mosteiro
   - **2 ou menos:** −1 nos testes, pode desertar, conta para motim.
   - **9 ou mais:** +1 nos testes.
 - **Filhos:** qualquer casal a bordo, a partir dos 18. Casados têm o dobro de chance. A fertilidade cai depois dos 35 e acaba aos 50. Há pelo menos 1 ano entre um filho e outro.
-- **Ferimentos:** quem está ferido tem −2 nos testes e, se for ferido de novo (evento, combate, briga ou fome), morre. Descansar cura. Na prisão o capitão não tem como descansar.
+- **Ferimentos:** quem está ferido tem −2 nos testes e, se for ferido de novo (evento, combate, briga ou fome), morre. Descansar cura. Na prisão não dá para descansar, mas o capitão ferido tem 15% de chance por semana de melhorar.
 - **Herdeiros:** quando o capitão morre, um herdeiro assume a nave.
 - **Traços adquiridos na vida** (Veteran, Famous, Blessed, Burned Hands, Shell-Shocked, Survivor's Guilt, Bad Leg, Nightmares, Resentful, Battle Scar) só aparecem quando um evento os dá. Hoje quase nenhum evento faz isso.

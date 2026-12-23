@@ -14,7 +14,7 @@ const traits = none.traits;
 const withEvents = (files) => ({ ...contentWithEvents(files), traits });
 
 test('prison numbers live in one place', () => {
-  assert.deepEqual(PRISON, { autoReleaseAfterWeeks: 26, autoReleaseChance: 0.1, shipMovesEveryWeeks: 8 });
+  assert.deepEqual(PRISON, { autoReleaseAfterWeeks: 26, autoReleaseChance: 0.1, shipMovesEveryWeeks: 8, healChance: 0.15 });
 });
 test('imprisoned and freed parse', () => {
   assert.deepEqual(parseEffect('{pilot} imprisoned by police'), { type: 'imprison', captor: 'police' });

@@ -5,6 +5,7 @@ import { wound, kill } from '../js/rules/characters.js';
 import { chooseOption, previewOption, applyEffect } from '../js/rules/events.js';
 import { startCombat, combatTurn } from '../js/rules/combat.js';
 import { nextHappening, screenAfter } from '../js/rules/happenings.js';
+import { imprison, prisonWeek, PRISON } from '../js/rules/captivity.js';
 import { travel, destinations, spendDays } from '../js/rules/travel.js';
 import { parseSheet } from '../js/content/parse-sheet.js';
 import { parseEvent } from '../js/content/parse-event.js';
@@ -134,4 +135,18 @@ test('Protective Parent without children keeps the trait when a stranger dies', 
   pilot.traits = ['protective_parent'];
   kill(st, kara.id, 'x', content);
   assert.deepEqual(pilot.traits, ['protective_parent']);
+});
+
+test('a wounded captain may heal in prison, week by week, before that week\'s event', () => {
+  const week = (p, wounded) => {
+    const { st, pilot } = setup();
+    imprison(st, content, 'police'); pilot.wounded = wounded;
+    const r = prisonWeek({ ...fixedRandom(), chance: (x) => x === p }, st, content);
+    return { pilot, healed: r.messages.some((m) => /wounds? (has|have) closed/.test(m)) };
+  };
+  const yes = week(PRISON.healChance, true);
+  assert.ok(!yes.pilot.wounded && yes.healed);
+  const no = week(-1, true);
+  assert.ok(no.pilot.wounded && !no.healed);
+  assert.ok(!week(PRISON.healChance, false).healed, 'nothing to say when unhurt');
 });

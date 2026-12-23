@@ -15,8 +15,11 @@
 - A cápsula de fuga salva o capitão mesmo ferido. O tiro que destrói a nave não sorteia ferido antes, para não matar o capitão no lugar da cápsula.
 - Doença (Sickly) não atinge quem já está ferido, então não mata sozinha.
 
+## Cura na prisão
+Preso, o capitão não pode descansar. Ferido, tem 15% de chance por semana de melhorar (`PRISON.healChance`), antes do evento da semana.
+
 ## Não muda
-Chances de ferir e de curar, e os eventos já escritos.
+As outras chances de ferir e de curar, e os eventos já escritos.
 
 ## Abordagens
 1. **Uma única função de ferimento usada por todas as fontes (escolhida).** Hoje combate, fome e briga marcam o ferido por conta própria.

@@ -10,7 +10,7 @@ import { spendDays, destinations } from './travel.js';
 import { pickEvent } from './events.js';
 import { callName, fullName } from './naming.js';
 
-export const PRISON = { autoReleaseAfterWeeks: 26, autoReleaseChance: 0.1, shipMovesEveryWeeks: 8 };
+export const PRISON = { autoReleaseAfterWeeks: 26, autoReleaseChance: 0.1, shipMovesEveryWeeks: 8, healChance: 0.15 };
 const DESERTION_CHANCE = 0.15; // the same as happenings' CHANCES.desertion
 
 export const captorName = (captor) => captor.replace(/_/g, ' ');
@@ -65,6 +65,12 @@ export function prisonWeek(random, state, content) {
   c.weeks += 1;
   const messages = spendDays(random, state, content, 7);
   if (!alive(state.characters[state.pilotId]) || !state.captivity) return { messages };
+  // No bed and no medic, but wounds may close on their own (a second one would kill).
+  const pilot = state.characters[state.pilotId];
+  if (pilot.wounded && random.chance(PRISON.healChance)) {
+    pilot.wounded = false;
+    messages.push(`${callName(pilot)}'s wounds have closed.`);
+  }
   if (c.captor === 'mutineers' && c.weeks % PRISON.shipMovesEveryWeeks === 0) {
     const moved = moveShip(random, state, content);
     if (moved) messages.push(moved);
