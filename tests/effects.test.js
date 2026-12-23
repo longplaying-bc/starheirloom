@@ -44,3 +44,15 @@ test('relation accepts names without braces', () => {
   assert.deepEqual(parseEffect('relation pilot crew +2'), { type: 'relation', a: 'pilot', b: 'crew', delta: 2 });
   assert.deepEqual(parseEffect('romance crew target'), { type: 'romance', a: 'crew', b: 'target' });
 });
+
+test('combat effects only work in an enemy file', () => {
+  const inFight = (p) => parseEffect(p, { combat: true });
+  assert.deepEqual(inFight('end fight'), { type: 'endFight' });
+  assert.deepEqual(inFight('enemy loses turn'), { type: 'enemyLosesTurn' });
+  assert.deepEqual(inFight('enemy shield -1'), { type: 'enemyStat', field: 'shield', delta: -1 });
+  assert.deepEqual(inFight('shield +2'), { type: 'shipShield', delta: 2 });
+  assert.deepEqual(inFight('50% chance: end fight'), { type: 'chance', percent: 50, effect: { type: 'endFight' } });
+  assert.match(parseEffect('end fight').error, /only works in an enemy's options/);
+  assert.match(parseEffect('50% chance: enemy hull -1').error, /only works in an enemy's options/);
+  assert.match(inFight('→ combat: thug').error, /another fight/);
+});

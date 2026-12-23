@@ -2,9 +2,12 @@
 // Format: "# Name", then "key: value" lines, then a free description.
 import { toLines } from './lines.js';
 import { key } from '../core/key.js';
+import { parseOptions } from './parse-options.js';
+import { refsOf } from './parse-event.js';
 import { ATTRIBUTES, parseEffect, attributeError } from './effects.js';
 
-export const ACTIONS = ['shoot', 'repair', 'flee', 'negotiate', 'any'];
+export const ACTIONS = ['shoot', 'repair', 'flee', 'interact', 'any'];
+const actionOf = (word) => (key(word) === 'negotiate' ? 'interact' : key(word)); // its old name
 export const SLOTS = ['weapon', 'engine', 'shield', 'utility'];
 export const PLACE_ACTIONS = ['trade', 'repair', 'recruit', 'rest', 'explore'];
 export const INTENTS = ['shoot', 'charge', 'repair', 'board'];
@@ -14,7 +17,7 @@ const KEYS = {
   trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator', 'romance', 'jealous', 'protective', 'navigator', 'cook', 'always_inherited'],
   part: ['slot', 'effect', 'bonus', 'risk', 'price', 'escape_pod'],
   place: ['type', 'actions', 'names'],
-  enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable', 'defeat'],
+  enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable', 'defeat', 'interact', 'distance', 'talk'],
 };
 const list = (v) => v.split(',').map((s) => s.trim()).filter(Boolean);
 const yes = (v) => /^(yes|true|sim)$/i.test(v.trim());
@@ -24,9 +27,9 @@ function parseBonus(value) {
   if (!m) return { error: `didn't understand the bonus "${value}" (example: toughness +1 on shoot)` };
   const attribute = key(m[1]);
   if (!ATTRIBUTES.includes(attribute)) return { error: attributeError(m[1]) };
-  // "on shoot/repair/flee/negotiate" is a combat action; any other word is an option tag
+  // "on shoot/repair/flee/interact" is a combat action; any other word is an option tag
   // ("tech +2 on plants" counts in tests of options tagged plants).
-  const action = m[3] ? key(m[3]) : 'any';
+  const action = m[3] ? actionOf(m[3]) : 'any';
   return { attribute, value: Number(m[2]), action };
 }
 
@@ -46,7 +49,7 @@ export function parseSheet(text, file, kind) {
     trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, interest: 0, shipBonuses: [], instigator: false, romance: 1, jealous: false, protective: false, navigator: false, cook: false, alwaysInherited: false },
     part: { slot: null, effects: [], bonuses: [], risk: null, price: 100, escapePod: false },
     place: { type: id, actions: [], names: [] },
-    enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false, defeat: { type: 'death' } },
+    enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false, defeat: { type: 'death' }, interact: null, distance: 1, talk: '', options: [], refs: [] },
   }[kind];
   const sheet = { id, name, description: '', ...structuredClone(defaults) };
 
@@ -108,7 +111,7 @@ export function parseSheet(text, file, kind) {
       case 'part.risk': {
         const r = v.match(/^(\d+)%\s+(.+?)\s+on\s+(\w+)$/i);
         if (!r) err(l.number, `didn't understand the risk "${v}" (example: 15% internal damage on repair)`);
-        else sheet.risk = { chance: Number(r[1]) / 100, result: r[2], when: key(r[3]) };
+        else sheet.risk = { chance: Number(r[1]) / 100, result: r[2], when: actionOf(r[3]) };
         break;
       }
       case 'part.price': sheet.price = num(); break;
@@ -135,6 +138,9 @@ export function parseSheet(text, file, kind) {
           const e = parseEffect(phrase); if (e.error) err(l.number, e.error); else sheet.reward.push(e);
         }
         break;
+      case 'enemy.interact': sheet.interact = num(); break;
+      case 'enemy.distance': sheet.distance = num(); break;
+      case 'enemy.talk': sheet.talk = v; break;
       case 'enemy.negotiable': sheet.negotiable = yes(v); break;
       case 'enemy.defeat': {
         const d = v.match(/^prison\s+by\s+(.+)$/i);
@@ -144,6 +150,17 @@ export function parseSheet(text, file, kind) {
         break;
       }
     }
+  }
+  if (kind === 'enemy') {
+    // After the description: what they say when you get through to them, and what you can do then.
+    const first = lines.findIndex((l, n) => n >= i && l.indent === 0 && l.content.startsWith('*'));
+    const end = first === -1 ? lines.length : first;
+    const talk = lines.findIndex((l, n) => n >= i && n < end && /^talk\s*:/i.test(l.content));
+    if (talk !== -1) { sheet.talk = lines[talk].content.replace(/^talk\s*:\s*/i, ''); lines.splice(talk, 1); }
+    const start = first === -1 ? lines.length : talk === -1 ? first : first - 1;
+    const ref = (obj, line) => { for (const r of refsOf(obj)) sheet.refs.push({ ...r, line }); };
+    sheet.options = parseOptions(lines, start, { err, ref, combat: true });
+    lines.length = start;
   }
   sheet.description = lines.slice(i).map((l) => l.content).join('\n').trim();
   if (kind === 'part' && !sheet.slot) err(lines[0]?.number ?? 1, 'a part needs a slot: line');

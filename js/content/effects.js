@@ -74,7 +74,16 @@ const rules = [
   [/^(?:→|->)\s*(combat|event):\s*(.+)$/i, (m) => ({ type: m[1].toLowerCase() === 'combat' ? 'goCombat' : 'goEvent', id: key(m[2]) })],
 ];
 
-export function parseEffect(phrase) {
+// Effects on the fight itself: only an enemy's options can have them.
+export const COMBAT_EFFECTS = new Set(['endFight', 'enemyLosesTurn', 'enemyStat', 'shipShield']);
+const combatRules = [
+  [/^end fight$/i, () => ({ type: 'endFight' })],
+  [/^enemy loses (?:a |the |its |their )?turn$/i, () => ({ type: 'enemyLosesTurn' })],
+  [new RegExp(`^enemy (damage|shield|hull)\\s+${N}$`, 'i'), (m) => ({ type: 'enemyStat', field: m[1].toLowerCase(), delta: Number(m[2]) })],
+  [new RegExp(`^shield\\s+${N}$`, 'i'), (m) => ({ type: 'shipShield', delta: Number(m[1]) })],
+];
+
+export function parseEffect(phrase, { combat = false } = {}) {
   const p = phrase.trim().replace(/\s+/g, ' ');
   // "every adult …" is "everyone …" without the children.
   if (/(^|\s)every adult(\s|$)/i.test(p) && !/^\d+\s*%/.test(p)) {
@@ -86,12 +95,18 @@ export function parseEffect(phrase) {
   if (chance) {
     const percent = Number(chance[1]);
     if (percent < 1 || percent > 99) return { error: `"${percent}% chance": use a number from 1 to 99` };
-    const effect = parseEffect(chance[2]);
+    const effect = parseEffect(chance[2], { combat });
     return effect.error ? effect : { type: 'chance', percent, effect };
+  }
+  for (const [re, build] of combatRules) {
+    const m = p.match(re);
+    if (m) return combat ? build(m) : { error: `"${p}" only works in an enemy's options (content/enemies)` };
   }
   for (const [re, build] of rules) {
     const m = p.match(re);
-    if (m) return build(m);
+    if (!m) continue;
+    const e = build(m);
+    return combat && e.type === 'goCombat' ? { error: "an enemy's options can't lead to another fight" } : e;
   }
   return { error: `didn't understand the effect "${p}"` };
 }

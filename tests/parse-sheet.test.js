@@ -51,7 +51,8 @@ test('enemy sheet', () => {
   const { sheet, errors } = parseSheet(src, 'enemies/thug.txt', 'enemy');
   assert.deepEqual(errors, []);
   assert.deepEqual(sheet, { id: 'thug', name: 'Thug', description: 'A hired gun.', hull: 6, damage: 2, shield: 0,
-    intents: ['shoot', 'shoot', 'charge'], reward: [{ type: 'resource', resource: 'credits', delta: 150 }], negotiable: true, defeat: { type: 'death' } });
+    intents: ['shoot', 'shoot', 'charge'], reward: [{ type: 'resource', resource: 'credits', delta: 150 }], negotiable: true, defeat: { type: 'death' },
+    interact: null, distance: 1, talk: '', options: [], refs: [] });
 });
 test('unknown intent is an error', () => {
   const { errors } = parseSheet('# T\nhull: 3\nintents: shoot, sing\n', 'enemies/t.txt', 'enemy');
@@ -61,4 +62,69 @@ test('names list', () => assert.deepEqual(parseNames('Ada\n\n// c\nBo Rhee\n'), 
 test('a trait bonus with science suggests tech', () => {
   const { errors } = parseSheet('# Nerd\nbonus: science +1\n', 'n.txt', 'trait');
   assert.match(errors[0].message, /use tech/);
+});
+
+const THUG = `# Thug
+hull: 4
+damage: 1
+intents: shoot, board, shoot
+reward: credits +80
+interact: 3
+distance: 1
+defeat: prison by thugs
+
+A hired gun in a borrowed skiff.
+
+talk: "Talk fast."
+
+* Offer him a bribe
+  result: He counts it twice and leaves.
+  - credits -100
+  - end fight
+
+* Insult his ship
+  - enemy loses turn
+
+* Ask who sent him
+  if: crew has trait Gambler
+  random: He laughs and tells you everything.
+    - remember: thug_talked
+  random: Wrong question.
+    - enemy damage +1
+`;
+test('an enemy with interactions', () => {
+  const { sheet, errors } = parseSheet(THUG, 'enemies/thug.txt', 'enemy');
+  assert.deepEqual(errors, []);
+  assert.equal(sheet.interact, 3);
+  assert.equal(sheet.distance, 1);
+  assert.equal(sheet.talk, '"Talk fast."');
+  assert.equal(sheet.description, 'A hired gun in a borrowed skiff.');
+  assert.deepEqual(sheet.options.map((o) => o.text), ['Offer him a bribe', 'Insult his ship', 'Ask who sent him']);
+  assert.equal(sheet.options[0].success.text, 'He counts it twice and leaves.');
+  assert.deepEqual(sheet.options[0].success.effects.concat(sheet.options[0].effects), [{ type: 'resource', resource: 'credits', delta: -100 }, { type: 'endFight' }]);
+  assert.deepEqual(sheet.options[2].random[1].effects, [{ type: 'enemyStat', field: 'damage', delta: 1 }]);
+  assert.deepEqual(sheet.refs.map((r) => [r.kind, r.id]), [['trait', 'gambler'], ['memoryWrite', 'thug_talked']]);
+});
+test("what an enemy's options can't have", () => {
+  const head = '# Thug\nhull: 4\n\nA gun.\n\n';
+  for (const [body, message, line] of [
+    ['* Bluff [test: Charm 4]\n  - end fight', /tests/, 6],
+    ['* Bluff\n  success: Yes.', /success/, 7],
+    ['* Bluff\n  failure: No.', /failure/, 7],
+    ['* Bluff\n  help: Gunner +1\n  - end fight', /help/, 7],
+    ['* Bluff\n  - end fight\n  → combat: Thug', /another fight/, 8],
+    ['* Ask {target} to sing\n  - end fight', /\{target\}/, 6],
+    ['* Bluff\n  - {target} mood +1', /\{target\}/, 6],
+    ['* Bluff\n  random: Yes.\n  result: No.', /mixed/, 8],
+    ['* Bluff', /doesn't say what happens/, 6],
+  ]) {
+    const { errors } = parseSheet(head + body + '\n', 'enemies/thug.txt', 'enemy');
+    assert.ok(errors.some((e) => message.test(e.message) && e.line === line), `${body}: ${JSON.stringify(errors)}`);
+  }
+  assert.deepEqual(parseSheet(head + '* Ask {target}\n  if: target has trait Gunner\n  - end fight\n', 'x.txt', 'enemy').errors, []);
+});
+test('"on negotiate" means interact', () => {
+  const { sheet } = parseSheet('# Polite\nbonus: charm +1 on negotiate\n', 't.txt', 'trait');
+  assert.equal(sheet.bonuses[0].action, 'interact');
+  assert.equal(parseSheet('# R\nslot: utility\nrisk: 10% sparks on negotiate\n', 'p.txt', 'part').sheet.risk.when, 'interact');
 });

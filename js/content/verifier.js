@@ -34,7 +34,11 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
   const missing = (kind, id) => `${LABEL[kind]} "${shown(id)}" doesn't exist${suggest(id, tables[kind], (k) => tables[kind][k].name ?? k)}`;
   const written = new Map(), read = new Map(), promised = new Map(), owed = new Map(), kept = new Set();
 
-  for (const { event, path } of parsedEvents) {
+  // An enemy's interactions name traits, memories and events just like an event's options do.
+  const enemies = Object.values(content.enemies).filter((e) => e.options?.length).map((e) => ({ event: { id: null, refs: e.refs, options: e.options, place: [], conditions: [] }, path: e.file }));
+  const parsedAll = [...parsedEvents, ...enemies];
+
+  for (const { event, path } of parsedAll) {
     for (const r of event.refs ?? []) {
       if (r.kind === 'memoryWrite') { if (!written.has(r.id)) written.set(r.id, { file: path, line: r.line }); continue; }
       if (r.kind === 'memoryRead') { if (!read.has(r.id)) read.set(r.id, { file: path, line: r.line }); continue; }
@@ -48,11 +52,11 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
       }
     }
   }
-  checkCaptivity(parsedEvents, warnings);
-  checkChained(parsedEvents, errors, warnings);
+  checkCaptivity(parsedAll, warnings);
+  checkChained(parsedAll, errors, warnings);
   // Option tags only matter if some trait reacts to them: an unknown one is probably a typo.
   const reacted = new Set(Object.values(content.traits).flatMap((t) => [...(t.reactions ?? []).map((r) => r.tag), ...(t.bonuses ?? []).map((b) => b.action)]));
-  for (const { event, path } of parsedEvents) {
+  for (const { event, path } of parsedAll) {
     for (const o of event.options) {
       for (const tag of o.tags ?? []) {
         if (!reacted.has(tag)) warnings.push({ file: path, line: o.line, message: `no trait reacts to the tag "${tag}"${suggest(tag, Object.fromEntries([...reacted].map((x) => [x, 1])), (k) => k)}` });

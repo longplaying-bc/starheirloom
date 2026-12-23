@@ -113,3 +113,15 @@ test('freed outside a prison event is a note', async () => {
   const c = await loadContent(...fakeFiles({ 'events/a.txt': EV('station', '', '  - {pilot} freed') }));
   assert.ok(c.warnings.some((w) => /only works in prison events/.test(w.message)));
 });
+
+test("names in an enemy's options are checked", async () => {
+  const c = await loadContent(...fakeFiles({
+    'traits/gambler.txt': '# Gambler\n',
+    'events/thug.txt': OK_EVENT('condition: remembers thug_talked\n'),
+    'events/chained/thug/later.txt': '# Later\nplace: chained\n\nT.\n\n* Ok\n  - credits +1\n',
+    'enemies/thug.txt': '# Thug\nhull: 4\n\nA gun.\n\n* Talk\n  if: crew has trait Gamblr\n  - remember: thug_talked\n  → event: later\n' }));
+  assert.deepEqual(c.errors.map((e) => [e.file, e.line]), [['enemies/thug.txt', 7]]);
+  assert.match(c.errors[0].message, /did you mean "Gambler"/);
+  assert.ok(c.events.thug, 'an event with the same name is not disabled');
+  assert.deepEqual(c.warnings, []);
+});
