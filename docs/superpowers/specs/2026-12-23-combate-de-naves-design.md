@@ -1,6 +1,6 @@
 # Combate de naves: design
 
-Data: 2026-12-23. Status: **rascunho, aguardando aprovação do autor.**
+Data: 2026-12-23. Status: **aprovado pelo autor em 2026-12-23.**
 Legenda: **[autor]** = decidido pelo autor do jogo; **[aceito]** = proposto pelo Claude e aceito na conversa; **[Claude]** = decisão minha ao escrever, a conferir.
 
 ## 1. Intenção
