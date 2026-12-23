@@ -11,6 +11,7 @@ const browser = await chromium.launch();
 const errors = [];
 try {
   const page = await browser.newPage();
+  page.setDefaultTimeout(8000);
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
 
@@ -115,6 +116,63 @@ try {
     st.screen = { type: 'place', data: null };
     localStorage.setItem('heirs.save.v1', JSON.stringify(st));
   });
+  await page.reload();
+  await page.waitForSelector('.crewline');
+
+  // A fight: split the crew between the posts.
+  const edit = (fn, arg) => page.evaluate(([src, a]) => {
+    const st = JSON.parse(localStorage.getItem('heirs.save.v1'));
+    new Function('st', 'a', src)(st, a);
+    localStorage.setItem('heirs.save.v1', JSON.stringify(st));
+  }, [fn, arg]);
+  const saved = () => page.evaluate(() => localStorage.getItem('heirs.save.v1'));
+  // The shape the old version saved: it must still open.
+  await edit(`
+    const old = { enemyId: 'thug', name: 'Thug', hull: 40, hullMax: 40, shield: 0, turn: 1, charged: false, intent: { type: 'shoot', value: 1 }, log: [] };
+    for (const id of [st.pilotId, 'mate']) Object.assign(st.characters[id], { traits: [], wounded: false, mood: 5, whereabouts: 'ship', attributes: { piloting: 3, toughness: 3, tech: 3, charm: 5 } });
+    st.crew = ['mate']; st.queue = []; st.mutiny = null; st.ship.hull = st.ship.hullMax; st.resources.credits = 500;
+    st.screen = { type: 'combat', data: { combat: old, last: { lines: ['x'], check: null, action: {} } } };`);
+  await page.reload();
+  await page.waitForSelector('.posts');
+  const chance = (post) => page.textContent(`.post[data-post="${post}"] .chance`);
+  assert.equal(await chance('shoot'), '100%', 'both start on Shoot');
+  assert.ok(await page.$('.post[data-post="repair"].empty'), 'nobody on Repair');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/combat-start.png`, fullPage: true });
+  const before = await saved();
+  await page.click('.crew-post[data-who="mate"] button[data-post="repair"]');
+  assert.equal(await chance('shoot'), '60%', 'one left on Shoot');
+  assert.equal(await chance('repair'), '60%');
+  assert.equal(await page.getAttribute('.crew-post[data-who="mate"] button[data-post="repair"]', 'aria-pressed'), 'true');
+  assert.equal(JSON.parse(await saved()).rng, JSON.parse(before).rng, 'choosing posts rolls nothing');
+  await page.setViewportSize({ width: 390, height: 400 });
+  await page.locator('text=Go!').scrollIntoViewIfNeeded();
+  const scrolled = await page.evaluate(() => scrollY);
+  await page.click('.crew-post[data-who="mate"] button[data-post="flee"]');
+  assert.ok(scrolled > 100 && await page.evaluate(() => scrollY) > 100, 'changing posts keeps the page where it was');
+  await page.click('.crew-post[data-who="mate"] button[data-post="repair"]');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.click('text=Go!');
+  await page.waitForSelector('.turn-result');
+  assert.equal(JSON.parse(await saved()).screen.data.combat.turn, 2, 'a turn went by');
+  if (process.env.SHOTS) {
+    await page.screenshot({ path: `${process.env.SHOTS}/combat.png`, fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: `${process.env.SHOTS}/combat-phone.png`, fullPage: true });
+  }
+
+  // The interaction screen survives a reload, and choosing goes on with the fight or ends it.
+  await edit(`const d = st.screen.data; d.combat.parley = { ids: [st.pilotId] }; st.screen = { type: 'parley', data: { combat: d.combat } };`);
+  for (let i = 0; i < 2; i++) { await page.reload(); await page.waitForSelector('.parley .options button'); }
+  assert.match(await page.textContent('.parley .options'), /Back to the fight/);
+  if (process.env.SHOTS) {
+    await page.screenshot({ path: `${process.env.SHOTS}/parley-phone.png`, fullPage: true });
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.screenshot({ path: `${process.env.SHOTS}/parley.png`, fullPage: true });
+  }
+  await page.click('.parley .options button:not([disabled])');
+  await page.waitForSelector('.posts, .combat-end');
+  assert.equal(JSON.parse(await saved()).screen.data.combat.parley, null);
+  await edit(`st.screen = { type: 'place', data: null };`);
   await page.reload();
   await page.waitForSelector('.crewline');
 

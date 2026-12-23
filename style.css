@@ -80,3 +80,14 @@ blockquote.current { border-color: var(--dim); color: var(--dim); }
 .relations td.good { color: var(--good); }
 .relations td.bad { color: var(--bad); }
 .relations td.dim { color: var(--dim); }
+
+.post { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.post strong { width: 5.5em; }
+.post.closed, .post.empty strong { color: var(--dim); }
+.post .chance { color: var(--accent); width: 3em; }
+.post .sum { color: var(--dim); font-size: 13px; }
+.repair-choice button { font-size: 13px; padding: 2px 8px; }
+.crew-posts { margin: 12px 0; }
+.crew-post { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.crew-post .name { width: 9em; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2a1c; }

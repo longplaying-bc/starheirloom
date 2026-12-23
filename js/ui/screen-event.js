@@ -1,7 +1,7 @@
 import { el, button, art, percent } from './dom.js';
 import { app, register, show, act } from './router.js';
-import { statusBar, whoPicker, whoChoice, checkSummary, messages } from './common.js';
-import { fillText, visibleOptions, chooseOption, startEvent, optionBindings, namedTesters, previewOption } from '../rules/events.js';
+import { statusBar, whoPicker, whoChoice, checkSummary, messages, followEvent } from './common.js';
+import { fillText, visibleOptions, chooseOption, optionBindings, namedTesters, previewOption } from '../rules/events.js';
 import { predictChance } from '../rules/checks.js';
 import { startCombat } from '../rules/combat.js';
 
@@ -20,12 +20,8 @@ register('event', (data) => {
     const r = data.result;
     const option = event.options[r.index];
     const next = () => {
-      if (r.next?.type === 'combat' && st.ship && c.enemies[r.next.id]) return show('combat', { combat: startCombat(r.next.id, c) });
-      if (r.next?.type === 'event') {
-        const ev = act((rand, s, cc) => startEvent(rand, s, cc, r.next.id, r.bindings ?? bindings));
-        if (ev) return show('event', { eventId: ev.event.id, bindings: ev.bindings });
-      }
-      show('place');
+      if (r.next?.type === 'combat' && st.ship && c.enemies[r.next.id]) return show('combat', { combat: startCombat(r.next.id, c, st) });
+      if (!followEvent(r.next, r.bindings ?? bindings)) show('place');
     };
     return el('section', {}, ...header,
       el('p', { class: 'chosen' }, '› ', fillText(option.text, st, r.bindings ?? bindings)),

@@ -1,0 +1,27 @@
+// You got through to the enemy: pick what to do with it, or go back to the fight.
+import { el, button, art } from './dom.js';
+import { app, register, show, act } from './router.js';
+import { statusBar } from './common.js';
+import { turnReport } from './screen-combat.js';
+import { parleyOptions, chooseParley } from '../rules/parley.js';
+
+register('parley', (data) => {
+  const st = app.state, c = app.content;
+  const { combat, last } = data;
+  const enemy = c.enemies[combat.enemyId];
+  const choose = (index) => {
+    const res = act((r, s, cc) => chooseParley(r, s, cc, combat, index));
+    show('combat', { combat, last: { results: [], text: res.text, applied: res.applied, lines: res.lines },
+      ...(res.end ? { end: res.end, lines: res.lines, next: res.next, bindings: res.bindings } : {}) });
+  };
+  const options = parleyOptions(st, c, combat, combat.parley?.ids ?? []).map((o) => {
+    const notes = [...o.costs, o.surprise ? '???' : null, o.likes.length ? `😊 ${o.likes.join(', ')}` : null, o.dislikes.length ? `😠 ${o.dislikes.join(', ')}` : null, o.reason].filter(Boolean);
+    return el('div', { class: 'option' }, button(o.text, o.open ? () => choose(o.index) : null, { disabled: !o.open }),
+      notes.length ? el('div', { class: 'preview' }, notes.join(' · ')) : null);
+  });
+  return el('section', { class: 'parley' }, statusBar(st),
+    el('div', { class: 'scene' }, art(`art/enemies/${combat.enemyId}.png`, enemy.name),
+      el('div', {}, el('h2', {}, `The ${enemy.name} is listening`), enemy.talk ? el('p', { class: 'story' }, enemy.talk) : null)),
+    turnReport(st, c, last),
+    el('div', { class: 'options' }, options, el('div', { class: 'option' }, button('Back to the fight', () => choose(null)))));
+});

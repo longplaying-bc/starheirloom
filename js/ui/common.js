@@ -1,13 +1,13 @@
 // Pieces shared by several screens: the status bar, navigation, and the "who does it" picker.
 import { el, button, percent, firstName } from './dom.js';
-import { app, show } from './router.js';
+import { app, show, act } from './router.js';
 import { ageOf, dayOfMonth } from '../core/time.js';
 import { aboard } from '../rules/characters.js';
 import { predictChance } from '../rules/checks.js';
 import { relationOf } from '../rules/relations.js';
 import { bandOf, BAND_SYMBOL } from '../rules/bands.js';
 import { canTalk } from '../rules/interactions.js';
-import { testers } from '../rules/events.js';
+import { testers, startEvent } from '../rules/events.js';
 
 export function statusBar(state) {
   const r = state.resources;
@@ -106,6 +106,23 @@ export function checkSummary(state, content, check, { attribute, difficulty }) {
     check.rerolledBy ? el('p', {}, `${check.rerolledBy} failed the first roll (${check.firstRoll >= 0 ? '+' : ''}${check.firstRoll}) and got a second try. Next one: in a year.`) : null,
     el('p', {}, `${who ? firstName(who) : 'You'} tried ${attribute} against ${difficulty}: rolled ${check.roll >= 0 ? '+' : ''}${check.roll}, total ${check.total} — ${check.success ? 'success' : 'failure'}.`),
     modifierList(state, content, check.modifiers));
+}
+
+// The roll of a combat post: who was on it, what added up, and the die.
+export function postSummary(state, label, check) {
+  return el('div', { class: 'check ' + (check.success ? 'ok' : 'bad') },
+    check.rerolledBy ? el('p', {}, `${check.rerolledBy} saved a failed roll (${signedRoll(check.firstRoll)}) with a second try. Next one: in a year.`) : null,
+    el('p', {}, `${label}: ${check.sum} ${signedRoll(check.roll)} on the die = ${check.total} against ${check.difficulty} — ${check.success ? 'success' : 'failure'}${check.success && check.total < check.difficulty ? ' (the best roll always works)' : ''}.`),
+    modifierList(state, null, [...check.people.flatMap((p) => [{ value: p.value, source: state.characters[p.id] ? firstName(state.characters[p.id]) : 'someone' }]), ...check.modifiers]));
+}
+const signedRoll = (n) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+
+// Goes on to the event something led to ("→ event: x"); false if there is none to show.
+export function followEvent(next, bindings) {
+  if (next?.type !== 'event') return false;
+  const ev = act((r, s, c) => startEvent(r, s, c, next.id, bindings));
+  if (ev) show('event', { eventId: ev.event.id, bindings: ev.bindings });
+  return Boolean(ev);
 }
 
 export function messages(list) {

@@ -124,7 +124,7 @@ export function startAuthor(content) {
   app.content = content;
   app.storage = memoryStorage();
   app.state = null;
-  for (const t of ['place', 'travel', 'event', 'combat', 'crew', 'ship', 'end-of-life', 'dynasty', 'trade', 'recruit', 'repair', 'happening', 'prison', 'retake']) wrap(t);
+  for (const t of ['place', 'travel', 'event', 'combat', 'parley', 'crew', 'ship', 'end-of-life', 'dynasty', 'trade', 'recruit', 'repair', 'happening', 'prison', 'retake']) wrap(t);
   const root = document.getElementById('screen');
   root.replaceChildren(authorScreen());
   // render() draws the author screen whenever there is no sandbox game running

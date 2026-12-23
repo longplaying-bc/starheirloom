@@ -115,7 +115,7 @@ export function pruneReferences(state, content) {
   // A screen that points at deleted content can't be shown again: go back to the stop.
   const sc = state.screen;
   const event = sc?.type === 'event' ? content.events[sc.data?.eventId] : null;
-  const broken = (sc?.type === 'combat' && !content.enemies[sc.data?.combat?.enemyId])
+  const broken = (['combat', 'parley'].includes(sc?.type) && !content.enemies[sc.data?.combat?.enemyId])
     || (sc?.type === 'event' && (!event || (sc.data?.result && !event.options?.[sc.data.result.index])));
   if (broken) {
     warnings.push(`The saved ${sc.type} refers to content that no longer exists; returning to the current stop.`);

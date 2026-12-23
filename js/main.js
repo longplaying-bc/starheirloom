@@ -8,6 +8,7 @@ import './ui/screen-place.js';
 import './ui/screen-travel.js';
 import './ui/screen-event.js';
 import './ui/screen-combat.js';
+import './ui/screen-parley.js';
 import './ui/screen-crew.js';
 import './ui/screen-ship.js';
 import './ui/screen-end-of-life.js';

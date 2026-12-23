@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newState, save, load, exportSave, importSave, pruneReferences, migrateState } from '../js/core/state.js';
-import { testState } from './helpers.js';
+import { newDynasty } from '../js/rules/world.js';
+import { testState, worldContent } from './helpers.js';
 import { memoryStorage, testCharacter, testContent } from './helpers.js';
 
 test('save then load returns the same state', () => {
@@ -77,4 +78,11 @@ test('migrateState turns loyalty into relation with the captain and deletes it',
   assert.equal(st.characters[pilot].relations[kara], 4);
   assert.equal(st.characters.bo.relations[pilot], 3);
   assert.ok(Object.values(st.characters).every((c) => !('loyalty' in c)));
+});
+
+test('a saved interaction with a deleted enemy returns to the stop', () => {
+  const st = newDynasty(3, worldContent, 'Vorn');
+  st.screen = { type: 'parley', data: { combat: { enemyId: 'gone' } } };
+  pruneReferences(st, worldContent);
+  assert.equal(st.screen.type, 'place');
 });
