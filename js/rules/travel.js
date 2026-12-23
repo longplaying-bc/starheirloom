@@ -1,6 +1,6 @@
 // Moving between stops and the actions available at each stop.
 import { aboardCrew, alive } from '../content/conditions.js';
-import { passTime, createCharacter, aboard, log } from './characters.js';
+import { passTime, createCharacter, aboard, log, wound } from './characters.js';
 import { shipStats, repairHull, partRisks } from './ship.js';
 import { distanceBetween, revealClue } from './world.js';
 import { pickEvent } from './events.js';
@@ -38,8 +38,9 @@ function eat(random, state, months, content) {
   state.resources.supplies = 0;
   const people = aboard(state);
   const victim = people.length ? random.pick(people) : null;
-  if (victim) victim.wounded = true;
-  return victim ? `Supplies ran out. ${callName(victim)} is weak with hunger.` : 'Supplies ran out.';
+  if (!victim) return 'Supplies ran out.';
+  const { died, lines } = wound(state, content, victim, 'starved');
+  return ['Supplies ran out.', ...(died ? [] : [`${callName(victim)} is weak with hunger.`]), ...lines].join(' ');
 }
 
 export function travel(random, state, content, stopId) {
@@ -54,7 +55,7 @@ export function travel(random, state, content, stopId) {
   }
   const hunger = eat(random, state, d.months, content);
   if (hunger) messages.push(hunger);
-  messages.push(...passTime(random, state, content, d.months * 4));
+  if (alive(state.characters[state.pilotId])) messages.push(...passTime(random, state, content, d.months * 4));
   state.location = stopId;
   state.world.stops[stopId].visited = true;
   state.talked = [];

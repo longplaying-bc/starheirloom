@@ -89,13 +89,13 @@ export function mutineersLeave(state) {
   return mutineers.length ? 'The mutineers are thrown off the ship' : null;
 }
 
-export function mutineersDie(state) {
+export function mutineersDie(state, content) {
   if (!state.mutiny) return null;
   const { mutineers } = activeSides(state);
-  for (const id of mutineers) kill(state, id, 'was executed after a mutiny');
+  const lines = mutineers.flatMap((id) => kill(state, id, 'was executed after a mutiny', content));
   rememberMutiny(state, 'mutineers_executed');
   endMutiny(state);
-  return mutineers.length ? 'The mutineers are executed' : null;
+  return mutineers.length ? ['The mutineers are executed', ...lines].join('. ') : null;
 }
 
 export function forgiveMutineers(state) {

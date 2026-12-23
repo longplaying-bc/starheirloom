@@ -37,7 +37,7 @@ register('crew', () => {
     const bonds = Object.entries(p.bonds).filter(([id]) => st.characters[id] && !st.characters[id].died).map(([id, b]) => `${b === 'married' ? 'married to' : b === 'romance' ? 'in love with' : b} ${firstName(st.characters[id])}`);
     const kids = p.children.map((id) => st.characters[id]).filter((k) => k && !k.died).map(firstName);
     return el('div', { class: 'box person' },
-      el('h3', {}, nameEl(p), PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : '', p.id === st.pilotId ? ' — captain' : '', p.wounded ? ' (wounded)' : ''),
+      el('h3', {}, nameEl(p), PRONOUN_LABEL[p.gender] ? el('small', { class: 'pronouns' }, ` (${PRONOUN_LABEL[p.gender]})`) : '', p.id === st.pilotId ? ' — captain' : '', p.wounded ? ' (wounded: another wound kills)' : ''),
       el('p', {}, `Age ${ageOf(p, st.date)} · mood ${p.mood}${p.whereabouts === 'prison' ? ' · imprisoned' : p.whereabouts !== 'ship' ? ` · staying at ${st.world.stops[p.whereabouts]?.name}` : ''}${st.mutiny?.mutineers.includes(p.id) ? ' · ⚑ mutineer' : ''}`),
       el('p', { class: 'mono' }, Object.entries(p.attributes).map(([k, v]) => `${k} ${v}`).join(' · ')),
       el('ul', { class: 'traits' }, p.traits.map((t) => traitItem(c, t))),

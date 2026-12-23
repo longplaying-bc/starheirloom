@@ -256,7 +256,7 @@ interactions, so the option never shows up for them at all.
 | `{crew} gains trait "Ace" or "Famous"` | one of them, at random, among those they lack |
 | `{crew} gets a nickname: "Champ", "Comet"` | one of them, at random, only if they have no nickname yet |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | gives or drops a nickname; from then on `{crew}` and every message use it |
-| `{crew} wounded` / `{crew} dies` | |
+| `{crew} wounded` / `{crew} dies` | anyone already wounded who is wounded again **dies**, captain included; the preview says so when it is certain |
 | `relation {pilot} {crew} +2` | the relation between two people (−10..+10); `relation pilot crew +2` also works. There is no loyalty: this one number is everything |
 | `{crew} leaves` | they leave the crew and stay at this stop |
 | `promise: see_homeworld within 6 months` | a promise to `{crew}`; kept: +3 relation, +2 mood; broken (month passes): −3, −2 mood, a chronicle line |
@@ -318,7 +318,7 @@ ship bonus: toughness +1 on shoot ← like bonus:, but for everyone aboard (them
 instigator: yes                  ← every month two people aboard get −1 relation
 romance: 2                       ← falls in love twice as easily
 jealous: yes                     ← every month, if the one they love is close (+6) to someone else aboard: mood −1, relation −1 with the rival
-protective: yes                  ← +1 to every test while a child of theirs is aboard; mood −3 when a child is wounded
+protective: yes                  ← +1 to every test while a child of theirs is aboard; mood −3 when a child is wounded, −5 when a second wound kills one; the trait is lost with the last living child
 navigator: yes                   ← one trip in three costs 1 fuel less
 cook: yes                        ← the ship eats 1 supply less a month (never under 1); moods settle at 6, not 5
 always inherited: yes            ← every child of someone with it gets it (Noble); use with birth chance: 0 and recruits: no
@@ -355,7 +355,7 @@ Example: `content/events/travel/the-voice-in-the-vents.txt`.
 hull: 4
 damage: 1
 shield: 0
-intents: shoot, board, shoot    ← shoot, charge (next shot doubles), repair, board (wounds someone)
+intents: shoot, board, shoot    ← shoot, charge (next shot doubles), repair, board (wounds someone, or kills them if already wounded)
 reward: credits +80, spares +1  ← effects, comma separated
 negotiable: yes
 defeat: prison by thugs         ← if you lose: "prison by X" (they loot half the credits and take the

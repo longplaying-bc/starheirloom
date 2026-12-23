@@ -7,7 +7,7 @@ import { ageOf } from '../core/time.js';
 import { relationOf, isLoyal, adjustRelation, setBond, areRelatives } from './relations.js';
 import { inBand } from './bands.js';
 import { pickEvent } from './events.js';
-import { log, leaveCrew } from './characters.js';
+import { log, leaveCrew, wound } from './characters.js';
 import { captivityDesertions } from './captivity.js';
 import { mutinyChance, startMutiny, mutinyFallback, MISERABLE } from './mutiny.js';
 import { ADULT_LOVE } from './family.js';
@@ -70,7 +70,7 @@ export function rollDesertion(random, state, content) {
   if (fired.length) (state.queue ??= []).push(random.pick(fired));
 }
 
-function fallback(state, h) {
+function fallback(state, content, h) {
   const c = state.characters[h.crew], t = h.target ? state.characters[h.target] : null;
   const stop = state.world.stops[state.location]?.name ?? 'this place';
   switch (h.kind) {
@@ -82,10 +82,12 @@ function fallback(state, h) {
     case 'desertion':
       leaveCrew(state, c.id, `${fullName(c)} deserted at ${stop}.`);
       return `${first(c)} is gone at dawn, kit and all. They stay behind at ${stop}.`;
-    case 'fight':
-      c.wounded = true; t.wounded = true;
+    case 'fight': {
+      const hurt = [[c, t], [t, c]].map(([a, b]) => wound(state, content, a, `was killed in a fight with ${fullName(b)}`));
+      const patching = hurt.every((x) => !x.died) ? ['Both need patching up.'] : [];
       adjustRelation(state, c.id, t.id, -1);
-      return `${first(c)} and ${first(t)} come to blows in the galley. Both need patching up.`;
+      return [`${first(c)} and ${first(t)} come to blows in the galley.`, ...patching, ...hurt.flatMap((x) => x.lines)].join(' ');
+    }
     case 'romance':
       setBond(state, c.id, t.id, 'romance');
       log(state, `${c.name} and ${t.name} fell for each other.`, 'chronicle');
@@ -107,7 +109,7 @@ export function nextHappening(random, state, content) {
     const initial = h.target ? { crew: h.crew, target: h.target } : { crew: h.crew };
     const event = pickEvent(random, state, content, h.kind, initial);
     if (event) return event;
-    return { text: fallback(state, h) };
+    return { text: fallback(state, content, h) };
   }
   return null;
 }

@@ -86,7 +86,7 @@ export function traitItem(content, id) {
     t.instigator ? 'sets two people against each other every month' : null,
     t.romance > 1 ? `falls in love ${t.romance}x as easily` : null,
     t.jealous ? 'jealous when the one they love grows close to someone else' : null,
-    t.protective ? '+1 to every test with a child aboard; suffers when a child is hurt' : null,
+    t.protective ? '+1 to every test with a child aboard; suffers when a child is hurt or dies; lost with the last child' : null,
     t.navigator ? 'one trip in three costs 1 fuel less' : null,
     t.alwaysInherited ? 'always passed on to children' : null,
     t.cook ? 'the ship eats 1 supply less a month; moods settle at 6' : null,

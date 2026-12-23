@@ -3,7 +3,7 @@
 import { rollCheck, predictChance } from './checks.js';
 import { shipStats, breakPart, repairHull, partRisks } from './ship.js';
 import { applyEffect, destroyShip } from './events.js';
-import { aboard, log } from './characters.js';
+import { aboard, alive, log, wound } from './characters.js';
 import { imprison } from './captivity.js';
 import { callName } from './naming.js';
 
@@ -41,6 +41,15 @@ export function combatActions(state, content, combat) {
 export function combatChance(state, content, combat, action, whoId) {
   const a = combatActions(state, content, combat).find((x) => x.id === action);
   return predictChance(state, content, { whoId, attribute: a.attribute, difficulty: a.difficulty, action });
+}
+
+// Someone aboard, at random, is hurt by the enemy (and dies if already wounded).
+function woundSomeone(random, state, content, enemy, tell) {
+  const people = aboard(state);
+  if (!people.length) return [];
+  const v = random.pick(people);
+  const { died, lines } = wound(state, content, v, `was killed fighting a ${enemy.name}`);
+  return [tell(callName(v), died), ...lines].filter(Boolean);
 }
 
 export function combatTurn(random, state, content, combat, { action, whoId }) {
@@ -85,10 +94,9 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
     state.ship.hull = Math.max(0, state.ship.hull - dmg);
     lines.push(dmg ? `The ${enemy.name} hits you for ${dmg}.` : `Your shield absorbs the ${enemy.name}'s shot.`);
     if (dmg > 0) {
-      if (random.chance(0.25)) {
-        const people = aboard(state);
-        if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`${callName(v)} is wounded.`); }
-      }
+      // Not on the shot that destroys the ship: everyone goes down with it, or the pod saves the captain.
+      const shipLost = state.ship.hull <= 0 && enemy.defeat?.type !== 'prison';
+      if (!shipLost && random.chance(0.25)) lines.push(...woundSomeone(random, state, content, enemy, (n, died) => (died ? null : `${n} is wounded.`)));
       if (random.chance(0.15)) { const p = breakPart(random, state.ship, content); if (p) lines.push(`${p} breaks.`); }
     }
     if (state.ship.hull <= 0 && enemy.defeat?.type === 'prison') {
@@ -101,7 +109,7 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
       const taken = imprison(state, content, enemy.defeat.captor);
       if (taken) lines.push(`${taken}.`);
       log(state, `Lost a fight to a ${enemy.name}.`, 'chronicle');
-      return end(state, combat, check, lines, 'captured');
+      return end(state, combat, check, lines, alive(state.characters[state.pilotId]) ? 'captured' : 'killed');
     }
     if (state.ship.hull <= 0) {
       lines.push('The ship breaks apart.');
@@ -114,9 +122,9 @@ export function combatTurn(random, state, content, combat, { action, whoId }) {
   } else if (intent.type === 'repair') {
     combat.hull = Math.min(combat.hullMax, combat.hull + intent.value); lines.push(`The ${enemy.name} patches itself up.`);
   } else if (intent.type === 'board') {
-    const people = aboard(state);
-    if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`Boarders! ${callName(v)} is wounded before they're pushed out.`); }
+    lines.push(...woundSomeone(random, state, content, enemy, (n, died) => (died ? `Boarders! They go for ${n} before they're pushed out.` : `Boarders! ${n} is wounded before they're pushed out.`)));
   }
+  if (!alive(state.characters[state.pilotId])) return end(state, combat, check, lines, 'killed');
   combat.turn += 1;
   combat.intent = intentOf(enemy, random.pick(enemy.intents), combat.charged);
   combat.log.push(...lines);

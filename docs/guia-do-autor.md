@@ -266,7 +266,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `{crew} gains trait "Ace" or "Famous"` | um dos traços, sorteado entre os que a pessoa ainda não tem |
 | `{crew} gets a nickname: "Champ", "Comet", "Flash"` | um desses apelidos, sorteado, **só se a pessoa ainda não tiver apelido** |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | dá ou tira um apelido; daí em diante o jogo chama a pessoa pelo apelido |
-| `{crew} wounded` / `{crew} dies` | |
+| `{crew} wounded` / `{crew} dies` | quem já está ferido e é ferido de novo **morre**, inclusive o capitão |
 | `{crew} leaves` | sai da tripulação e fica na parada |
 | `recruit` / `recruit with trait Medic` | alguém novo entra na tripulação |
 | `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2, nicknamed "Doc"` | recruta com detalhes; cada parte é opcional (`no nickname` garante que venha sem apelido) (`a woman`, `someone nonbinary`; qualquer atributo de 1 a 5) |
@@ -390,7 +390,7 @@ Tudo o que um traço pode ter:
 | `instigator: yes` | todo mês, duas pessoas a bordo se desentendem (−1 relação) |
 | `romance: 2` | se apaixona com o dobro de facilidade |
 | `jealous: yes` | todo mês, se a pessoa amada estiver muito próxima (+6) de outra a bordo: humor −1 e relação −1 com o rival |
-| `protective: yes` | +1 em todos os testes com um filho a bordo; humor −3 quando um filho se fere |
+| `protective: yes` | +1 em todos os testes com um filho a bordo; humor −3 quando um filho se fere, −5 se o segundo ferimento o mata; perde o traço quando morre o último filho |
 | `navigator: yes` | uma viagem em cada três gasta 1 combustível a menos |
 | `cook: yes` | a nave come 1 suprimento a menos por mês (nunca menos que 1); o humor tende a 6, não 5 |
 | `always inherited: yes` | todo filho de quem tem o traço nasce com ele (Noble); use com `birth chance: 0` e `recruits: no` |
@@ -443,7 +443,7 @@ A hired gun in a borrowed skiff.
 - `shoot`: atira;
 - `charge`: carrega, e o próximo tiro dobra;
 - `repair`: se conserta;
-- `board`: aborda a nave e fere alguém.
+- `board`: aborda a nave e fere alguém (mata quem já estiver ferido).
 
 **Se você perder:**
 - `defeat: prison by pirates`: eles saqueiam metade dos créditos e levam o capitão. Os eventos de prisão podem usar `captor is pirates`.
@@ -491,5 +491,6 @@ Dá para criar tipos novos de parada, como um cemitério de naves ou um mosteiro
   - **2 ou menos:** −1 nos testes, pode desertar, conta para motim.
   - **9 ou mais:** +1 nos testes.
 - **Filhos:** qualquer casal a bordo, a partir dos 18. Casados têm o dobro de chance. A fertilidade cai depois dos 35 e acaba aos 50. Há pelo menos 1 ano entre um filho e outro.
+- **Ferimentos:** quem está ferido tem −2 nos testes e, se for ferido de novo (evento, combate, briga ou fome), morre. Descansar cura. Na prisão o capitão não tem como descansar.
 - **Herdeiros:** quando o capitão morre, um herdeiro assume a nave.
 - **Traços adquiridos na vida** (Veteran, Famous, Blessed, Burned Hands, Shell-Shocked, Survivor's Guilt, Bad Leg, Nightmares, Resentful, Battle Scar) só aparecem quando um evento os dá. Hoje quase nenhum evento faz isso.

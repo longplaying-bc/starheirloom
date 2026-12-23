@@ -83,11 +83,23 @@ export function leaveCrew(state, id, chronicle) {
   log(state, chronicle ?? `${c.name} left the crew at ${state.world.stops[state.location]?.name ?? 'a stop'}.`, 'chronicle');
 }
 
-export function kill(state, id, cause) {
+// Returns lines to show about those left behind: a protective parent who loses their last
+// living child has nobody left to protect, and loses the trait.
+export function kill(state, id, cause, content) {
   const c = state.characters[id];
-  if (!alive(c)) return;
+  if (!alive(c)) return [];
   c.died = { year: state.date.year, month: state.date.month, cause };
   log(state, `${fullName(c)} ${cause}.`, 'death');
+  const lines = [];
+  for (const parentId of c.parents ?? []) {
+    const p = state.characters[parentId];
+    if (!alive(p) || !hasPower(p, content, 'protective')) continue;
+    if (Object.values(state.characters).some((k) => alive(k) && k.parents?.includes(p.id))) continue;
+    const lost = p.traits.filter((t) => content.traits[t]?.protective);
+    p.traits = p.traits.filter((t) => !lost.includes(t));
+    lines.push(`${callName(p)} has no children left, and is no longer a ${lost.map((t) => content.traits[t].name).join(', ')}.`);
+  }
+  return lines;
 }
 
 const MOOD_DRIFT_MONTHS = 3;
@@ -105,7 +117,7 @@ function monthTick(random, state, content, messages) {
   for (const c of people) {
     // Illness that comes on its own (Sickly).
     const sick = maxPower(c, content, 'sickly');
-    if (sick && !c.wounded && random.chance(sick / 100)) { wound(state, content, c, messages); messages.push(`${callName(c)} fell ill.`); }
+    if (sick && !c.wounded && random.chance(sick / 100)) messages.push(`${callName(c)} fell ill.`, ...wound(state, content, c, 'died of an illness').lines);
     // A medic aboard: the wounded may get better on their own.
     if (c.wounded && people.some((m) => m !== c && hasPower(m, content, 'medic')) && random.chance(0.25)) c.wounded = false;
   }
@@ -168,8 +180,7 @@ function monthTick(random, state, content, messages) {
     if (age > 50 && c.born.month === state.date.month && age % 10 === 0) c.attributes.toughness = clamp(c.attributes.toughness - 1);
     const old = 50 + sumPower(c, content, 'lifespan'); // Long-Lived +10, Frail -10
     if (age >= old && random.chance((age - old) * 0.0015)) {
-      kill(state, id, 'died of old age');
-      messages.push(`${fullName(c)} died of old age.`);
+      messages.push(`${fullName(c)} died of old age.`, ...kill(state, id, 'died of old age', content));
     }
   }
   for (const c of aboard(state)) settleMood(c, content);
@@ -192,13 +203,19 @@ export function passTime(random, state, content, weeks) {
   return messages;
 }
 
-// Someone gets hurt. A protective parent aboard feels it too (mood −3).
-export function wound(state, content, c, messages = []) {
+// Someone gets hurt. Whoever is already wounded dies of it (`cause` goes in the chronicle).
+// A protective parent aboard feels it too: mood −3, or −5 if the child dies.
+// The caller words a plain wound its own way; `lines` holds a death and what the family feels.
+export function wound(state, content, c, cause) {
+  const died = Boolean(c.wounded);
+  const lines = died ? [`${callName(c)} was already wounded, and dies.`] : [];
   c.wounded = true;
   for (const p of aboard(state)) {
     if (!c.parents?.includes(p.id) || !hasPower(p, content, 'protective')) continue;
-    p.mood = Math.max(0, p.mood - 3);
-    messages.push(`${callName(p)} is beside ${p.gender === 'woman' ? 'herself' : p.gender === 'man' ? 'himself' : 'themself'} with worry.`);
+    p.mood = Math.max(0, p.mood - (died ? 5 : 3));
+    lines.push(died ? `${callName(p)} is broken with grief.`
+      : `${callName(p)} is beside ${p.gender === 'woman' ? 'herself' : p.gender === 'man' ? 'himself' : 'themself'} with worry.`);
   }
-  return messages;
+  if (died) lines.push(...kill(state, c.id, cause, content));
+  return { died, lines };
 }

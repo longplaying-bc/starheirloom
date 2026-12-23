@@ -237,14 +237,14 @@ const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 // wounded, in a small battered ship with almost nothing. Returns a line to show, or null.
 export function destroyShip(state, cause = 'went down with the ship', random = null, content = null) {
   const pilot = state.characters[state.pilotId];
-  const podSlot = state.ship && content && pilot?.whereabouts === 'ship'
+  const podSlot = state.ship && content && alive(pilot) && pilot.whereabouts === 'ship'
     ? Object.entries(state.ship.slots).find(([, s]) => s && !s.broken && content.parts[s.part]?.escapePod)?.[0] : null;
   const shipName = state.ship?.name;
   const lost = [];
   for (const id of [state.pilotId, ...state.crew]) {
     const c = state.characters[id];
     if (podSlot && id === state.pilotId) continue;
-    if (alive(c) && c.whereabouts === 'ship') { kill(state, id, cause); lost.push(id); }
+    if (alive(c) && c.whereabouts === 'ship') { kill(state, id, cause, content); lost.push(id); }
   }
   state.ship = null;
   if (!podSlot) return null;
@@ -284,6 +284,7 @@ export function previewOption(state, content, event, given, index) {
   const nameOf = (id) => (state.characters[id] ? callName(state.characters[id]) : null);
   const sure = [...option.effects, ...(!option.test && !option.random?.length ? option.success?.effects ?? [] : [])];
   const costs = [];
+  const hurt = new Set(Object.values(state.characters).filter((c) => c.wounded).map((c) => c.id)); // hurt again, they die
   const mood = new Map();
   const feel = (c, delta, reason) => {
     if (!c || !delta) return;
@@ -296,7 +297,7 @@ export function previewOption(state, content, event, given, index) {
       case 'resource': costs.push(`${signed(e.delta)}${e.upTo != null ? ` to ${e.upTo < 0 ? signed(e.upTo) : e.upTo}` : ''} ${e.resource}`); break;
       case 'time': costs.push(e.days ? `${e.days} day${e.days === 1 ? ' passes' : 's pass'}` : e.weeks >= 4 ? `${Math.round(e.weeks / 4)} month(s) pass` : `${e.weeks} week(s) pass`); break;
       case 'nickname': { const c = state.characters[whoId(e.who)]; if (c && e.nickname) costs.push(`${callName(c)} becomes "${e.nickname}"`); else if (c && e.choices && !c.nickname) costs.push(`${callName(c)} gets a nickname`); break; }
-      case 'wound': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} is wounded`); break; }
+      case 'wound': { const id = whoId(e.who), n = nameOf(id); if (n) costs.push(`${n} ${hurt.has(id) ? 'dies' : 'is wounded'}`); hurt.add(id); break; }
       case 'leave': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} leaves`); break; }
       case 'die': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} dies`); break; }
       case 'recruit': costs.push('someone joins the crew'); break;
@@ -391,13 +392,13 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       log(state, `${before} is now known as "${e.nickname}".`, 'chronicle');
       return `${before} is now called "${e.nickname}"`;
     }
-    case 'wound': { const c = person(e.who); if (!alive(c)) return null; const more = wound(state, content, c); return [`${callName(c)} is wounded`, ...more].join('. '); }
+    case 'wound': { const c = person(e.who); if (!alive(c)) return null; const { died, lines } = wound(state, content, c, `died of wounds (${source})`); return [...(died ? [] : [`${callName(c)} is wounded.`]), ...lines].join(' ').replace(/\.$/, ''); }
     case 'leave': {
       const c = person(e.who); if (!alive(c) || c.id === state.pilotId) return null;
       leaveCrew(state, c.id); return `${callName(c)} leaves the crew`;
     }
-    case 'die': { const c = person(e.who); if (!alive(c)) return null; kill(state, c.id, `died (${source})`); return `${callName(c)} dies`; }
-    case 'relation': if (whoId(e.a) === whoId(e.b)) return null; adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${callName(person(e.a))} & ${callName(person(e.b))}: relation ${signed(e.delta)}`;
+    case 'die': { const c = person(e.who); if (!alive(c)) return null; return [`${callName(c)} dies`, ...kill(state, c.id, `died (${source})`, content)].join('. '); }
+    case 'relation': if (whoId(e.a) === whoId(e.b) || person(e.a)?.died || person(e.b)?.died) return null; adjustRelation(state, whoId(e.a), whoId(e.b), e.delta); return `${callName(person(e.a))} & ${callName(person(e.b))}: relation ${signed(e.delta)}`;
     case 'romance': case 'marry': {
       // Never between relatives or with a child, whatever an event says.
       const a = person(e.a), b = person(e.b);
@@ -418,7 +419,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     case 'retakeShip': return retakeShip(state);
     case 'loseShip': return loseShip(random, state, content);
     case 'mutineersLeave': return mutineersLeave(state);
-    case 'mutineersDie': return mutineersDie(state);
+    case 'mutineersDie': return mutineersDie(state, content);
     case 'forgiveMutineers': return forgiveMutineers(state);
     case 'clue': return revealClue(state, state.location);
     case 'chronicle': log(state, fillText(e.text, state, bindings), 'chronicle'); return null;
