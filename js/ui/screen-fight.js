@@ -3,7 +3,7 @@ import { el, button, art, firstName } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar } from './common.js';
 import { bar, turnReport, endScreen, postRow, personRow } from './fight-parts.js';
-import { FOOT_POSTS, tidyFight, footStatus, footTurn, standing, describeMove } from '../rules/foot.js';
+import { FOOT_POSTS, tidyFight, footStatus, footTurn, standing, describeMove, aboutFoe } from '../rules/foot.js';
 import { enemyOf, talkBlock } from '../rules/parley.js';
 import { concludeFight } from '../rules/endings.js';
 
@@ -50,7 +50,7 @@ register('fight', (data) => {
     el('div', { class: 'scene' }, art(`art/foes/${combat.enemyId}.png`, enemy.name),
       el('div', {},
         el('h2', {}, enemy.name),
-        enemy.description && !last ? el('p', { class: 'story' }, enemy.description) : null,
+        enemy.description && !last ? el('p', { class: 'story' }, aboutFoe(st, c, combat)) : null,
         combat.foes.map(foeRow),
         combat.outside ? el('p', { class: 'hint' }, `${combat.outside} more mutineer${combat.outside > 1 ? 's' : ''} can't get through the door.`) : null,
         enemy.distance > 1 ? el('p', { class: 'mono' }, `Distance  ${bar(combat.distance, enemy.distance)} ${combat.distance}/${enemy.distance} to escape`) : null)),

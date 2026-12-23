@@ -210,9 +210,11 @@ try {
   await page.setViewportSize({ width: 1280, height: 720 }); await shot('fight');
   await page.click('text=Go!');
   await page.waitForSelector('.fight .turn-result, .combat-end');
-  const turn = await page.textContent('#screen');
+  // (Without the art: the placeholder of a missing picture appears a moment later.)
+  const words = () => page.evaluate(() => { const s = document.querySelector('#screen').cloneNode(true); s.querySelectorAll('.scene > :first-child').forEach((a) => a.remove()); return s.textContent; });
+  const turn = await words();
   await page.reload(); await page.waitForSelector('.fight, .combat-end');
-  assert.equal(await page.textContent('#screen'), turn, 'the same turn after a reload');
+  assert.equal(await words(), turn, 'the same turn after a reload');
   // Winning tells the event's ending, and only once.
   await edit(`
     const c = st.screen.data.combat; st.resources.credits = 100;

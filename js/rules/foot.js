@@ -47,6 +47,9 @@ export function startFight(random, state, content, { id, with: roles, bindings =
   return combat;
 }
 
+// What the author says about them, with the names in it.
+export const aboutFoe = (state, content, combat) => fillText(enemyOf(content, combat).description ?? '', state, combat.story?.bindings ?? {});
+
 // Who is still in it. People can also leave or die in the middle of a fight (an interaction).
 export function standing(state, combat) {
   const here = (id) => alive(state.characters[id]) && (id === state.pilotId || state.crew.includes(id));

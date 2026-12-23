@@ -84,10 +84,13 @@ function withRoles(roles, { state, bindings, random }, check) {
   const id = (r, b) => (r === 'pilot' ? state.pilotId : b[r]);
   const open = [...new Set(roles.filter((r) => r !== 'pilot' && !bindings[r]))];
   if (!open.length) return check((r) => id(r, bindings)) ? { ok: true, bindings } : { ok: false, bindings };
+  const loyal = state.mutiny && !state.captivity ? activeSides(state).loyal : null;
   const tryRole = (i, b) => {
     if (i === open.length) return check((r) => id(r, b)) ? b : null;
     const taken = new Set(Object.values(b));
     let people = aboardCrew(state).filter((c) => !taken.has(c.id));
+    // In a mutiny, {target} is an adult who stands with the captain, never a child or a mutineer.
+    if (open[i] === 'target' && loyal) people = people.filter((c) => loyal.includes(c.id) && ageOf(c, state.date) >= 16);
     if (random) people = random.shuffle(people);
     for (const c of people) { const r = tryRole(i + 1, { ...b, [open[i]]: c.id }); if (r) return r; }
     return null;
