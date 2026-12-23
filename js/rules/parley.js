@@ -5,6 +5,7 @@ import { aboard } from './characters.js';
 import { predictPost } from './checks.js';
 import { chooseOption, fillText, previewOption, visibleOptions } from './events.js';
 import { enemyTurn, finishVictory, refreshIntent, shipShieldMax } from './combat.js';
+import { foesTurn, hurt, refreshHits, standing, winFight } from './foot.js';
 
 // Enemies nobody wrote options for: some can still be talked into a truce.
 const TRUCE = { text: 'Negotiate a truce', line: 1, showIf: [], tags: [], help: [], test: null, effects: [{ type: 'endFight' }], success: { text: 'An understanding is reached. They leave.', effects: [] }, failure: null };
@@ -75,6 +76,7 @@ function combatEffect(random, state, content, combat, outcome, e) {
     case 'endFight': outcome.over = true; return '';
     case 'enemyLosesTurn': combat.loseTurn = true; return '';
     case 'enemyStat':
+      if (combat.foot) return footStat(state, content, combat, e);
       if (e.field === 'damage') { combat.damageBonus += e.delta; refreshIntent(content, combat); }
       else combat[e.field] = Math.max(0, Math.min(e.field === 'hull' ? combat.hullMax : Infinity, combat[e.field] + e.delta));
       return `${name}: ${e.field} ${signed(e.delta)}`;
@@ -84,6 +86,23 @@ function combatEffect(random, state, content, combat, outcome, e) {
       return `Shield ${signed(e.delta)}`;
     default: return undefined;
   }
+}
+
+// The same on foot: damage is everyone's, life is the first one's still standing.
+function footStat(state, content, combat, e) {
+  if (e.field === 'damage') { combat.damageBonus += e.delta; refreshHits(combat); return `Their damage ${signed(e.delta)}`; }
+  const [foe] = standing(state, combat).foes;
+  if (!foe) return '';
+  if (e.delta > 0) { foe.life = Math.min(foe.lifeMax, foe.life + e.delta); return `${foe.name}: life ${signed(e.delta)}`; }
+  return [`${foe.name}: life ${signed(e.delta)}`, ...hurt(state, content, combat, foe, -e.delta)].join('. ').replace(/\.$/, '');
+}
+
+// Is the fight on foot over after an interaction? People may have fallen, left or made peace.
+function footEnd(state, combat) {
+  if (combat.enemyId === 'mutineers' && !state.mutiny) return 'deal';
+  const { fighters, foes } = standing(state, combat);
+  if (!foes.length) return combat.foes.some((f) => !f.life) ? 'victory' : 'deal';
+  return fighters.length ? null : 'defeat';
 }
 
 // Picks an interaction (or null: back to the fight). If the fight isn't over, the enemy acts.
@@ -107,6 +126,12 @@ export function chooseParley(random, state, content, combat, index) {
   const done = (end, lines = []) => { combat.log.push(...[text, ...applied, ...lines].filter(Boolean)); return { text, applied, lines, end, next, bindings }; };
   // An escape pod leaves the captain in another ship: that fight is over too.
   if (state.ship !== ship || !alive(state.characters[state.pilotId]) || (state.captivity && !wasCaptive)) return done('over');
+  if (combat.foot) {
+    const end = footEnd(state, combat) ?? (outcome.over || next ? 'deal' : null);
+    if (end) return done(end, end === 'victory' ? winFight(state, combat) : []);
+    const reply = foesTurn(random, state, content, combat);
+    return done(reply.end, reply.lines);
+  }
   combat.shipShield = Math.min(combat.shipShield, shipShieldMax(state, content)); // the shield part may have broken
   if (combat.hull <= 0) return done('victory', finishVictory(random, state, content, combat));
   if (outcome.over || next) return done('deal');
