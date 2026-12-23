@@ -193,3 +193,14 @@ test('traits can help on foot', () => {
   const { sheet } = parseSheet('# B\nbonus: toughness +1 on attack\nbonus: tech +1 on help\n', 'traits/b.txt', 'trait');
   assert.deepEqual(sheet.bonuses.map((b) => b.action), ['attack', 'help']);
 });
+test('the foe and event examples in the guides are valid', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { parseEvent } = await import('../js/content/parse-event.js');
+  for (const file of ['docs/guia-do-autor.md', '.claude/skills/write-event/format.md']) {
+    const text = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+    const example = (title) => text.match(new RegExp('```\\n(# ' + title + '\\n[\\s\\S]*?)```'))[1];
+    const f = parseSheet(example('Dockhands'), 'foes/dockhands.txt', 'foe'), e = parseEvent(example('The Wrong Table'), 'x.txt');
+    assert.deepEqual([...f.errors, ...e.errors], [], file);
+    assert.equal(f.sheet.people.length, 2); assert.equal(Object.keys(e.event.options[0].endings).length, 4);
+  }
+});

@@ -1,5 +1,6 @@
 # Ex-Military
 bonus: toughness +1 on shoot
+bonus: toughness +1 on attack
 when chosen: careful +2
 likes: Veteran, Gunner
 clashes: Ex-Convict

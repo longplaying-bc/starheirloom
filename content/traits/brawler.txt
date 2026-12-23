@@ -1,5 +1,6 @@
 # Brawler
 bonus: toughness +1 on shoot
+bonus: toughness +1 on attack
 likes: Hothead
 when chosen: violent +2
 birth chance: 2

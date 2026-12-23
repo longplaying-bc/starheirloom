@@ -7,6 +7,7 @@
     "start": "node tools/server.js",
     "verify": "node tools/verify.js",
     "combat": "node tools/simulate-combat.js",
+    "fight": "node tools/simulate-fight.js",
     "smoke": "node tests/smoke.mjs"
   }
 }

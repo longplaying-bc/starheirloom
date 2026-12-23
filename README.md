@@ -58,6 +58,10 @@ Each turn the enemy says what it will do, and you split the crew between **Shoot
 post add up and share one roll. Interact opens the options written in the enemy's file: see
 "Enemies" in the format reference, or section 5 of `docs/guia-do-autor.md`.
 
+Fights between people work the same way, with **Attack**, **Help**, **Flee** and **Interact**. Everyone
+has a life of 2 + Toughness, and whoever drops to 0 is out, wounded. The foes are in `content/foes/`,
+and the event that starts the fight says how it ends (section 5.5 of the guide).
+
 ### The easy way: ask Claude
 Open this project with Claude Code and describe your event however you like, in
 English or Portuguese:
@@ -101,6 +105,6 @@ Music loops by situation: `audio/place.mp3`, `audio/travel.mp3`, `audio/combat.m
 
 - `npm test` — rule and content tests (Node 22, no dependencies)
 - `npm run verify` — check all content files
-- `npm run combat` — plays hundreds of fights per enemy, to balance them
+- `npm run combat` and `npm run fight` — play hundreds of ship fights and fights on foot, to balance them
 - `npm run smoke` — browser smoke test (needs Playwright)
 - Design: `docs/design/`, implementation plan: `docs/superpowers/plans/`

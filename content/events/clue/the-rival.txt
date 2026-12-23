@@ -6,9 +6,14 @@ Someone else got here first. A woman in a long coat holds a data spike and a pis
 
 * Fight for it
   tags: violent
-  - → combat: Thug
-  success: She runs. She drops the spike.
+  - → fight: The Rival
+  victory: She runs. She drops the spike.
     - clue
+  defeat: She laughs and leaves. With the spike.
+    - remember: rival_enemy
+  truce: You share what you know. She shares what she knows. Neither of you trusts it.
+    - clue
+    - remember: rival_deal
 
 * Make a deal  [test: Charm 4]
   success: You share what you know. She shares what she knows. Neither of you trusts it.

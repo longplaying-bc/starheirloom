@@ -15,7 +15,8 @@ Os exemplos em `código` são como o texto fica dentro do jogo.
 | **Evento** | uma cena com texto e opções | `content/events/` |
 | **Traço** (trait) | uma característica de uma pessoa | `content/traits/` |
 | **Peça** (part) | um equipamento da nave | `content/parts/` |
-| **Inimigo** | um adversário de combate | `content/enemies/` |
+| **Inimigo** | um adversário no combate de naves | `content/enemies/` |
+| **Adversário a pé** | gente com quem se luta fora da nave | `content/foes/` |
 | **Lugar** | um tipo de parada (estação, planeta…) | `content/places/` |
 | **Nomes** | listas de nomes de pessoas e naves | `content/names/` |
 
@@ -159,7 +160,8 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `rude` | ser grosseiro, recusar com desdém | Gentle |
 
 **Continuar em outra coisa:**
-- `→ combat: thug` começa um combate;
+- `→ combat: thug` começa um combate de naves;
+- `→ fight: Dockhands, with {crew}` começa uma luta a pé (seção 5.5);
 - `→ event: old-debt-returns` emenda outro evento.
 
 ### 2.4 Nomes e pronomes no texto
@@ -353,7 +355,7 @@ Tudo o que um traço pode ter:
 | Linha | Faz |
 |---|---|
 | `bonus: toughness +1` | bônus sempre |
-| `bonus: toughness +1 on shoot` | só numa ação: `shoot`, `repair`, `flee` ou `interact` (o antigo `negotiate` ainda vale) |
+| `bonus: toughness +1 on shoot` | só numa ação: na nave: `shoot`, `repair`; a pé: `attack`, `help`; nas duas: `flee`, `interact` (o antigo `negotiate` ainda vale) |
 | `bonus: tech +2 on plants` | só em testes de opções com essa tag |
 | `likes: Gambler` | a relação melhora quando os dois estão a bordo |
 | `clashes: Coward` | a relação piora quando os dois estão a bordo |
@@ -523,6 +525,88 @@ Os outros efeitos dos eventos também valem (créditos, humor, traços, memória
 Inimigos de hoje: Thug (prisão), Pirate Cutter (prisão), Collector Frigate (prisão), Void Leech (morte).
 
 **Para equilibrar um inimigo novo:** `node tools/simulate-combat.js` joga centenas de lutas e mostra quem vence, por tamanho de tripulação.
+
+### 5.5 Lutas a pé
+
+Funcionam como as de naves, com pessoas no lugar do casco. **Cada pessoa tem vida: 2 + Toughness.** Quem chega a 0 sai da luta ferido, mas não morre. Quem já entra ferido começa com metade. Na luta seguinte, a vida volta cheia.
+
+Cada adversário anuncia em quem vai bater, e o jogador divide as pessoas:
+
+| Posto | Habilidade | Se der certo |
+|---|---|---|
+| **Attack** | Toughness | tira 2 de vida do adversário escolhido |
+| **Help** | Tech | **guard:** anula o próximo golpe em alguém, **ou** **patch up:** devolve 2 de vida |
+| **Flee** | Piloting | +1 de distância para todos; quem caiu vai junto |
+| **Interact** | Charm | abre as opções do adversário |
+
+A conta é a mesma das naves (5.1). As peças da nave não ajudam a pé.
+
+**O adversário**, em `content/foes/`:
+
+```
+# Dockhands
+person: Big Moe, life 6, damage 2
+person: Sal, life 3, damage 1
+moves: hit, wind up, hit
+interact: 3
+distance: 1
+
+Three shifts without sleep and one bottle between them.
+
+talk: "You want to say something? Say it."
+
+* Buy them another bottle
+  result: Moe weighs the offer, then the bottle.
+  - credits -30
+  - end fight
+
+* Shout that the shift boss is coming
+  tags: lie
+  result: Both of them hide the bottle. It takes a while.
+  - enemy loses turn
+```
+
+- `person:` de 1 a 3 pessoas, cada uma com vida e dano. O nome pode ser `{leader}`.
+- `moves:` cada pessoa começa pelo primeiro e depois sorteia: `hit` (bate), `wind up` (o próximo golpe dobra), `recover` (+2 de vida).
+- `interact:`, `distance:`, `talk:`, `negotiable:` e as opções são como nas naves (5.2 e 5.3).
+- **Efeitos só da luta a pé:** `end fight`, `enemy loses turn` e `enemy damage +1` valem para todos eles; `enemy life -2` atinge o primeiro que estiver de pé.
+- Não há recompensa aqui: ela fica no evento, em `victory:`.
+
+**A luta e os finais**, no evento:
+
+```
+# The Wrong Table
+place: station
+
+{crew} sits down at a table that belongs to someone else.
+
+* "We were here first."
+  tags: violent
+  - → fight: Dockhands, with {crew} and {pilot}
+  victory: Nobody asks for the table back.
+    - {crew} mood +1
+  defeat: You finish your drinks on the floor.
+    - credits -40
+  escape: You leave through the kitchen.
+  truce: By midnight there are six of you at that table.
+    - {crew} mood +1
+
+* Find another table
+  tags: careful
+  - {crew} mood -1
+```
+
+- **Quem luta:** `with {crew}`, `with {crew} and {pilot}`, `with {target}`. Sem `with`, entram todos os adultos a bordo.
+- **Os finais:** `victory:`, `defeat:`, `escape:` e `truce:` (quando uma interação encerra a luta). Cada um tem texto e efeitos, como `success:`. O verificador avisa se faltar `victory:` ou `defeat:`.
+- A luta também pode vir de `failure:`, como em Old Debt. Os finais ficam no nível da opção.
+- Cada opção com finais tem uma luta só.
+- **Os finais também valem para `→ combat:`**, e se somam ao que o inimigo já faz.
+
+**Motim:** `→ fight: mutineers`, em eventos `place: mutiny` ou `retake`, põe na luta os seus próprios tripulantes: o líder e até dois outros, com 2 de dano (3 se tiverem Toughness 4 ou mais). As interações deles ficam em `content/foes/mutineers.txt`. Diga nos finais o que acontece com eles (`mutineers leave`, `forgive mutineers`, `{pilot} imprisoned by mutineers`).
+
+Adversários de hoje: Drunk Miner, Debt Collector, The Rival, Old Mutineer, Mutineers.
+
+**Para equilibrar:** `npm run fight` (ou `node tools/simulate-fight.js`).
 
 ---
 

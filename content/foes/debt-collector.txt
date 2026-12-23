@@ -1,0 +1,22 @@
+# Debt Collector
+person: The collector, life 6, damage 2
+moves: hit, hit, wind up
+
+One bionic eye, one very old pistol, and a list.
+
+talk: "Everybody has a story. Make yours short."
+
+* Pay half now, promise half later
+  result: The eye clicks, counting. He holsters the pistol.
+  - credits -150
+  - end fight
+
+* Read him the station's rules on firearms
+  result: He actually listens to the first two paragraphs.
+  - enemy loses turn
+
+* {crew} asks about an old friend
+  if: crew has trait Ex-Smuggler
+  tags: kind
+  result: "You know Marisol? You should have started with that."
+  - end fight

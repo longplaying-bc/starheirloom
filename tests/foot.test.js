@@ -113,7 +113,7 @@ function rebels(n, tough = {}) {
 test('mutineers: the leader, then the two toughest; the others stay out', () => {
   const st = rebels(4, { 0: 1, 1: 2, 2: 5, 3: 4 }); const [, lead, weak, a, b] = st.crew; const c = start(st, 'mutineers');
   assert.deepEqual(c.fighters.map((f) => f.id), [st.pilotId, st.crew[0]]);
-  assert.deepEqual(c.foes.map((f) => [f.id, f.lifeMax, f.damage]), [[lead, 3, 1], [a, 7, 2], [b, 6, 2]]);
+  assert.deepEqual(c.foes.map((f) => [f.id, f.lifeMax, f.damage]), [[lead, 3, 2], [a, 7, 3], [b, 6, 3]]);
   assert.equal(c.outside, 1); assert.ok(!c.foes.some((f) => f.id === weak));
   c.foes[0].life = 1; go(st, c, { attack: [st.pilotId] }); assert.equal(st.characters[lead].wounded, true);
 });

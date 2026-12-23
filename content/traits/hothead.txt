@@ -1,5 +1,6 @@
 # Hothead
 bonus: toughness +1 on shoot
+bonus: toughness +1 on attack
 bonus: charm -1 on interact
 clashes: Gentle, Coward
 when chosen: violent +2

@@ -27,7 +27,7 @@ function foesOf(state, enemy, bindings) {
   const lead = currentLeader(state);
   const others = activeSides(state).mutineers.filter((id) => id !== lead).map((id) => state.characters[id]).sort((a, b) => b.attributes.toughness - a.attributes.toughness);
   const there = [state.characters[lead], ...others].filter(Boolean);
-  return { foes: there.slice(0, FOOT.maxFoes).map((c) => ({ id: c.id, name: callName(c), ...lifeOf(c), damage: c.attributes.toughness >= 4 ? 2 : 1 })), outside: Math.max(0, there.length - FOOT.maxFoes) };
+  return { foes: there.slice(0, FOOT.maxFoes).map((c) => ({ id: c.id, name: callName(c), ...lifeOf(c), damage: c.attributes.toughness >= 4 ? 3 : 2 })), outside: Math.max(0, there.length - FOOT.maxFoes) };
 }
 
 // `with`: the roles the event names ("crew", "target", "pilot"); without it, everyone who can.

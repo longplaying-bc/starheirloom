@@ -1,6 +1,7 @@
 # Reckless
 bonus: piloting +1 on flee
 bonus: toughness +1 on shoot
+bonus: toughness +1 on attack
 clashes: Coward
 when chosen: risky +2
 when refused: risky -2

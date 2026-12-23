@@ -1,0 +1,21 @@
+# Old Mutineer
+person: {leader}, life 5, damage 2
+person: The tall friend, life 2, damage 1
+person: The other friend, life 2, damage 1
+moves: hit, hit, wind up
+
+The friends look less sure about this than {leader} does.
+
+talk: "Say it to my face, Captain."
+
+* Offer the friends a drink and a way out
+  tags: drink
+  result: They discuss it. Loudly. In the middle of the fight.
+  - credits -40
+  - enemy loses turn
+
+* Admit you were wrong
+  tags: kind
+  result: Nobody expected that, least of all you.
+  - {pilot} mood -1
+  - end fight

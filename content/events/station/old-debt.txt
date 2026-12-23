@@ -13,7 +13,12 @@ A man with a bionic eye blocks the ramp.
 * Pretend not to know him  [test: Charm 4]
   tags: lie, betrayal
   success: He hesitates, then walks off grumbling.
-  failure: He draws a gun. → combat: thug
+  failure: He draws a gun. → fight: Debt Collector, with {crew} and {pilot}
+  victory: The gun skids under the ramp. He leaves the way people leave when they plan to come back.
+    - credits +80
+  defeat: He goes through your pockets, counts it out loud, and calls it even.
+    - credits -300
+    - remember: debt_paid
 
 * Let {crew} handle it alone
   tags: betrayal

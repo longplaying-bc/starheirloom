@@ -110,7 +110,7 @@ talk: "You want to say something? Say it."
 - **Efeitos só da luta:** `end fight`, `enemy loses turn` e `enemy damage +1/-1` valem para o grupo; `enemy life -2` atinge o primeiro que estiver de pé. Os de escudo e casco são só das naves, e o verificador avisa.
 - Não há recompensa no arquivo: ela fica em `victory:`.
 
-**Amotinados.** `→ fight: mutineers` usa os tripulantes que se rebelaram: o líder e até dois outros, os de maior Toughness. Vida pela mesma regra; dano 1, ou 2 com Toughness 4 ou mais. Ao cair, ficam feridos de verdade. Se houver mais, a tela diz que os outros ficaram fora da ponte. As interações deles ficam em `content/foes/mutineers.txt`, que não tem linhas `person:` **[Claude]**.
+**Amotinados.** `→ fight: mutineers` usa os tripulantes que se rebelaram: o líder e até dois outros, os de maior Toughness. Vida pela mesma regra; dano 2, ou 3 com Toughness 4 ou mais (eram 1 e 2; a simulação pediu mais). Ao cair, ficam feridos de verdade. Se houver mais, a tela diz que os outros ficaram fora da ponte. As interações deles ficam em `content/foes/mutineers.txt`, que não tem linhas `person:` **[Claude]**.
 
 ## 8. Os finais, escritos no evento [autor]
 

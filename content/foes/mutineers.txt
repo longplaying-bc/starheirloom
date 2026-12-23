@@ -1,0 +1,22 @@
+# Mutineers
+moves: hit, hit, wind up
+
+You know how every one of them takes their coffee.
+
+talk: "It's too late to talk, Captain." But nobody swings.
+
+* Put the ship's money on the table
+  tags: greed
+  result: They count it. Then they count each other.
+  - credits -200
+  - end fight
+
+* Call each of them by name
+  result: For a moment it is just another bad shift.
+  - enemy loses turn
+
+* {crew} walks into the middle, hands open
+  if: crew has trait Peacemaker
+  tags: kind
+  result: It's hard to hit someone who once sat up all night with you.
+  - end fight

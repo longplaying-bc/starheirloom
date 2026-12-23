@@ -1,5 +1,6 @@
 # Shell-Shocked
 bonus: toughness -1 on shoot
+bonus: toughness -1 on attack
 when chosen: violent -2
 inheritable: no
 

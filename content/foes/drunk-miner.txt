@@ -1,6 +1,6 @@
 # Drunk Miner
-person: The miner, life 6, damage 2
-moves: hit, wind up, hit, hit
+person: The miner, life 6, damage 1
+moves: hit, wind up
 interact: 3
 
 He has arms like docking clamps, and he is having a very bad week.

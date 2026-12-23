@@ -284,12 +284,13 @@ interactions, so the option never shows up for them at all.
 | `{pilot} imprisoned by police` / `{pilot} freed` | prison (see "Mutiny and prison") |
 | `mutineers leave` / `mutineers die` / `forgive mutineers` | how a mutiny ends |
 | `retake ship` / `lose ship` | in a `place: retake` event |
+| `→ fight: Dockhands, with {crew} and {pilot}` | a fight on foot (see Foes); without `with`, everyone who can fights |
 | `→ combat: Thug` / `→ event: old-debt-returns` | continue into a fight or another event (by file name) |
 
 ## Traits — `content/traits/<name>.txt`
 ```
 # Gunner
-bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair, flee, interact (omit = always),
+bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair (ships), attack, help (on foot), flee, interact (both) (omit = always),
                                    or an option tag: "tech +2 on plants" counts in tests of options tagged plants
 clashes: Coward                 ← relations sour while both are aboard
 likes: Gambler                  ← relations improve while both are aboard
@@ -391,12 +392,72 @@ succeeds; the one picked simply works, once per fight. "Back to the fight" is al
 - `{target}` needs an `if:` about a target.
 - Only here: `end fight` (no reward), `enemy loses turn`, `enemy damage/shield/hull +N/-N`, `shield +N`.
 - All other effects work. `→ event: x` ends the fight. A cost the player can't pay closes the option.
-- Not here: `[test: ...]`, `success:`, `failure:`, `help:`, `→ combat:`.
+- Not here: `[test: ...]`, `success:`, `failure:`, `help:`, `→ combat:`, `→ fight:`.
 - Without options: `negotiable: yes` (or someone aboard with a bonus `on interact`) offers only a truce,
   difficulty 5.
 
 Write 2–3 per enemy: one that costs something and ends the fight, one that wins a turn, and one
 that needs a trait or is a gamble. Check the balance with `node tools/simulate-combat.js`.
+
+## Foes — people to fight on foot, `content/foes/<name>.txt`
+```
+# Dockhands
+person: Big Moe, life 6, damage 2
+person: Sal, life 3, damage 1
+moves: hit, wind up, hit
+interact: 3
+distance: 1
+
+Three shifts without sleep and one bottle between them.
+
+talk: "You want to say something? Say it."
+
+* Buy them another bottle
+  result: Moe weighs the offer, then the bottle.
+  - credits -30
+  - end fight
+
+* Shout that the shift boss is coming
+  tags: lie
+  result: Both of them hide the bottle. It takes a while.
+  - enemy loses turn
+```
+- `person:` 1 to 3 lines. A name can be `{leader}`. Typical: life 5-6 damage 2 is a fair match for one
+  person; the player's people have life 2 + Toughness (3 to 7) and hit for 2.
+- `moves:` starts with the first, then at random: hit, wind up (next hit doubles), recover (+2 life).
+- `interact:`, `distance:`, `talk:`, `negotiable:` and the options work as for ship enemies.
+- Fight effects: `end fight`, `enemy loses turn`, `enemy damage +1/-1` (all of them), `enemy life -2`
+  (the first one standing). No `shield`, no `enemy hull`.
+- Someone who drops to 0 is out and wounded, never dead. Don't write `{crew} wounded` in `defeat:`.
+- No reward line: write it in the event's `victory:`.
+- `→ fight: mutineers` (only in mutiny and retake events) fights the crew who rebelled; their options are
+  in `content/foes/mutineers.txt`, which has no `person:` lines.
+
+**Endings** go in the event, on the option that starts the fight (also from `failure:`):
+```
+# The Wrong Table
+place: station
+
+{crew} sits down at a table that belongs to someone else.
+
+* "We were here first."
+  tags: violent
+  - → fight: Dockhands, with {crew} and {pilot}
+  victory: Nobody asks for the table back.
+    - {crew} mood +1
+  defeat: You finish your drinks on the floor.
+    - credits -40
+  escape: You leave through the kitchen.
+  truce: By midnight there are six of you at that table.
+    - {crew} mood +1
+
+* Find another table
+  tags: careful
+  - {crew} mood -1
+```
+`truce:` is for when an interaction ends the fight. `victory:` and `defeat:` should always be there on foot.
+They also work with `→ combat:`, on top of the enemy's reward and defeat. One fight per option. In a
+mutiny, each ending says what happens to the mutineers. Check the balance with `node tools/simulate-fight.js`.
 
 ## Places — `content/places/<type>.txt`
 ```

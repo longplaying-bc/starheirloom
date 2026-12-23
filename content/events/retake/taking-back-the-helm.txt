@@ -3,12 +3,18 @@ place: retake
 
 You come up through the maintenance crawlway with a wrench in your hand. {crew} is at the helm, flying your ship somewhere you never agreed to go.
 
-* Take the bridge  [test: Toughness 3]
+* Take the bridge
   tags: violent
-  success: {crew} turns around just in time to see the wrench.
+  - → fight: mutineers
+  victory: {crew} turns around just in time to see the wrench.
     - retake ship
-  failure: They were waiting for you. You run for the shuttle bay instead.
+  defeat: They were waiting for you. You run for the shuttle bay instead.
     - lose ship
+  escape: You run for the shuttle bay with the alarm behind you.
+    - lose ship
+  truce: {crew} gets up from your chair. It takes a while.
+    - retake ship
+    - forgive mutineers
 
 * "It's over, {crew}. Land us at the next port and walk away."  [test: Charm 4]
   success: {crew} looks at the others. Nobody moves to help {crew:him}.

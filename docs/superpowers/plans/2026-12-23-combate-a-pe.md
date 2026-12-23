@@ -18,7 +18,7 @@
 - One die per post, −2..+2, difficulty 3 (Interact: `interact:`, else 4 with options, else 5); +2 always succeeds; +1 effect every `EXTRA_STEP` (4), except in Interact.
 - Attack: 2 damage to one foe, no carry-over. Help: `guard` cancels the next blow on one person this turn (+1 blow per extra) or `patch` +2 life. Flee: +1 distance for everyone.
 - Post order: attack, help, flee, interact; then every standing foe.
-- 1 to 3 foes. `mutineers`: the leader and up to two others with the highest Toughness; damage 1, or 2 with Toughness 4+.
+- 1 to 3 foes. `mutineers`: the leader and up to two others with the highest Toughness; damage 2, or 3 with Toughness 4+ (tuned in task 6).
 - Who can fight: `testers(state, content, crew)`, narrowed by `with`.
 - The author's prose in converted events is kept word for word.
 - Every commit ends with the session trailer (`Co-Authored-By` and `Claude-Session` lines).

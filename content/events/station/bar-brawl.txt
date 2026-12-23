@@ -18,6 +18,10 @@ A drunk miner decides {crew} looked at him funny.
     - credits +30
   defeat: The miner was a professional. {crew} wakes up in the medbay.
     - credits -40
+  escape: {crew} leaves through the kitchen. The bar boos.
+    - {crew} mood -1
+  truce: By the end of the night they are singing. Badly.
+    - {crew} mood +1
 
 * Leave before it starts
   tags: careful

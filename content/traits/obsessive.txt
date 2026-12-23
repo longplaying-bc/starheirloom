@@ -1,5 +1,6 @@
 # Obsessive
 bonus: tech +1 on repair
+bonus: tech +1 on help
 clashes: Reckless
 when chosen: careful +2, risky -2
 inheritable: no

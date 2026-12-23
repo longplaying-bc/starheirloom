@@ -195,7 +195,7 @@ try {
   await page.reload();
   await page.click('text=Fight!');
   await page.waitForSelector('.fight .foe');
-  assert.match(await page.textContent('.foe .intent'), /Next, hits (Ana|Kara) for 2/);
+  assert.match(await page.textContent('.foe .intent'), /Next, hits (Ana|Kara) for 1/);
   assert.match(await page.textContent('.fighter[data-who="mate"]'), /6\/6/);
   assert.equal(await chance('attack'), '100%');
   await page.click('.crew-post[data-who="mate"] button[data-post="help"]');

@@ -1,5 +1,6 @@
 # Veteran
 bonus: toughness +1 on shoot
+bonus: toughness +1 on attack
 bonus: piloting +1 on flee
 inheritable: no
 

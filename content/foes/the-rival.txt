@@ -1,0 +1,20 @@
+# The Rival
+person: The rival, life 6, damage 2
+moves: hit, wind up, hit
+distance: 2
+
+Three generations of maps are sewn into the lining of her coat.
+
+talk: "You fight like someone who found out about this last week."
+
+* Propose to share the clue
+  tags: kind
+  result: She thinks about her grandmother, and swears.
+  - end fight
+
+* Tell her the spike is a fake
+  tags: lie
+  random: She checks. That is all the time you need.
+    - enemy loses turn
+  random: She knows it isn't. Now she is angry.
+    - enemy damage +1

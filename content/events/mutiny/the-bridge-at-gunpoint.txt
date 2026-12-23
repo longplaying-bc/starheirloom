@@ -10,14 +10,18 @@ You step onto the bridge and {crew} is in your chair, a flare pistol resting on 
   failure: {crew} laughs. "We've talked enough." They walk you down to the hold.
     - {pilot} imprisoned by mutineers
 
-* Go for the pistol  [test: Toughness 4]
+* Go for the pistol
   tags: violent, risky
-  success: The flare goes off into the ceiling. When the smoke clears, {crew} is the one on the floor.
+  - → fight: mutineers
+  victory: The flare goes off into the ceiling. When the smoke clears, {crew} is the one on the floor.
     - mutineers leave
     - chronicle: Put down a mutiny led by {crew} with bare hands.
-  failure: The flare doesn't miss.
-    - {pilot} wounded
+  defeat: The flare doesn't miss.
     - {pilot} imprisoned by mutineers
+  escape: You make it off the bridge, but there is nowhere to go except the hold.
+    - {pilot} imprisoned by mutineers
+  truce: The pistol goes back in its locker. Nobody apologizes.
+    - forgive mutineers
 
 * Hand over the ship
   - {pilot} imprisoned by mutineers
