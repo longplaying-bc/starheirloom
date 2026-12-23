@@ -2,7 +2,7 @@
 place: planet, moon
 
 A woman in a robe of old circuit boards grabs {pilot}'s sleeve.
-"Your blood will walk where the old ships sleep," she says. "Your grandchildren's blood. Probably."
+"Your blood will walk where the old ships sleep," she says. "Your grandchildren's blood. Probably. Nobody planned for you, did they?"
 
 * Give her a coin
   tags: kind, faith

@@ -8,6 +8,8 @@ Os exemplos em `código` são como o texto fica dentro do jogo.
 
 ---
 
+> O universo (Trono, Ordem, Casas, Sindicatos) e as regras de design estão em `docs/universo.md`.
+
 ## 1. O que existe para escrever
 
 | Tipo | O que é | Pasta |

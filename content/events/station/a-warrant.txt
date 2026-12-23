@@ -2,8 +2,8 @@
 place: station
 weight: 4
 
-Two station guards stop you at the airlock. One holds up a tablet with your face on it. It is not a flattering picture.
-"Outstanding fines, Captain. Several of them."
+Two station guards with the seal of the Throne on their caps stop you at the airlock. One holds up a tablet with your face on it. It is not a flattering picture.
+"Outstanding fines, Captain. Several of them. The Grand Emperor is patient. We get off at six."
 
 * Pay  [test: Charm 3]
   success: You talk the total down to something almost reasonable.
