@@ -319,7 +319,11 @@ ship bonus: toughness +1 on shoot ← like bonus:, but for everyone aboard (them
 anger: 2                         ← fights on foot: +2 on attack after being hit, until the fight ends
 patch up: 1                      ← on foot: heals 1 more when patching up
 guard: 1                         ← on foot: stops 1 more blow when guarding
-command: 1                       ← on foot: +1 to each other person on the same post
+command: 1                       ← any fight: +1 to each other person on the same post
+quick shield: 1                  ← in a ship: the first shield they raise is 1 stronger
+free patch: yes                  ← in a ship: the first hull they patch costs no spare
+head start: 1                    ← in a ship: their first escape that works opens 1 more distance
+plot escape: 2                   ← in a ship: +2 to flee
 attack mood: -1                  ← on foot: mood −1 if they attack, once a fight
 finish off: 1                    ← on foot: +1 damage to a foe with half their life or less
 discord: yes                     ← on foot: when their interact works, one foe hits another

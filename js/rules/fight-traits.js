@@ -1,24 +1,31 @@
-// What traits do in a fight on foot, beyond their bonuses. A trait's sheet says it with lines like
-// "anger: 2" or "loot: 20" (see FOOT_POWERS in content/parse-sheet.js).
+// What traits do in a fight, in a ship or on foot, beyond their bonuses. A trait's sheet says it with lines like
+// "anger: 2" or "loot: 20" (see FIGHT_POWERS in content/parse-sheet.js).
 import { aboard } from './characters.js';
 import { callName } from './naming.js';
 
-const sheets = (content, c) => c.traits.map((t) => content.traits[t]).filter((s) => s?.foot);
-export const footPower = (content, c, power) => sheets(content, c).reduce((sum, s) => sum + (s.foot[power] ?? 0), 0);
+const sheets = (content, c) => c.traits.map((t) => content.traits[t]).filter((s) => s?.fight);
+export const fightPower = (content, c, power) => sheets(content, c).reduce((sum, s) => sum + (s.fight[power] ?? 0), 0);
 
 // The first of these people with that power: { value, label: "Kara (Medic)" }, or null.
 export function whoHas(state, content, ids, power) {
   for (const id of ids) {
-    const s = sheets(content, state.characters[id]).find((x) => x.foot[power]);
-    if (s) return { id, value: s.foot[power], label: `${callName(state.characters[id])} (${s.name})` };
+    const s = sheets(content, state.characters[id]).find((x) => x.fight[power]);
+    if (s) return { id, value: s.fight[power], label: `${callName(state.characters[id])} (${s.name})` };
   }
   return null;
 }
 
-// Modifiers of one person on a post: anger after a blow, and someone in command beside them.
-export function footModifiers(state, content, combat, { whoId, action, ids }) {
+// The same, for what works once in a ship fight: null if it was already used.
+export const whoStillHas = (state, content, combat, ids, power) => (combat.spent?.includes(power) ? null : whoHas(state, content, ids, power));
+export const spend = (combat, power) => { (combat.spent ??= []).push(power); };
+
+// Modifiers of one person on a post: anger after a blow, a route plotted, and someone in command
+// beside them. `combat` is the fight, when it is one on foot.
+export function fightModifiers(state, content, combat, { whoId, action, ids }) {
   const mods = [];
-  const angry = action === 'attack' && combat.fighters?.find((f) => f.id === whoId)?.struck && whoHas(state, content, [whoId], 'anger');
+  const route = !combat && action === 'flee' && whoHas(state, content, [whoId], 'plotEscape');
+  if (route) mods.push({ source: route.label, value: route.value });
+  const angry = action === 'attack' && combat?.fighters?.find((f) => f.id === whoId)?.struck && whoHas(state, content, [whoId], 'anger');
   if (angry) mods.push({ source: angry.label.replace(/\)$/, ', angry)'), value: angry.value });
   const chief = whoHas(state, content, ids.filter((id) => id !== whoId), 'command');
   if (chief) mods.push({ source: `with ${chief.label}`, value: chief.value });

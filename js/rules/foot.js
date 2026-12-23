@@ -7,7 +7,7 @@ import { log, wound } from './characters.js';
 import { activeSides } from './sides.js';
 import { currentLeader } from './mutiny.js';
 import { callName } from './naming.js';
-import { footPower, whoHas, regrets, loot } from './foot-traits.js';
+import { fightPower, whoHas, regrets, loot } from './fight-traits.js';
 import { enemyOf, interactionsOf, parleyOptions, talkBlock } from './parley.js';
 
 export const FOOT_POSTS = ['attack', 'help', 'flee', 'interact'];
@@ -18,7 +18,7 @@ const mid = (name) => name.replace(/^The /, 'the '); // inside a sentence
 const gate = (reason) => ({ open: !reason, reason: reason || undefined });
 
 function lifeOf(content, c) {
-  const lifeMax = Math.max(1, FOOT.baseLife + c.attributes.toughness + footPower(content, c, 'life'));
+  const lifeMax = Math.max(1, FOOT.baseLife + c.attributes.toughness + fightPower(content, c, 'life'));
   return { life: c.wounded ? Math.ceil(lifeMax / 2) : lifeMax, lifeMax };
 }
 

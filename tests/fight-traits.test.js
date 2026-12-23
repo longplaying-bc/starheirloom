@@ -24,7 +24,7 @@ const aim = (c, id) => { for (const f of c.foes) f.intent.target = id; };
 test('the lines a trait can have for fights on foot', () => {
   const { sheet, errors } = parseSheet('# T\nanger: 2\npatch up: 1\nguard: 1\ncommand: 1\nattack mood: -1\nfinish off: 1\ndiscord: yes\nlife: -1\nloot: 20\ntruce mood: 1\n', 'traits/t.txt', 'trait');
   assert.deepEqual(errors, []);
-  assert.deepEqual(sheet.foot, { anger: 2, patchUp: 1, guard: 1, command: 1, attackMood: -1, finishOff: 1, discord: 1, life: -1, loot: 20, truceMood: 1 });
+  assert.deepEqual(sheet.fight, { anger: 2, patchUp: 1, guard: 1, command: 1, attackMood: -1, finishOff: 1, discord: 1, life: -1, loot: 20, truceMood: 1 });
   assert.equal(parseSheet('# T\nloot: many\n', 'traits/t.txt', 'trait').errors[0].line, 2);
 });
 test('Hothead: +2 on Attack after being hit, until the end of the fight', () => {

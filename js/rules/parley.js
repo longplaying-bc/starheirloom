@@ -1,5 +1,5 @@
 // What you can do once you get through to an enemy: the options written in its file.
-import { truceMood } from './foot-traits.js';
+import { truceMood } from './fight-traits.js';
 import { COMBAT_EFFECTS } from '../content/effects.js';
 import { alive } from '../content/conditions.js';
 import { aboard } from './characters.js';

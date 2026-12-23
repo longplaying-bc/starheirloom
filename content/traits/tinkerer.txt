@@ -4,5 +4,6 @@ likes: Obsessive
 when chosen: tinker +2
 when refused: tinker -2
 birth chance: 3
+quick shield: 1
 
 Improves things. Sometimes they even still work afterwards.

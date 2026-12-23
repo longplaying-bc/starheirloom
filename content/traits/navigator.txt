@@ -2,5 +2,6 @@
 navigator: yes
 inheritable: no
 recruits: yes
+plot escape: 2
 
 Knows the shortcuts the charts forgot, and a few the charts never knew.

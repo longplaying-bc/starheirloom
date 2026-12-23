@@ -4,7 +4,7 @@ damage: 2
 intents: shoot, charge, shoot
 reward: credits +150, spares +1
 interact: 4
-distance: 3
+distance: 4
 defeat: prison by pirates
 
 Fast, mean, and painted with teeth.

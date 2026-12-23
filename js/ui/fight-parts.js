@@ -35,7 +35,7 @@ export function postRow(st, c, p, status, ids, { extra = null, alone = false, bl
   const row = (cls, ...rest) => el('div', { class: `post ${cls}`, 'data-post': p }, el('strong', {}, LABEL[p]), ...rest);
   if (!status.open) return row('closed', el('span', { class: 'hint' }, status.reason));
   if (!ids.length) return row('empty', el('span', { class: 'hint' }, 'nobody'), alone ? extra : null);
-  if (block) return row('', el('span', { class: 'error' }, block));
+  if (block) return row('', el('span', { class: 'error' }, block), alone ? extra : null);
   const o = predictPost(st, c, { ids, attribute: status.attribute, difficulty: status.difficulty, action: p, foot });
   const parts = [
     ...o.people.map((x) => `${firstName(st.characters[x.id])} ${x.value}`),

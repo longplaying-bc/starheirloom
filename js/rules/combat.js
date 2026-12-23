@@ -7,6 +7,7 @@ import { applyEffect, destroyShip, namesList, testers } from './events.js';
 import { aboard, log } from './characters.js';
 import { imprison } from './captivity.js';
 import { callName } from './naming.js';
+import { whoStillHas, spend } from './fight-traits.js';
 import { interactionsOf, parleyOptions, talkBlock } from './parley.js';
 
 export const POSTS = ['shoot', 'repair', 'flee', 'interact'];
@@ -68,7 +69,7 @@ const gate = (reason) => ({ open: !reason, reason: reason || undefined });
 export function postStatus(state, content, combat) {
   const enemy = content.enemies[combat.enemyId];
   const shield = gate(combat.shipShield >= shipShieldMax(state, content) && 'The shield is full.');
-  const hull = gate(state.ship.hull >= state.ship.hullMax ? 'The hull is whole.' : state.resources.spares < 1 && 'No spares.');
+  const hull = gate(state.ship.hull >= state.ship.hullMax ? 'The hull is whole.' : state.resources.spares < 1 && !whoStillHas(state, content, combat, testers(state, content).map((c) => c.id), 'freePatch') && 'No spares.');
   const talks = interactionsOf(state, content, combat).options;
   const everyone = testers(state, content).map((c) => c.id);
   const silent = !talks.length ? `The ${enemy.name} won't talk.`
@@ -81,6 +82,15 @@ export function postStatus(state, content, combat) {
     flee: post('flee', gate()),
     interact: post('interact', gate(silent), enemy.interact ?? (enemy.options.length ? 4 : 5)),
   };
+}
+
+// Patching the hull costs a spare, except the first time for some people.
+export const patchIsFree = (state, content, combat, ids) => Boolean(whoStillHas(state, content, combat, ids, 'freePatch'));
+// With no spares left, only they can do it: why these people can't, or null.
+export function patchBlock(state, content, combat, ids) {
+  if (combat.repair !== 'hull' || state.resources.spares > 0 || patchIsFree(state, content, combat, ids)) return null;
+  const who = whoStillHas(state, content, combat, testers(state, content).map((c) => c.id), 'freePatch');
+  return who ? `No spares. Only ${who.label} can patch the hull without one.` : 'No spares.';
 }
 
 // Before a new turn: people who can't serve any more leave their posts, and closed posts empty.
@@ -137,24 +147,31 @@ const DO = {
     if (!hit) return [`${who} hit the ${enemy.name}, but its shield took it all.`];
     return [`${who} hit the ${enemy.name} for ${hit}${hit < damage ? ` (its shield took ${damage - hit})` : ''}.`];
   },
-  repair(random, state, content, combat, check, who) {
+  repair(random, state, content, combat, check, who, ids) {
     const hull = combat.repair === 'hull';
     if (!check.success) return [hull ? `${who} couldn't patch the hull.` : `${who} couldn't raise the shield.`];
     const amount = PATCH + check.extra;
     if (hull) {
       const before = state.ship.hull;
-      state.resources.spares -= 1;
+      const free = whoStillHas(state, content, combat, ids, 'freePatch');
+      if (free) spend(combat, 'freePatch'); else state.resources.spares -= 1;
       repairHull(state.ship, amount);
-      return [`${who} patched the hull ${plus(state.ship.hull - before)}, using 1 spare.`];
+      return [`${who} patched the hull ${plus(state.ship.hull - before)}, using ${free ? `no spare, thanks to ${free.label}` : '1 spare'}.`];
     }
     const before = combat.shipShield;
-    combat.shipShield = Math.min(shipShieldMax(state, content), before + amount);
-    return [`${who} raised the shield ${plus(combat.shipShield - before)}.`];
+    const max = shipShieldMax(state, content);
+    // It waits for a turn when there is room for it.
+    const quick = before + amount < max ? whoStillHas(state, content, combat, ids, 'quickShield') : null;
+    if (quick) spend(combat, 'quickShield');
+    combat.shipShield = Math.min(max, before + amount + (quick?.value ?? 0));
+    return [`${who} raised the shield ${plus(combat.shipShield - before)}${quick ? `, thanks to ${quick.label}` : ''}.`];
   },
-  flee(random, state, content, combat, check, who) {
+  flee(random, state, content, combat, check, who, ids) {
     if (!check.success) return [`${who} couldn't shake them.`];
-    combat.distance += 1 + check.extra;
-    return [combat.distance >= content.enemies[combat.enemyId].distance ? `${who} punched the engines. You get away.` : `${who} opened some distance.`];
+    const bold = whoStillHas(state, content, combat, ids, 'headStart');
+    if (bold) spend(combat, 'headStart');
+    combat.distance += 1 + check.extra + (bold?.value ?? 0);
+    return [combat.distance >= content.enemies[combat.enemyId].distance ? `${who} punched the engines. You get away.` : `${who} opened some distance${bold ? `, and ${bold.label} a little more` : ''}.`];
   },
   interact(random, state, content, combat, check, who, ids) {
     if (!check.success) return [`${who} got nowhere: the words fell flat.`];
@@ -177,7 +194,7 @@ export function combatTurn(random, state, content, combat, { posts: orders = {},
   for (const post of POSTS) {
     const ids = posts[post];
     if (!ids.length) continue;
-    const block = post === 'interact' && talkBlock(state, content, combat, ids);
+    const block = post === 'interact' ? talkBlock(state, content, combat, ids) : post === 'repair' ? patchBlock(state, content, combat, ids) : null;
     if (block) { results.push({ post, check: null, lines: [block] }); continue; }
     const { attribute, difficulty } = status[post];
     const check = { ...rollPost(random, state, content, { ids, attribute, difficulty, action: post }), attribute, difficulty };

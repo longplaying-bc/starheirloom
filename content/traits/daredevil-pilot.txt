@@ -3,5 +3,6 @@ bonus: piloting +1
 when refused: risky -2
 inheritable: no
 recruits: yes
+head start: 1
 
 Flies like the ship owes them money.

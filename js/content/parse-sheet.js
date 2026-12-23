@@ -15,11 +15,13 @@ export const MOVES = ['hit', 'wind_up', 'recover']; // on foot
 export const MUTINEERS = 'mutineers'; // foes who are the player's own crew, so their file names nobody
 const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
 
-// What a trait can do in a fight on foot (rules/foot-traits.js): the line's name and the key it is kept under.
-const FOOT_POWERS = { anger: 'anger', patch_up: 'patchUp', guard: 'guard', command: 'command', attack_mood: 'attackMood', finish_off: 'finishOff', discord: 'discord', life: 'life', loot: 'loot', truce_mood: 'truceMood' };
+// What a trait can do in a fight (rules/fight-traits.js): the line's name and the key it is kept under.
+// The second line is for ships, the first for people on foot (`command` works in both).
+const FIGHT_POWERS = { anger: 'anger', patch_up: 'patchUp', guard: 'guard', command: 'command', attack_mood: 'attackMood', finish_off: 'finishOff', discord: 'discord', life: 'life', loot: 'loot', truce_mood: 'truceMood',
+  quick_shield: 'quickShield', free_patch: 'freePatch', head_start: 'headStart', plot_escape: 'plotEscape' };
 
 const KEYS = {
-  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator', 'romance', 'jealous', 'protective', 'navigator', 'cook', 'always_inherited', ...Object.keys(FOOT_POWERS)],
+  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator', 'romance', 'jealous', 'protective', 'navigator', 'cook', 'always_inherited', ...Object.keys(FIGHT_POWERS)],
   part: ['slot', 'effect', 'bonus', 'risk', 'price', 'escape_pod'],
   place: ['type', 'actions', 'names'],
   enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable', 'defeat', 'interact', 'distance', 'talk'],
@@ -68,9 +70,9 @@ export function parseSheet(text, file, kind) {
     const v = m[2].trim();
     const num = () => { const n = Number(v); if (Number.isNaN(n)) err(l.number, `${m[1]} must be a number`); return n; };
     const whole = () => { if (/^[1-9]\d*$/.test(v)) return Number(v); err(l.number, `${m[1]} must be a whole number, 1 or more`); return 1; };
-    if (kind === 'trait' && FOOT_POWERS[k]) {
-      const value = k === 'discord' && yes(v) ? 1 : Number(v || NaN);
-      if (Number.isNaN(value)) err(l.number, `${m[1]} must be a number`); else (sheet.foot ??= {})[FOOT_POWERS[k]] = value;
+    if (kind === 'trait' && FIGHT_POWERS[k]) {
+      const value = ['discord', 'free_patch'].includes(k) && yes(v) ? 1 : Number(v || NaN);
+      if (Number.isNaN(value)) err(l.number, `${m[1]} must be a number`); else (sheet.fight ??= {})[FIGHT_POWERS[k]] = value;
       continue;
     }
     switch (`${kind}.${k}`) {

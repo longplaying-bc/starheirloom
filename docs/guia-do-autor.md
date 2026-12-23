@@ -392,7 +392,11 @@ Tudo o que um traço pode ter:
 | `anger: 2` | a pé: depois de levar um golpe, +2 em Attack até o fim da luta (Hothead) |
 | `patch up: 1` | a pé: ao socorrer, devolve 1 de vida a mais (Medic) |
 | `guard: 1` | a pé: ao proteger, anula 1 golpe a mais (Strategist) |
-| `command: 1` | a pé: cada outra pessoa no mesmo posto soma +1 (Natural Leader) |
+| `command: 1` | a pé e na nave: cada outra pessoa no mesmo posto soma +1 (Natural Leader) |
+| `quick shield: 1` | na nave: o primeiro escudo que ele levanta na luta vale +1 (Tinkerer) |
+| `free patch: yes` | na nave: o primeiro remendo de casco dele na luta não gasta peça (Obsessive) |
+| `head start: 1` | na nave: a primeira fuga dele que der certo abre 1 de distância a mais (Daredevil Pilot) |
+| `plot escape: 2` | na nave: +2 em Flee (Navigator) |
 | `attack mood: -1` | a pé: perde 1 de humor se atacar, uma vez por luta (Coward) |
 | `finish off: 1` | a pé: 1 de dano a mais em quem está com metade da vida ou menos (Ruthless) |
 | `discord: yes` | a pé: quando o Interact dele dá certo, um adversário bate em outro (Instigator) |
@@ -464,7 +468,7 @@ shield: 0                        ← escudo: gasta antes da vida e não volta
 intents: shoot, board, shoot     ← o que ele faz: começa pelo primeiro, depois sorteia
 reward: credits +80, spares +1   ← o que você ganha se vencer
 interact: 3                      ← dificuldade para conversar com ele (se não disser: 4)
-distance: 1                      ← distância para escapar: 1 = lento, 3 = rápido (se não disser: 1)
+distance: 1                      ← distância para escapar: 1 = lento, 3 ou mais = rápido (se não disser: 1)
 defeat: prison by thugs          ← se você perder: "prison by X" ou "death"
 
 A hired gun in a borrowed skiff.

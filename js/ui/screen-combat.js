@@ -3,7 +3,7 @@ import { el, button, art } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar } from './common.js';
 import { bar, turnReport, endScreen, postRow, personRow } from './fight-parts.js';
-import { POSTS, upgradeCombat, tidyPosts, postStatus, combatTurn, describeIntent, shipShieldMax } from '../rules/combat.js';
+import { POSTS, upgradeCombat, tidyPosts, postStatus, combatTurn, describeIntent, shipShieldMax, patchBlock, patchIsFree } from '../rules/combat.js';
 import { concludeFight } from '../rules/endings.js';
 import { talkBlock } from '../rules/parley.js';
 import { testers } from '../rules/events.js';
@@ -28,12 +28,12 @@ register('combat', (data) => {
     redraw();
   };
 
-  const repairChoice = () => el('span', { class: 'repair-choice' }, [['shield', 'raise the shield'], ['hull', 'patch the hull (1 spare)']].map(([k, label]) => {
+  const repairChoice = () => el('span', { class: 'repair-choice' }, [['shield', 'raise the shield'], ['hull', `patch the hull (${patchIsFree(st, c, combat, combat.posts.repair) ? 'free' : '1 spare'})`]].map(([k, label]) => {
     const g = status.repair[k];
     return button(label, g.open ? () => { combat.repair = k; redraw(); } : null, { 'aria-pressed': String(combat.repair === k && g.open), disabled: !g.open, title: g.reason });
   }));
   const row = (p) => postRow(st, c, p, status[p], combat.posts[p], { alone: true, extra: p === 'repair' ? repairChoice() : null,
-    block: p === 'interact' && combat.posts[p].length ? talkBlock(st, c, combat, combat.posts[p]) : null });
+    block: !combat.posts[p].length ? null : p === 'interact' ? talkBlock(st, c, combat, combat.posts[p]) : p === 'repair' ? patchBlock(st, c, combat, combat.posts[p]) : null });
   const person = (who) => personRow(st, c, who, combat.posts, status, assign, { note: who.wounded ? el('small', { class: 'error' }, ' wounded') : null });
   const go = () => {
     const { ending, ...res } = act((r, s, cc) => {

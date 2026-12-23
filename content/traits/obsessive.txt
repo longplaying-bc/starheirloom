@@ -5,5 +5,6 @@ clashes: Reckless
 when chosen: careful +2, risky -2
 inheritable: no
 recruits: yes
+free patch: yes
 
 Has labelled every bolt aboard. Twice.
