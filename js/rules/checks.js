@@ -4,14 +4,34 @@ import { ageOf } from '../core/time.js';
 import { activeSides } from './sides.js';
 import { hasPower as sheetsHave } from './trait-powers.js';
 import { callName } from './naming.js';
-function modifiersFor(state, content, { whoId, attribute, action, tags = [], help = [] }) {
-  const who = state.characters[whoId];
+
+const appliesTo = ({ attribute, action, tags = [] }) => (b) => b.attribute === attribute && (b.action === 'any' || b.action === action || tags.includes(b.action));
+
+// What a person brings on their own: traits, a child aboard, mood, wounds and age.
+function personalModifiers(state, content, args) {
+  const who = state.characters[args.whoId];
   const mods = [];
-  const applies = (b) => b.attribute === attribute && (b.action === 'any' || b.action === action || tags.includes(b.action));
+  const applies = appliesTo(args);
   for (const t of who.traits) {
     const sheet = content.traits[t];
     for (const b of sheet?.bonuses ?? []) if (applies(b)) mods.push({ source: `${callName(who)} (${sheet.name})`, value: b.value });
   }
+  // Protective Parent: a child of theirs aboard.
+  if (sheetsHave(who, content, 'protective') && Object.values(state.characters).some((c) => c.parents?.includes(who.id) && !c.died && c.whereabouts === 'ship'))
+    mods.push({ source: `${callName(who)} (child aboard)`, value: 1 });
+  if (who.mood <= 2) mods.push({ source: `${callName(who)} (low spirits)`, value: -1 });
+  if (who.mood >= 9) mods.push({ source: `${callName(who)} (high spirits)`, value: 1 });
+  if (who.wounded) mods.push({ source: `${callName(who)} (wounded)`, value: -2 });
+  if (state.date && ageOf(who, state.date) < 16) mods.push({ source: `${callName(who)} (young)`, value: -1 });
+  return mods;
+}
+
+// What the ship and the rest of the crew bring, whoever does it.
+function sharedModifiers(state, content, args) {
+  const { whoId, help = [] } = args;
+  const who = state.characters[whoId];
+  const mods = [];
+  const applies = appliesTo(args);
   // "ship bonus:" traits (Strategist) help everyone aboard, themselves included.
   if (who.whereabouts === 'ship') {
     for (const c of [state.characters[state.pilotId], ...state.crew.map((id) => state.characters[id])]) {
@@ -40,15 +60,10 @@ function modifiersFor(state, content, { whoId, attribute, action, tags = [], hel
     const tname = helper && content.traits[helper.traits.find((t) => h.traits.includes(t))]?.name;
     if (helper) mods.push({ source: helper.id === whoId ? `${callName(helper)} (${tname})` : `${callName(helper)} (${tname}) helps`, value: h.value });
   }
-  // Protective Parent: a child of theirs aboard.
-  if (sheetsHave(who, content, 'protective') && Object.values(state.characters).some((c) => c.parents?.includes(who.id) && !c.died && c.whereabouts === 'ship'))
-    mods.push({ source: `${callName(who)} (child aboard)`, value: 1 });
-  if (who.mood <= 2) mods.push({ source: `${callName(who)} (low spirits)`, value: -1 });
-  if (who.mood >= 9) mods.push({ source: `${callName(who)} (high spirits)`, value: 1 });
-  if (who.wounded) mods.push({ source: `${callName(who)} (wounded)`, value: -2 });
-  if (state.date && ageOf(who, state.date) < 16) mods.push({ source: `${callName(who)} (young)`, value: -1 });
   return mods;
 }
+
+const modifiersFor = (state, content, args) => [...personalModifiers(state, content, args), ...sharedModifiers(state, content, args)];
 
 const ROLLS = [-2, -1, 0, 1, 2];
 
@@ -71,4 +86,42 @@ export function rollCheck(random, state, content, args) {
   }
   const total = base + roll;
   return { success: total >= args.difficulty, total, roll, chance: predictChance(state, content, args), modifiers, rerolledBy, firstRoll };
+}
+
+// Combat posts: several people share one roll. Each adds their attribute and their own modifiers
+// (never less than 0); parts and the rest of the ship count once. A roll of +2 always succeeds,
+// and every EXTRA_STEP points above the difficulty make the result 1 stronger.
+export const EXTRA_STEP = 3;
+const share = (list) => list.length / ROLLS.length;
+
+function judge(sum, difficulty, roll) {
+  const total = sum + roll;
+  return { success: total >= difficulty || roll === 2, total, extra: Math.max(0, Math.floor((total - difficulty) / EXTRA_STEP)) };
+}
+
+export function predictPost(state, content, { ids, attribute, difficulty, action }) {
+  const people = ids.map((id) => {
+    const modifiers = personalModifiers(state, content, { whoId: id, attribute, action });
+    return { id, modifiers, value: Math.max(0, state.characters[id].attributes[attribute] + modifiers.reduce((s, m) => s + m.value, 0)) };
+  }).sort((a, b) => b.value - a.value);
+  const modifiers = ids.length ? sharedModifiers(state, content, { whoId: ids[0], attribute, action }) : [];
+  const sum = [...people, ...modifiers].reduce((s, x) => s + x.value, 0);
+  const outcomes = ROLLS.map((roll) => judge(sum, difficulty, roll));
+  return { people, modifiers, sum, chance: share(outcomes.filter((o) => o.success)), extraChance: share(outcomes.filter((o) => o.extra > 0)) };
+}
+
+export function rollPost(random, state, content, args) {
+  const post = predictPost(state, content, args);
+  let roll = random.int(-2, 2), rerolledBy = null, firstRoll = null;
+  const year = state.date?.year ?? 0;
+  if (!judge(post.sum, args.difficulty, roll).success) {
+    // One lucky person on the post may turn its failed roll into a second try (once a year each).
+    const who = post.people.map((p) => state.characters[p.id]).find((c) => c.rerolledYear !== year && c.traits.some((t) => content.traits[t]?.reroll));
+    if (who) {
+      who.rerolledYear = year; firstRoll = roll;
+      rerolledBy = `${callName(who)} (${content.traits[who.traits.find((t) => content.traits[t]?.reroll)].name})`;
+      roll = random.int(-2, 2);
+    }
+  }
+  return { ...post, ...judge(post.sum, args.difficulty, roll), roll, rerolledBy, firstRoll };
 }
