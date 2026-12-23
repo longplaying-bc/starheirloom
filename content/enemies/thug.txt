@@ -1,7 +1,7 @@
 # Thug
 hull: 5
 damage: 1
-intents: shoot, board, shoot
+intents: shoot, charge, shoot
 reward: credits +80
 interact: 3
 distance: 1

@@ -320,6 +320,7 @@ anger: 2                         ← fights on foot: +2 on attack after being hi
 patch up: 1                      ← on foot: heals 1 more when patching up
 guard: 1                         ← on foot: stops 1 more blow when guarding
 command: 1                       ← any fight: +1 to each other person on the same post
+first shot: 1                    ← in a ship: the first shot they land does 1 more damage
 quick shield: 1                  ← in a ship: the first shield they raise is 1 stronger
 free patch: yes                  ← in a ship: the first hull they patch costs no spare
 head start: 1                    ← in a ship: their first escape that works opens 1 more distance
@@ -370,8 +371,8 @@ Example: `content/events/travel/the-voice-in-the-vents.txt`.
 hull: 5
 damage: 1
 shield: 0                       ← a bar: used up before the hull, doesn't come back
-intents: shoot, board, shoot    ← starts with the first, then at random: shoot, charge (next shot
-                                   doubles), repair (+2), board (wounds someone, ignores the shield)
+intents: shoot, charge, shoot   ← starts with the first, then at random: shoot, charge (next shot
+                                   doubles), repair (+2)
 reward: credits +80, spares +1  ← effects, comma separated
 interact: 3                     ← Charm difficulty to get through to them (default 4)
 distance: 1                     ← distance to open to escape: 1 slow, 3 fast (default 1)

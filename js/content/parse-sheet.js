@@ -10,7 +10,7 @@ export const ACTIONS = ['shoot', 'repair', 'flee', 'interact', 'attack', 'help',
 const actionOf = (word) => (key(word) === 'negotiate' ? 'interact' : key(word)); // its old name
 export const SLOTS = ['weapon', 'engine', 'shield', 'utility'];
 export const PLACE_ACTIONS = ['trade', 'repair', 'recruit', 'rest', 'explore'];
-export const INTENTS = ['shoot', 'charge', 'repair', 'board'];
+export const INTENTS = ['shoot', 'charge', 'repair'];
 export const MOVES = ['hit', 'wind_up', 'recover']; // on foot
 export const MUTINEERS = 'mutineers'; // foes who are the player's own crew, so their file names nobody
 const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
@@ -18,7 +18,7 @@ const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
 // What a trait can do in a fight (rules/fight-traits.js): the line's name and the key it is kept under.
 // The second line is for ships, the first for people on foot (`command` works in both).
 const FIGHT_POWERS = { anger: 'anger', patch_up: 'patchUp', guard: 'guard', command: 'command', attack_mood: 'attackMood', finish_off: 'finishOff', discord: 'discord', life: 'life', loot: 'loot', truce_mood: 'truceMood',
-  quick_shield: 'quickShield', free_patch: 'freePatch', head_start: 'headStart', plot_escape: 'plotEscape' };
+  first_shot: 'firstShot', quick_shield: 'quickShield', free_patch: 'freePatch', head_start: 'headStart', plot_escape: 'plotEscape' };
 
 const KEYS = {
   trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator', 'romance', 'jealous', 'protective', 'navigator', 'cook', 'always_inherited', ...Object.keys(FIGHT_POWERS)],

@@ -99,6 +99,7 @@ export function traitItem(content, id) {
     t.fight?.discord ? 'getting through to foes makes one hit another' : null,
     t.fight?.life ? `${sign(t.fight.life)} life in fights on foot` : null,
     t.fight?.loot ? `finds ${t.fight.loot} credits after winning a fight on foot` : null,
+    t.fight?.firstShot ? `the first shot they land in a ship fight does ${t.fight.firstShot} more damage` : null,
     t.fight?.quickShield ? `the first shield they raise in a ship fight is ${t.fight.quickShield} stronger` : null,
     t.fight?.freePatch ? 'the first hull they patch in a ship fight costs no spare' : null,
     t.fight?.headStart ? `their first escape that works opens ${t.fight.headStart} more distance, in a ship` : null,

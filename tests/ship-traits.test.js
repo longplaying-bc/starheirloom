@@ -1,7 +1,7 @@
 // What traits do in a ship fight, beyond their bonuses.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startCombat, combatTurn, postStatus, tidyPosts } from '../js/rules/combat.js';
+import { startCombat, upgradeCombat, combatTurn, postStatus, tidyPosts } from '../js/rules/combat.js';
 import { startFight, footTurn } from '../js/rules/foot.js';
 import { parseSheet } from '../js/content/parse-sheet.js';
 import { loadGame } from '../tools/simulate-combat.js';
@@ -62,4 +62,16 @@ test('Navigator: +2 to flee in a ship, not on foot', () => {
 });
 test('Natural Leader: +1 to everyone else on the same post, in a ship too', () => {
   const s = scene(['natural_leader']); assert.equal(s.go({ shoot: [s.cap, s.mate] }).results[0].check.sum, 7); assert.equal(s.go({ shoot: [s.mate] }).results[0].check.sum, 3);
+});
+test('Gunner: the first shot that hits does 1 more damage, once a fight', () => {
+  const s = scene(['gunner']); const shoot = (who, o) => { const h = s.c.hull; const r = s.go({ shoot: [who] }, o); return [h - s.c.hull, r.results[0].lines[0]]; };
+  const plain = shoot(s.cap)[0];
+  s.st.characters[s.mate].attributes.toughness = 0; assert.equal(shoot(s.mate, { roll: -2 })[0], 0, 'a miss does not use it up'); s.st.characters[s.mate].attributes.toughness = 3;
+  const [hit, line] = shoot(s.mate); assert.equal(hit, plain + 1); assert.match(line, /Gunner/); assert.equal(shoot(s.mate)[0], plain);
+});
+test('enemies no longer board: a saved fight about to be boarded gets a shot instead', () => {
+  assert.match(parseSheet('# E\nintents: shoot, board\n', 'enemies/e.txt', 'enemy').errors[0].message, /unknown intent: board/);
+  assert.ok(Object.values(game.enemies).every((e) => !e.intents.includes('board')));
+  const s = scene(); s.c.intent = { type: 'board', value: 1 }; upgradeCombat(s.c, s.st, content);
+  assert.deepEqual(s.c.intent, { type: 'shoot', value: 0 });
 });

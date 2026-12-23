@@ -2,5 +2,6 @@
 bonus: toughness +1 on shoot
 inheritable: no
 recruits: yes
+first shot: 1
 
 Talks to the cannons. The cannons seem to listen.

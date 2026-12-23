@@ -393,6 +393,7 @@ Tudo o que um traço pode ter:
 | `patch up: 1` | a pé: ao socorrer, devolve 1 de vida a mais (Medic) |
 | `guard: 1` | a pé: ao proteger, anula 1 golpe a mais (Strategist) |
 | `command: 1` | a pé e na nave: cada outra pessoa no mesmo posto soma +1 (Natural Leader) |
+| `first shot: 1` | na nave: o primeiro tiro dele que acertar na luta tira 1 a mais (Gunner) |
 | `quick shield: 1` | na nave: o primeiro escudo que ele levanta na luta vale +1 (Tinkerer) |
 | `free patch: yes` | na nave: o primeiro remendo de casco dele na luta não gasta peça (Obsessive) |
 | `head start: 1` | na nave: a primeira fuga dele que der certo abre 1 de distância a mais (Daredevil Pilot) |
@@ -465,7 +466,7 @@ A cada turno, o inimigo anuncia o que vai fazer, e o jogador divide a tripulaç�
 hull: 5                          ← vida
 damage: 1                        ← dano por tiro
 shield: 0                        ← escudo: gasta antes da vida e não volta
-intents: shoot, board, shoot     ← o que ele faz: começa pelo primeiro, depois sorteia
+intents: shoot, charge, shoot    ← o que ele faz: começa pelo primeiro, depois sorteia
 reward: credits +80, spares +1   ← o que você ganha se vencer
 interact: 3                      ← dificuldade para conversar com ele (se não disser: 4)
 distance: 1                      ← distância para escapar: 1 = lento, 3 ou mais = rápido (se não disser: 1)
@@ -500,8 +501,7 @@ talk: "Talk fast."
 **O que o inimigo pode fazer em cada turno:**
 - `shoot`: atira;
 - `charge`: carrega, e o próximo tiro dobra, mesmo que ele faça outra coisa antes;
-- `repair`: se conserta (+2);
-- `board`: aborda a nave e fere alguém (o escudo não protege).
+- `repair`: se conserta (+2).
 
 ### 5.3 As interações
 

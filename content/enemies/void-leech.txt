@@ -1,7 +1,7 @@
 # Void Leech
 hull: 7
 damage: 2
-intents: board, shoot, shoot
+intents: shoot, charge, shoot
 reward: supplies +3
 interact: 4
 distance: 1

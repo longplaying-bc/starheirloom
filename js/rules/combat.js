@@ -20,7 +20,7 @@ const plus = (n) => `(+${n})`;
 
 function intentOf(enemy, combat, type) {
   const damage = Math.max(0, enemy.damage + combat.damageBonus);
-  const value = type === 'shoot' ? damage * (combat.charged ? 2 : 1) : type === 'repair' ? 2 : type === 'board' ? 1 : 0;
+  const value = type === 'shoot' ? damage * (combat.charged ? 2 : 1) : type === 'repair' ? 2 : 0;
   return { type, value };
 }
 
@@ -34,7 +34,6 @@ export function describeIntent(intent) {
     case 'shoot': return `will fire for ${intent.value} damage`;
     case 'charge': return 'is charging its weapons (next shot doubles)';
     case 'repair': return `will patch its hull (+${intent.value})`;
-    case 'board': return 'will try to board and hurt someone';
     default: return 'is waiting';
   }
 }
@@ -60,6 +59,7 @@ export function upgradeCombat(combat, state, content) {
   combat.used ??= [];
   combat.parley ??= null;
   combat.loseTurn ??= false;
+  if (combat.intent?.type === 'board') combat.intent = intentOf(content.enemies[combat.enemyId], combat, 'shoot'); // enemies used to board
   return combat;
 }
 
@@ -138,14 +138,16 @@ export function finishVictory(random, state, content, combat) {
 }
 
 const DO = {
-  shoot(random, state, content, combat, check, who) {
+  shoot(random, state, content, combat, check, who, ids) {
     const enemy = content.enemies[combat.enemyId];
     if (!check.success) return [`${who} missed.`];
-    const damage = shipStats(state.ship, content).damage + check.extra;
+    const first = whoStillHas(state, content, combat, ids, 'firstShot');
+    if (first) spend(combat, 'firstShot');
+    const damage = shipStats(state.ship, content).damage + check.extra + (first?.value ?? 0);
     const hit = throughShield(combat, 'shield', damage);
     combat.hull = Math.max(0, combat.hull - hit);
     if (!hit) return [`${who} hit the ${enemy.name}, but its shield took it all.`];
-    return [`${who} hit the ${enemy.name} for ${hit}${hit < damage ? ` (its shield took ${damage - hit})` : ''}.`];
+    return [`${who} hit the ${enemy.name} for ${hit}${hit < damage ? ` (its shield took ${damage - hit})` : ''}${first ? `, with ${first.label} on the trigger` : ''}.`];
   },
   repair(random, state, content, combat, check, who, ids) {
     const hull = combat.repair === 'hull';
@@ -240,9 +242,6 @@ export function enemyTurn(random, state, content, combat) {
     combat.charged = true; lines.push(`The ${enemy.name} charges its weapons.`);
   } else if (intent.type === 'repair') {
     combat.hull = Math.min(combat.hullMax, combat.hull + intent.value); lines.push(`The ${enemy.name} patches itself up.`);
-  } else if (intent.type === 'board') {
-    const who = woundSomeone(random, state);
-    if (who) lines.push(`Boarders! ${who} is wounded before they're pushed out.`);
   }
   combat.loseTurn = false;
   combat.turn += 1;

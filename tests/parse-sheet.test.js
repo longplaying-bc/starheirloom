@@ -67,7 +67,7 @@ test('a trait bonus with science suggests tech', () => {
 const THUG = `# Thug
 hull: 4
 damage: 1
-intents: shoot, board, shoot
+intents: shoot, charge, shoot
 reward: credits +80
 interact: 3
 distance: 1
