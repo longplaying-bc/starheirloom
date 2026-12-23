@@ -36,7 +36,7 @@ Hoje toda briga entre pessoas se resolve num dado só, e o evento não sabe como
 ## 4. Quem luta
 
 - **O evento decide [autor]:** `with {crew}`, `with {crew} and {pilot}`, `with {target}`. Sem `with`, entram o capitão e todos os adultos a bordo **[aceito]**.
-- Num motim, "todos" são o capitão e os leais. Quem não pode fazer testes hoje (crianças, gente fora da nave, capitão preso) também não luta **[Claude]**.
+- Num motim, "todos" são o capitão e os leais; na prisão, só o capitão e o {crew} da opção. É a mesma regra dos testes de hoje, que deixa de fora as crianças (menos um capitão criança) **[Claude]**.
 - Se ninguém do `with` puder lutar, entram todos os que podem **[Claude]**.
 - Bônus de peças da nave não contam a pé **[Claude]**.
 
