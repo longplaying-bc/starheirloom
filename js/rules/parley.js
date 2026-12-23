@@ -1,5 +1,10 @@
 // What you can do once you get through to an enemy: the options written in its file.
+import { COMBAT_EFFECTS } from '../content/effects.js';
+import { alive } from '../content/conditions.js';
 import { aboard } from './characters.js';
+import { predictPost } from './checks.js';
+import { chooseOption, fillText, previewOption, visibleOptions } from './events.js';
+import { enemyTurn, finishVictory, refreshIntent, shipShieldMax } from './combat.js';
 
 // Enemies nobody wrote options for: some can still be talked into a truce.
 const TRUCE = { text: 'Negotiate a truce', line: 1, showIf: [], tags: [], help: [], test: null, effects: [{ type: 'endFight' }], success: { text: 'An understanding is reached. They leave.', effects: [] }, failure: null };
@@ -11,6 +16,74 @@ export function interactionsOf(state, content, combat) {
   return { id: combat.enemyId, title: enemy.name, text: '', options };
 }
 
+// Why this option can't be paid for right now, or null.
+function shortOf(state, option) {
+  const bill = {};
+  for (const e of [...option.effects, ...(option.random ? [] : option.success?.effects ?? [])]) {
+    if (e.type === 'resource' && e.resource !== 'hull') bill[e.resource] = (bill[e.resource] ?? 0) - e.delta;
+  }
+  const short = Object.entries(bill).find(([r, cost]) => cost > 0 && cost > state.resources[r]);
+  return short ? `You don't have ${short[1]} ${short[0]}.` : null;
+}
+
+// What the people on Interact can do now. {crew} is the best talker among them who fits the
+// option's if: lines; people on other posts don't count.
 export function parleyOptions(state, content, combat, ids) {
-  return interactionsOf(state, content, combat).options.map((o, index) => ({ index, text: o.text })).filter((o) => !combat.used.includes(o.index));
+  const event = interactionsOf(state, content, combat);
+  if (!event.options.length || !ids.length) return [];
+  const talkers = predictPost(state, content, { ids, attribute: 'charm', difficulty: 0, action: 'interact' }).people.map((p) => p.id);
+  const visible = talkers.map((crew) => ({ crew, can: visibleOptions(event, state, { crew }, content) }));
+  return event.options.flatMap((option, index) => {
+    const who = combat.used.includes(index) ? null : visible.find((v) => v.can.includes(index));
+    if (!who) return [];
+    const { costs, likes, dislikes } = previewOption(state, content, event, { crew: who.crew }, index);
+    const reason = shortOf(state, option);
+    return [{ index, crew: who.crew, text: fillText(option.text, state, { crew: who.crew }), costs, likes, dislikes,
+      surprise: Boolean(option.random) || option.effects.some((e) => e.type === 'chance'), open: !reason, reason }];
+  });
+}
+
+const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
+
+// Applies the effects that only exist in a fight; undefined for all the others.
+function combatEffect(random, state, content, combat, outcome, e) {
+  if (e.type === 'chance' && COMBAT_EFFECTS.has(e.effect.type)) return random.chance(e.percent / 100) ? combatEffect(random, state, content, combat, outcome, e.effect) : '';
+  const name = content.enemies[combat.enemyId].name;
+  switch (e.type) {
+    case 'endFight': outcome.over = true; return '';
+    case 'enemyLosesTurn': combat.loseTurn = true; return '';
+    case 'enemyStat':
+      if (e.field === 'damage') { combat.damageBonus += e.delta; refreshIntent(content, combat); }
+      else combat[e.field] = Math.max(0, Math.min(e.field === 'hull' ? combat.hullMax : Infinity, combat[e.field] + e.delta));
+      return `${name}: ${e.field} ${signed(e.delta)}`;
+    case 'shipShield':
+      if (!state.ship) return '';
+      combat.shipShield = Math.max(0, Math.min(shipShieldMax(state, content), combat.shipShield + e.delta));
+      return `Shield ${signed(e.delta)}`;
+    default: return undefined;
+  }
+}
+
+// Picks an interaction (or null: back to the fight). If the fight isn't over, the enemy acts.
+export function chooseParley(random, state, content, combat, index) {
+  const none = { text: '', applied: [], next: null, bindings: {} };
+  const outcome = { over: false };
+  const wasCaptive = Boolean(state.captivity);
+  let told = none;
+  if (index !== null) {
+    const option = parleyOptions(state, content, combat, combat.parley?.ids ?? []).find((o) => o.index === index);
+    if (!option?.open) throw new Error(option?.reason ?? "That can't be done now.");
+    combat.used.push(index);
+    told = chooseOption(random, state, content, { event: interactionsOf(state, content, combat), bindings: { crew: option.crew } }, index, null,
+      (e) => combatEffect(random, state, content, combat, outcome, e));
+  }
+  combat.parley = null;
+  const { text, next, bindings } = told;
+  const applied = told.applied.filter(Boolean);
+  const done = (end, lines = []) => { combat.log.push(...[text, ...applied, ...lines].filter(Boolean)); return { text, applied, lines, end, next, bindings }; };
+  if (!state.ship || !alive(state.characters[state.pilotId]) || (state.captivity && !wasCaptive)) return done('over');
+  if (combat.hull <= 0) return done('victory', finishVictory(random, state, content, combat));
+  if (outcome.over || next) return done('deal');
+  const reply = enemyTurn(random, state, content, combat);
+  return done(reply.end, reply.lines);
 }

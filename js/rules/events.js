@@ -299,6 +299,10 @@ export function previewOption(state, content, event, given, index) {
       case 'wound': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} is wounded`); break; }
       case 'leave': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} leaves`); break; }
       case 'die': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} dies`); break; }
+      case 'endFight': costs.push('the fight ends'); break;
+      case 'enemyLosesTurn': costs.push('they lose this turn'); break;
+      case 'enemyStat': costs.push(`enemy ${e.field} ${signed(e.delta)}`); break;
+      case 'shipShield': costs.push(`shield ${signed(e.delta)}`); break;
       case 'recruit': costs.push('someone joins the crew'); break;
       case 'stat': if (e.field === 'mood') feel(state.characters[whoId(e.who)], e.delta); break;
       case 'everyoneMood': for (const c of aboard(state)) if (!e.adults || ageOf(c, state.date) >= 16) feel(c, e.delta); break;
@@ -495,7 +499,8 @@ function traitReactions(state, content, event, bindings, index) {
   return lines;
 }
 
-export function chooseOption(random, state, content, { event, bindings: given }, index, whoId = null) {
+// `onEffect` gets each effect first: it returns a line (or '') when it took care of it (see parley.js).
+export function chooseOption(random, state, content, { event, bindings: given }, index, whoId = null, onEffect = null) {
   const option = event.options[index];
   let bindings = optionBindings(event, state, given, content, index);
   if (option.test && whoId && option.text.includes('{crew}') && whoId !== bindings.crew
@@ -506,7 +511,7 @@ export function chooseOption(random, state, content, { event, bindings: given },
     for (const e of effects) {
       if (e.type === 'goCombat') { next = { type: 'combat', id: e.id }; continue; }
       if (e.type === 'goEvent') { next = { type: 'event', id: e.id }; continue; }
-      const line = applyEffect(random, state, content, e, b, event.title);
+      const line = onEffect?.(e) ?? applyEffect(random, state, content, e, b, event.title);
       if (line) applied.push(line);
     }
   };

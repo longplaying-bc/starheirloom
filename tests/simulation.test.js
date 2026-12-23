@@ -9,6 +9,7 @@ import { createRandom } from '../js/core/random.js';
 import { newDynasty } from '../js/rules/world.js';
 import { visibleOptions, chooseOption, startEvent, pickEvent, testers } from '../js/rules/events.js';
 import { startCombat, combatTurn, postStatus, POSTS } from '../js/rules/combat.js';
+import { parleyOptions, chooseParley } from '../js/rules/parley.js';
 import { destinations, travel, placeActions, doAction, inTrouble, defaultRescue } from '../js/rules/travel.js';
 import { lifeOver, possibleHeirs, passInheritance, endDynasty } from '../js/rules/inheritance.js';
 import { aboard } from '../js/rules/characters.js';
@@ -35,8 +36,13 @@ function fight(r, st, enemyId) {
     for (const who of testers(st, content)) posts[r.pick(POSTS.filter((p) => status[p].open))].push(who.id);
     const repair = ['shield', 'hull'].filter((k) => status.repair[k].open);
     const res = combatTurn(r, st, content, c, { posts, repair: repair.length ? r.pick(repair) : 'shield' });
-    if (res.parley) c.parley = null;
     if (res.end) return res.end;
+    if (res.parley) {
+      const open = parleyOptions(st, content, c, c.parley.ids).filter((o) => o.open).map((o) => o.index);
+      const said = chooseParley(r, st, content, c, r.pick([...open, null]));
+      if (said.next) playEvent(r, st, startEvent(r, st, content, said.next.id, said.bindings), 1);
+      if (said.end) return said.end;
+    }
   }
   return null;
 }
