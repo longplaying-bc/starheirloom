@@ -102,9 +102,9 @@ export function pickEvent(random, state, content, context, initial = {}, accept 
 // Starts a specific event (used by "→ event: x"), or null if it can't happen now.
 export function startEvent(random, state, content, id, bindings = {}) {
   const event = content.events[id];
-  if (!event) return null;
+  if (!event) { settleMutiny(state); return null; }
   const b = bindPeople(random, state, content, event, bindings);
-  if (!b) return null;
+  if (!b) { settleMutiny(state); return null; } // a mutiny that waited for this event ends here
   state.eventsSeen[id] = (state.eventsSeen[id] ?? 0) + 1;
   return { event, bindings: b };
 }
@@ -211,9 +211,10 @@ export function testers(state, content, namedId = null) {
 }
 
 // Who takes part in a fight on foot: the roles the event names ("crew", "target", "pilot"), as far
-// as they can fight; without any, everyone who can.
-export function whoFights(state, content, roles, bindings) {
-  const able = testers(state, content, bindings.crew);
+// as they can fight; without any, everyone who can. Never one of the mutineers they fight.
+export function whoFights(state, content, enemyId, roles, bindings) {
+  const against = enemyId === 'mutineers' && state.mutiny ? activeSides(state).mutineers : [];
+  const able = testers(state, content, bindings.crew).filter((c) => !against.includes(c.id));
   const named = roles?.map((r) => (r === 'pilot' ? state.pilotId : bindings[r]));
   const chosen = able.filter((c) => named?.includes(c.id));
   return chosen.length ? chosen : able;
@@ -309,7 +310,7 @@ export function previewOption(state, content, event, given, index) {
       case 'wound': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} is wounded`); break; }
       case 'leave': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} leaves`); break; }
       case 'die': { const n = nameOf(whoId(e.who)); if (n) costs.push(`${n} dies`); break; }
-      case 'goFight': costs.push(`a fight: ${namesList(whoFights(state, content, e.with, b).map(callName))}`); break;
+      case 'goFight': costs.push(`a fight: ${namesList(whoFights(state, content, e.id, e.with, b).map(callName))}`); break;
       case 'endFight': costs.push('the fight ends'); break;
       case 'enemyLosesTurn': costs.push('they lose this turn'); break;
       case 'enemyStat': costs.push(`enemy ${e.field} ${signed(e.delta)}`); break;

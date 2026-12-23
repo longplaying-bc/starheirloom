@@ -106,6 +106,7 @@ export function parseEffect(phrase, { combat = false } = {}) {
     const percent = Number(chance[1]);
     if (percent < 1 || percent > 99) return { error: `"${percent}% chance": use a number from 1 to 99` };
     const effect = parseEffect(chance[2], { combat });
+    if (['goFight', 'goCombat', 'goEvent'].includes(effect.type)) return { error: `"${chance[2]}" can't be left to a % chance: write two random: outcomes, one of them with it` };
     return effect.error ? effect : { type: 'chance', percent, effect };
   }
   for (const [re, build] of combatRules) {

@@ -97,6 +97,9 @@ function checkFights(parsedEvents, warnings) {
     if (fights.some((e) => e.id === MUTINEERS) && !event.place.some((p) => ['mutiny', 'retake'].includes(p))) {
       warnings.push({ file: path, line: o.line, message: 'there are only mutineers to fight in mutiny or retake events (place: mutiny or retake)' });
     }
+    if (fights.some((e) => e.id === MUTINEERS && e.with?.includes('crew'))) {
+      warnings.push({ file: path, line: o.line, message: 'here {crew} leads the mutiny, so they fight against the captain: use "with {target} and {pilot}", or no "with" for everyone loyal' });
+    }
   }
 }
 

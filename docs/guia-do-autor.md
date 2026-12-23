@@ -266,7 +266,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `{crew} mood +2` | humor |
 | `{pilot} charm +1` | habilidade (piloting, toughness, tech, charm) |
 | `{crew} gains trait "Battle Scar"` / `{crew} loses trait "Resentful"` | |
-| `10% chance: {pilot} gains trait "Ruthless"` | o efeito depois dos dois-pontos só acontece nessa porcentagem das vezes (1 a 99); serve para qualquer efeito e fica em segredo na prévia |
+| `10% chance: {pilot} gains trait "Ruthless"` | o efeito depois dos dois-pontos só acontece nessa porcentagem das vezes (1 a 99); serve para qualquer efeito, menos `→ fight:`, `→ combat:` e `→ event:` (para esses, use duas saídas `random:`), e fica em segredo na prévia |
 | `{crew} gains trait "Ace" or "Famous"` | um dos traços, sorteado entre os que a pessoa ainda não tem |
 | `{crew} gets a nickname: "Champ", "Comet", "Flash"` | um desses apelidos, sorteado, **só se a pessoa ainda não tiver apelido** |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | dá ou tira um apelido; daí em diante o jogo chama a pessoa pelo apelido |
@@ -618,7 +618,7 @@ place: station
 - Cada opção com finais tem uma luta só.
 - **Os finais também valem para `→ combat:`**, e se somam ao que o inimigo já faz.
 
-**Motim:** `→ fight: mutineers`, em eventos `place: mutiny` ou `retake`, põe na luta os seus próprios tripulantes: o líder e até dois outros, com 2 de dano (3 se tiverem Toughness 4 ou mais). As interações deles ficam em `content/foes/mutineers.txt`. Diga nos finais o que acontece com eles (`mutineers leave`, `forgive mutineers`, `{pilot} imprisoned by mutineers`).
+**Motim:** `→ fight: mutineers`, em eventos `place: mutiny` ou `retake`, põe na luta os seus próprios tripulantes: o líder e até dois outros, com 2 de dano (3 se tiverem Toughness 4 ou mais). Ali `{crew}` é o líder do motim: para dar um aliado ao capitão, use `with {target} and {pilot}`, ou nada, para todos os leais lutarem. As interações deles ficam em `content/foes/mutineers.txt`. Diga nos finais o que acontece com eles (`mutineers leave`, `forgive mutineers`, `{pilot} imprisoned by mutineers`).
 
 Adversários de hoje: Drunk Miner, Debt Collector, The Rival, Old Mutineer, Mutineers.
 

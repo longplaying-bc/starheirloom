@@ -252,7 +252,7 @@ interactions, so the option never shows up for them at all.
 | `fuel +1 to 3` | a rolled amount, from the first number to the second (`hull -2 to -1` works too) |
 | `{crew} mood +2` | also an attribute (`{pilot} charm +1`) |
 | `{crew} gains trait "Resentful"` / `{crew} loses trait "Resentful"` | |
-| `10% chance: {pilot} gains trait "Ruthless"` | any effect, but only that often (1–99%); not shown in the option preview |
+| `10% chance: {pilot} gains trait "Ruthless"` | any effect except → fight, → combat and → event (use two `random:` for those), but only that often (1–99%); not shown in the option preview |
 | `{crew} gains trait "Ace" or "Famous"` | one of them, at random, among those they lack |
 | `{crew} gets a nickname: "Champ", "Comet"` | one of them, at random, only if they have no nickname yet |
 | `{crew} nicknamed "Sparks"` / `{crew} loses nickname` | gives or drops a nickname; from then on `{crew}` and every message use it |
@@ -446,7 +446,8 @@ talk: "You want to say something? Say it."
 - Someone who drops to 0 is out and wounded, never dead. Don't write `{crew} wounded` in `defeat:`.
 - No reward line: write it in the event's `victory:`.
 - `→ fight: mutineers` (only in mutiny and retake events) fights the crew who rebelled; their options are
-  in `content/foes/mutineers.txt`, which has no `person:` lines.
+  in `content/foes/mutineers.txt`, which has no `person:` lines. There {crew} is the leader of the mutiny:
+  write `with {target} and {pilot}`, or no `with` for everyone loyal.
 
 **Endings** go in the event, on the option that starts the fight (also from `failure:`):
 ```

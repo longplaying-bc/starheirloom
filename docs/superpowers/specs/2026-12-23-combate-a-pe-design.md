@@ -117,7 +117,7 @@ talk: "You want to say something? Say it."
 ```
 * Go for the pistol
   tags: violent, risky
-  - → fight: mutineers, with {crew} and {pilot}
+  - → fight: mutineers, with {target} and {pilot}
   victory: When the smoke clears, they are the ones on the floor.
     - mutineers leave
   defeat: The flare doesn't miss.

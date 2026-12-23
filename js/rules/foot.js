@@ -36,7 +36,7 @@ export function startFight(random, state, content, { id, with: roles, bindings =
   const enemy = enemyOf(content, { foot: true, enemyId: id });
   const { foes, outside } = foesOf(state, content, { ...enemy, id }, bindings);
   if (!foes.length) return null;
-  const fighters = whoFights(state, content, roles, bindings).map((c) => ({ id: c.id, ...lifeOf(content, c) }));
+  const fighters = whoFights(state, content, id, roles, bindings).map((c) => ({ id: c.id, ...lifeOf(content, c) }));
   const combat = {
     foot: true, enemyId: id, name: enemy.name, fighters, outside, distance: 0, turn: 0, log: [],
     foes: foes.map((f) => ({ ...f, charged: false, move: null, intent: null })),
