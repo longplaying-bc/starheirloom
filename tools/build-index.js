@@ -4,7 +4,7 @@ import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const FOLDERS = ['events', 'traits', 'parts', 'places', 'enemies', 'names'];
+export const FOLDERS = ['events', 'traits', 'parts', 'places', 'enemies', 'foes', 'names'];
 
 function walk(dir) {
   let out = [];

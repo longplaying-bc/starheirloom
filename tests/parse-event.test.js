@@ -101,3 +101,46 @@ test('old attribute names are refused with the new name', () => {
   const { errors } = parseEvent('# T\n\nx\n\n* Hit him [test: Combat 3]\n  success: ok\n  failure: no\n', 't.txt');
   assert.match(errors[0].message, /unknown attribute "Combat" — use toughness/);
 });
+
+const inEvent = (option) => parseEvent(`# X\nplace: any\n\nT.\n\n${option}\n`, 'x.txt');
+const PISTOL = `* Go for the pistol
+  tags: violent, risky
+  - → fight: mutineers, with {crew} and {pilot}
+  victory: When the smoke clears, they are the ones on the floor.
+    - mutineers leave
+  defeat: The flare doesn't miss.
+    - {pilot} imprisoned by mutineers
+  escape: You make it back to the hold and bar the door.
+    - {pilot} imprisoned by mutineers
+  truce: Nobody fires. Nobody apologizes either.
+    - forgive mutineers`;
+test('a fight and its endings', () => {
+  const { event, errors } = inEvent(PISTOL);
+  assert.deepEqual(errors, []);
+  const o = event.options[0];
+  assert.deepEqual(o.effects, [{ type: 'goFight', id: 'mutineers', with: ['crew', 'pilot'] }]);
+  assert.deepEqual(Object.keys(o.endings), ['victory', 'defeat', 'escape', 'truce']);
+  assert.equal(o.endings.victory.text, 'When the smoke clears, they are the ones on the floor.');
+  assert.deepEqual(o.endings.victory.effects, [{ type: 'mutineersLeave' }]);
+  assert.equal(o.endings.truce.effects.length, 1);
+  assert.ok(event.refs.some((r) => r.kind === 'foe' && r.id === 'mutineers'));
+  assert.ok(event.refs.some((r) => r.kind === 'imprison' && r.line === 12));
+});
+test('endings work with ship fights, and a fight can come from failure:', () => {
+  const ship = inEvent('* Fight\n  - → combat: Thug\n  victory: She drops the spike.\n    - clue');
+  assert.deepEqual(ship.errors, []);
+  assert.equal(ship.event.options[0].endings.victory.effects.length, 1);
+  const lie = inEvent('* Lie  [test: Charm 4]\n  success: He leaves.\n  failure: He draws. → fight: Debt Collector, with {crew}\n  victory: He runs.\n  defeat: He takes it.\n    - credits -300');
+  assert.deepEqual(lie.errors, []);
+  assert.deepEqual(lie.event.options[0].failure, { text: 'He draws.', effects: [{ type: 'goFight', id: 'debt_collector', with: ['crew'] }] });
+  assert.deepEqual(lie.event.options[0].endings.defeat.effects, [{ type: 'resource', resource: 'credits', delta: -300 }]);
+});
+test('mistakes with endings', () => {
+  const first = (o) => inEvent(o).errors[0];
+  assert.match(first('* A\n  - credits +1\n  victory: Yay.').message, /needs a fight/);
+  assert.equal(first('* A\n  - credits +1\n  victory: Yay.').line, 8);
+  assert.match(first('* A\n  - → fight: X\n  - → combat: Y\n  victory: Yay.').message, /only one fight/);
+  assert.match(first('* A\n  - → fight: X\n  victory: Yay.\n    - → fight: Z').message, /can't start another fight/);
+  assert.match(first('* A\n  - → fight: X\n  victory: Yay.\n  - credits +1').message, /indent it/);
+  assert.equal(inEvent('* A\n  - credits +1').event.options[0].endings, undefined);
+});

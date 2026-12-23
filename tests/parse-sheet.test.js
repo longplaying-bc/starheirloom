@@ -147,3 +147,49 @@ test('interact and distance need a whole number of at least 1', () => {
     assert.equal(errors[0].line, 3);
   }
 });
+
+const HANDS = `# Dockhands
+person: Big Moe, life 6, damage 2
+person: Sal, life 3, damage 1
+moves: hit, wind up, hit
+interact: 3
+distance: 1
+
+Three shifts without sleep and one bottle between them.
+
+talk: "You want to say something? Say it."
+
+* Buy the bottle's replacement
+  result: Moe weighs the offer, then the bottle.
+  - credits -30
+  - end fight
+`;
+const foe = (text, file = 'foes/dockhands.txt') => parseSheet(text, file, 'foe');
+test('reads a foe', () => {
+  const { sheet, errors } = foe(HANDS);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(sheet.people, [{ name: 'Big Moe', life: 6, damage: 2 }, { name: 'Sal', life: 3, damage: 1 }]);
+  assert.deepEqual(sheet.moves, ['hit', 'wind_up', 'hit']);
+  assert.equal(sheet.interact, 3);
+  assert.equal(sheet.talk, '"You want to say something? Say it."');
+  assert.equal(sheet.options[0].effects.length, 2);
+  assert.equal(sheet.description, 'Three shifts without sleep and one bottle between them.');
+  assert.deepEqual(foe('# T\nperson: {leader}, life 5, damage 1\n').sheet.moves, ['hit']);
+});
+test("a foe's mistakes point at their line", () => {
+  const first = (t, f) => { const e = foe(t, f).errors[0]; return e && [e.line, e.message]; };
+  assert.match(first('# T\n\nA.\n')[1], /person:/);
+  assert.equal(first('# Mutineers\n\n* Talk\n  - end fight\n', 'foes/mutineers.txt'), undefined);
+  assert.equal(first('# Mutineers\nperson: A, life 3, damage 1\n', 'foes/mutineers.txt')[0], 2);
+  const four = '# T\n' + 'person: A, life 3, damage 1\n'.repeat(4);
+  assert.equal(first(four)[0], 5); assert.match(first(four)[1], /at most 3/);
+  assert.equal(first('# T\nperson: A, life 0, damage 1\n')[0], 2);
+  assert.match(first('# T\nperson: A\n')[1], /example: person:/);
+  assert.match(first('# T\nperson: A, life 3, damage 1\nmoves: hit, dance\n')[1], /hit, wind up, recover/);
+  assert.equal(first('# T\nperson: A, life 3, damage 1\n\n* Zap\n  - shield +1\n')[0], 5);
+  assert.match(first('# T\nperson: A, life 3, damage 1\n\n* Zap\n  - end fight\n  victory: Yay.\n')[1], /doesn't work/);
+});
+test('traits can help on foot', () => {
+  const { sheet } = parseSheet('# B\nbonus: toughness +1 on attack\nbonus: tech +1 on help\n', 'traits/b.txt', 'trait');
+  assert.deepEqual(sheet.bonuses.map((b) => b.action), ['attack', 'help']);
+});

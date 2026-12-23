@@ -6,11 +6,13 @@ import { parseOptions } from './parse-options.js';
 import { refsOf } from './parse-event.js';
 import { ATTRIBUTES, parseEffect, attributeError } from './effects.js';
 
-export const ACTIONS = ['shoot', 'repair', 'flee', 'interact', 'any'];
+export const ACTIONS = ['shoot', 'repair', 'flee', 'interact', 'attack', 'help', 'any'];
 const actionOf = (word) => (key(word) === 'negotiate' ? 'interact' : key(word)); // its old name
 export const SLOTS = ['weapon', 'engine', 'shield', 'utility'];
 export const PLACE_ACTIONS = ['trade', 'repair', 'recruit', 'rest', 'explore'];
 export const INTENTS = ['shoot', 'charge', 'repair', 'board'];
+export const MOVES = ['hit', 'wind_up', 'recover']; // on foot
+export const MUTINEERS = 'mutineers'; // foes who are the player's own crew, so their file names nobody
 const PART_FIELDS = ['damage', 'shield', 'engine', 'berths', 'cargo', 'hull'];
 
 const KEYS = {
@@ -18,6 +20,7 @@ const KEYS = {
   part: ['slot', 'effect', 'bonus', 'risk', 'price', 'escape_pod'],
   place: ['type', 'actions', 'names'],
   enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable', 'defeat', 'interact', 'distance', 'talk'],
+  foe: ['person', 'moves', 'negotiable', 'interact', 'distance', 'talk'],
 };
 const list = (v) => v.split(',').map((s) => s.trim()).filter(Boolean);
 const yes = (v) => /^(yes|true|sim)$/i.test(v.trim());
@@ -50,6 +53,7 @@ export function parseSheet(text, file, kind) {
     part: { slot: null, effects: [], bonuses: [], risk: null, price: 100, escapePod: false },
     place: { type: id, actions: [], names: [] },
     enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false, defeat: { type: 'death' }, interact: null, distance: 1, talk: '', options: [], refs: [] },
+    foe: { people: [], moves: ['hit'], negotiable: false, interact: null, distance: 1, talk: '', options: [], refs: [] },
   }[kind];
   const sheet = { id, name, description: '', ...structuredClone(defaults) };
 
@@ -139,10 +143,24 @@ export function parseSheet(text, file, kind) {
           const e = parseEffect(phrase); if (e.error) err(l.number, e.error); else sheet.reward.push(e);
         }
         break;
-      case 'enemy.interact': sheet.interact = whole(); break;
-      case 'enemy.distance': sheet.distance = whole(); break;
-      case 'enemy.talk': sheet.talk = v; break;
-      case 'enemy.negotiable': sheet.negotiable = yes(v); break;
+      case 'foe.person': {
+        const p = v.match(/^(.+?)\s*,\s*life\s+(\d+)\s*,\s*damage\s+(\d+)$/i);
+        if (id === MUTINEERS) err(l.number, "the mutineers are the captain's own crew: their file has no person: lines");
+        else if (!p || Number(p[2]) < 1) err(l.number, `didn't understand "${v}" (example: person: Big Moe, life 6, damage 2)`);
+        else if (sheet.people.length === 3) err(l.number, 'at most 3 people in a fight');
+        else sheet.people.push({ name: p[1], life: Number(p[2]), damage: Number(p[3]) });
+        break;
+      }
+      case 'foe.moves': {
+        const moves = list(v).map(key);
+        for (const t of moves) if (!MOVES.includes(t)) err(l.number, `unknown move: ${t.replace(/_/g, ' ')} (use ${MOVES.join(', ').replace(/_/g, ' ')})`);
+        if (moves.some((t) => MOVES.includes(t))) sheet.moves = moves.filter((t) => MOVES.includes(t));
+        break;
+      }
+      case 'foe.interact': case 'enemy.interact': sheet.interact = whole(); break;
+      case 'foe.distance': case 'enemy.distance': sheet.distance = whole(); break;
+      case 'foe.talk': case 'enemy.talk': sheet.talk = v; break;
+      case 'foe.negotiable': case 'enemy.negotiable': sheet.negotiable = yes(v); break;
       case 'enemy.defeat': {
         const d = v.match(/^prison\s+by\s+(.+)$/i);
         if (d) sheet.defeat = { type: 'prison', captor: key(d[1]) };
@@ -152,7 +170,7 @@ export function parseSheet(text, file, kind) {
       }
     }
   }
-  if (kind === 'enemy') {
+  if (kind === 'enemy' || kind === 'foe') {
     // After the description: what they say when you get through to them, and what you can do then.
     const first = lines.findIndex((l, n) => n >= i && l.indent === 0 && l.content.startsWith('*'));
     const end = first === -1 ? lines.length : first;
@@ -160,10 +178,11 @@ export function parseSheet(text, file, kind) {
     if (talk !== -1) { sheet.talk = lines[talk].content.replace(/^talk\s*:\s*/i, ''); lines.splice(talk, 1); }
     const start = first === -1 ? lines.length : talk === -1 ? first : first - 1;
     const ref = (obj, line) => { for (const r of refsOf(obj)) sheet.refs.push({ ...r, line }); };
-    sheet.options = parseOptions(lines, start, { err, ref, combat: true });
+    sheet.options = parseOptions(lines, start, { err, ref, combat: kind === 'foe' ? 'foot' : 'ship' });
     lines.length = start;
   }
   sheet.description = lines.slice(i).map((l) => l.content).join('\n').trim();
+  if (kind === 'foe' && id !== MUTINEERS && !sheet.people.length && !errors.length) err(1, 'who is it? Add a line like person: Big Moe, life 6, damage 2');
   if (kind === 'part' && !sheet.slot) err(lines[0]?.number ?? 1, 'a part needs a slot: line');
   return { sheet, errors };
 }

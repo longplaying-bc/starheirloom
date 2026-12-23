@@ -3,7 +3,10 @@ import { parseCondition } from './conditions.js';
 import { parseEffect, ATTRIBUTES, attributeError } from './effects.js';
 import { key } from '../core/key.js';
 
-const ARROW = /\s*(→|->)\s*(combat|event)\s*:\s*(.+)$/i;
+const ARROW = /\s*(→|->)\s*(combat|fight|event)\s*:\s*(.+)$/i;
+export const ENDINGS = ['victory', 'defeat', 'escape', 'truce']; // how a fight can end
+const isFight = (e) => e.type === 'goFight' || e.type === 'goCombat';
+export const fightsOf = (o) => [o.effects, o.success?.effects, o.failure?.effects, ...(o.random ?? []).map((b) => b.effects)].flatMap((l) => (l ?? []).filter(isFight));
 const usesTarget = (o) => JSON.stringify({ ...o, showIf: null }).match(/\{target[}:]|"(who|a|b)":"target"/);
 
 // With `combat`, these are an enemy's interactions: no tests, no success:/failure:/help:, but
@@ -16,7 +19,14 @@ export function parseOptions(lines, start, { err, ref, combat = false }) {
     const o = option;
     if (o.test && (!o.success || !o.failure)) err(o.line, "an option with a test needs both 'success:' and 'failure:'");
     else if (!o.test && !o.effects.length && !o.success && !o.failure && !o.random) err(o.line, `option "${o.text}" doesn't say what happens`);
-    delete o.resultIndent;
+    if (o.endings) {
+      const fights = fightsOf(o).length;
+      if (!fights) err(o.endingLine, 'an ending needs a fight in the same option (→ fight: or → combat:)');
+      if (fights > 1) err(o.line, 'an option with endings can have only one fight');
+      for (const b of Object.values(o.endings)) if (b.effects.some(isFight)) err(b.line, "an ending can't start another fight");
+      for (const b of Object.values(o.endings)) delete b.line;
+    }
+    delete o.resultIndent; delete o.endingLine;
     if (combat && usesTarget(o) && !o.showIf.some((c) => JSON.stringify(c).includes('"target"') || c.type === 'targetTrait')) err(o.line, "{target} needs an if: about them here, like \"if: target has trait Gunner\"");
     options.push(o);
   };
@@ -64,7 +74,17 @@ export function parseOptions(lines, start, { err, ref, combat = false }) {
       result = { block, indent: l.indent };
       continue;
     }
-    const refused = combat && l.content.match(/^(success|failure|help)\s*:/i);
+    const ending = !combat && l.content.match(/^(victory|defeat|escape|truce)\s*:\s*(.*)$/i);
+    if (ending) {
+      const block = { text: '', effects: [], line: l.number };
+      block.text = splitArrow(l, ending[2], block.effects);
+      (option.endings ??= {})[ending[1].toLowerCase()] = block;
+      option.endingLine ??= l.number;
+      option.resultIndent = l.indent;
+      result = { block, indent: l.indent };
+      continue;
+    }
+    const refused = combat && l.content.match(/^(success|failure|help|victory|defeat|escape|truce)\s*:/i);
     if (refused) { err(l.number, `"${refused[1].toLowerCase()}:" doesn't work in an enemy's options (write what happens as "result:" or "random:")`); continue; }
     const said = combat && l.content.match(/^result\s*:\s*(.*)$/i);
     if (said) {
@@ -102,7 +122,8 @@ export function parseOptions(lines, start, { err, ref, combat = false }) {
       continue;
     }
     if (l.content.startsWith('-') && !l.content.startsWith('->') && !result && option.resultIndent !== null && l.indent <= option.resultIndent) {
-      err(l.number, 'this effect is level with success:/failure:, so it would happen either way — indent it under success:/failure:, or move it above them');
+      err(l.number, option.endings ? 'this effect is level with an outcome (success:, victory:...), so it would happen either way — indent it under the outcome, or move it above them'
+        : 'this effect is level with success:/failure:, so it would happen either way — indent it under success:/failure:, or move it above them');
       continue;
     }
     if (l.content.startsWith('-') && !l.content.startsWith('->')) {

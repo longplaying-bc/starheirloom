@@ -56,3 +56,19 @@ test('combat effects only work in an enemy file', () => {
   assert.match(parseEffect('50% chance: enemy hull -1').error, /only works in an enemy's options/);
   assert.match(inFight('→ combat: thug').error, /another fight/);
 });
+
+test('→ fight: names the foes and who fights them', () => {
+  assert.deepEqual(parseEffect('→ fight: Dockhands, with {crew} and {pilot}'), { type: 'goFight', id: 'dockhands', with: ['crew', 'pilot'] });
+  assert.deepEqual(parseEffect('→ fight: Drunk Miner'), { type: 'goFight', id: 'drunk_miner', with: null });
+  assert.match(parseEffect('→ fight: Dockhands, with Kara').error, /with \{crew\}/);
+  for (const combat of [true, 'ship', 'foot']) assert.match(parseEffect('→ fight: Dockhands', { combat }).error, /another fight/);
+});
+test('each kind of fight has its own effects', () => {
+  assert.deepEqual(parseEffect('enemy life -2', { combat: 'foot' }), { type: 'enemyStat', field: 'life', delta: -2 });
+  assert.deepEqual(parseEffect('enemy damage -1', { combat: 'foot' }), { type: 'enemyStat', field: 'damage', delta: -1 });
+  assert.equal(parseEffect('end fight', { combat: 'foot' }).type, 'endFight');
+  assert.match(parseEffect('enemy life -2', { combat: 'ship' }).error, /enemy hull/);
+  assert.match(parseEffect('enemy hull -1', { combat: 'foot' }).error, /enemy life/);
+  assert.match(parseEffect('shield +1', { combat: 'foot' }).error, /on foot/);
+  assert.match(parseEffect('enemy life -2').error, /only works/);
+});

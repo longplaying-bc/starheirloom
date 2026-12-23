@@ -14,4 +14,4 @@ if (content.errors.length) {
   console.log(`\n${content.errors.length} problem(s) found. Events with problems are skipped by the game until fixed.`);
   process.exit(1);
 }
-console.log(`All good! ${n(content.events)} events, ${n(content.traits)} traits, ${n(content.parts)} parts, ${n(content.places)} places, ${n(content.enemies)} enemies.`);
+console.log(`All good! ${n(content.events)} events, ${n(content.traits)} traits, ${n(content.parts)} parts, ${n(content.places)} places, ${n(content.enemies)} enemies, ${n(content.foes)} foes on foot.`);

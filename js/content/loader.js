@@ -4,10 +4,10 @@ import { parseEvent } from './parse-event.js';
 import { parseSheet, parseNames } from './parse-sheet.js';
 import { checkReferences } from './verifier.js';
 
-const KINDS = { traits: 'trait', parts: 'part', places: 'place', enemies: 'enemy' };
+const KINDS = { traits: 'trait', parts: 'part', places: 'place', enemies: 'enemy', foes: 'foe' };
 
 export async function loadContent(readFile, index) {
-  const content = { events: {}, traits: {}, parts: {}, places: {}, enemies: {}, names: { men: [], women: [], neutral: [], people: [], ships: [], surnames: [], nicknames: [] }, errors: [], warnings: [] };
+  const content = { events: {}, traits: {}, parts: {}, places: {}, enemies: {}, foes: {}, names: { men: [], women: [], neutral: [], people: [], ships: [], surnames: [], nicknames: [] }, errors: [], warnings: [] };
   const parsedEvents = [];
   for (const path of index.events ?? []) {
     const { event, errors } = parseEvent(await readFile(path), path);

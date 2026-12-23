@@ -1,4 +1,6 @@
 import { MUTINY_MEMORIES } from '../rules/mutiny.js';
+import { MUTINEERS } from './parse-sheet.js';
+import { fightsOf } from './parse-options.js';
 // Checks that every name an event or sheet mentions really exists,
 // suggesting the closest existing name when it looks like a typo.
 
@@ -22,12 +24,13 @@ function suggest(id, table, nameOf) {
   return best ? ` — did you mean "${nameOf(best)}"?` : '';
 }
 
-const LABEL = { trait: 'trait', part: 'part', enemy: 'enemy', event: 'event' };
+const LABEL = { trait: 'trait', part: 'part', enemy: 'enemy', foe: 'foe', event: 'event' };
 
 export function checkReferences(content, parsedEvents = [], eventIds = new Set(Object.keys(content.events))) {
   const errors = [], warnings = [], badEvents = new Set();
   const tables = {
     trait: content.traits, part: content.parts, enemy: content.enemies,
+    foe: { [MUTINEERS]: { name: 'mutineers' }, ...content.foes }, // they can be fought without a file
     event: Object.fromEntries([...eventIds].map((id) => [id, { name: id }])),
   };
   const shown = (id) => id.replace(/_/g, ' ');
@@ -35,7 +38,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
   const written = new Map(), read = new Map(), promised = new Map(), owed = new Map(), kept = new Set();
 
   // An enemy's interactions name traits, memories and events just like an event's options do.
-  const enemies = Object.values(content.enemies).filter((e) => e.options?.length).map((e) => ({ event: { id: null, refs: e.refs, options: e.options, place: [], conditions: [] }, path: e.file }));
+  const enemies = [...Object.values(content.enemies), ...Object.values(content.foes ?? {})].filter((e) => e.options?.length).map((e) => ({ event: { id: null, refs: e.refs, options: e.options, place: [], conditions: [] }, path: e.file }));
   const parsedAll = [...parsedEvents, ...enemies];
 
   for (const { event, path } of parsedAll) {
@@ -53,6 +56,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
     }
   }
   checkCaptivity(parsedAll, warnings);
+  checkFights(parsedEvents, warnings);
   checkChained(parsedAll, errors, warnings);
   // Option tags only matter if some trait reacts to them: an unknown one is probably a typo.
   const reacted = new Set(Object.values(content.traits).flatMap((t) => [...(t.reactions ?? []).map((r) => r.tag), ...(t.bonuses ?? []).map((b) => b.action)]));
@@ -83,6 +87,19 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
   return { errors, warnings, badEvents };
 }
 
+// A fight on foot changes nothing by itself, so the event should say what winning and losing mean.
+function checkFights(parsedEvents, warnings) {
+  for (const { event, path } of parsedEvents) for (const o of event.options) {
+    const fights = fightsOf(o).filter((e) => e.type === 'goFight');
+    if (!fights.length) continue;
+    const silent = ['victory', 'defeat'].filter((k) => !o.endings?.[k]);
+    if (silent.length) warnings.push({ file: path, line: o.line, message: `the fight in "${o.text}" has no ${silent.map((k) => `${k}:`).join(' and no ')} — it will just end there` });
+    if (fights.some((e) => e.id === MUTINEERS) && !event.place.some((p) => ['mutiny', 'retake'].includes(p))) {
+      warnings.push({ file: path, line: o.line, message: 'there are only mutineers to fight in mutiny or retake events (place: mutiny or retake)' });
+    }
+  }
+}
+
 const MUTINY_ENDS = new Set(['mutineersLeave', 'mutineersDie', 'forgiveMutineers', 'imprison', 'die', 'goEvent', 'goCombat']);
 
 // Notes about prison and mutiny events: captors nobody wrote a cell for, mutinies that never end,
@@ -103,8 +120,12 @@ function checkCaptivity(parsedEvents, warnings) {
       }
     }
     if (!event.place.includes('mutiny')) continue;
-    const ends = (effects) => effects.some((e) => MUTINY_ENDS.has(e.type) && (e.type !== 'die' || e.who === 'pilot'));
+    const endsIt = (effects) => effects.some((e) => MUTINY_ENDS.has(e.type) && (e.type !== 'die' || e.who === 'pilot'));
+    // A fight on foot ends the mutiny if both of its main endings do.
+    let endings = null;
+    const ends = (effects) => endsIt(effects) || (effects.some((e) => e.type === 'goFight') && ['victory', 'defeat'].every((k) => endings?.[k] && endsIt(endings[k].effects)));
     for (const o of event.options) {
+      endings = o.endings;
       const branches = [o.success, o.failure].filter(Boolean);
       const ok = ends(o.effects) || (o.random ? o.random.every((b) => ends(b.effects)) : o.test ? branches.length === 2 && branches.every((b) => ends(b.effects)) : branches.some((b) => ends(b.effects)));
       if (!ok) warnings.push({ file: path, line: o.line, message: `option "${o.text}" doesn't end the mutiny (mutineers leave / mutineers die / forgive mutineers / {pilot} imprisoned by mutineers / {pilot} dies) — it will just fizzle out` });

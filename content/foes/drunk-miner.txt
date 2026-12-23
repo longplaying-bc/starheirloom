@@ -1,0 +1,19 @@
+# Drunk Miner
+person: The miner, life 6, damage 2
+moves: hit, wind up, hit, hit
+interact: 3
+
+He has arms like docking clamps, and he is having a very bad week.
+
+talk: "You looking at me? Say you're not looking at me."
+
+* Buy him another blue one
+  tags: drink
+  result: He looks at the glass, then at you, then sits down and starts crying.
+  - credits -20
+  - end fight
+
+* Point at the door and shout "Dock Security!"
+  tags: lie
+  result: He spins around so fast he hits a table.
+  - enemy loses turn

@@ -71,18 +71,28 @@ const rules = [
   [/^everyone\s+mood\s+([+-]\d+)$/i, (m) => ({ type: 'everyoneMood', delta: Number(m[1]) })],
   [/^relation\s+everyone\s+([+-]\d+)$/i, (m) => ({ type: 'relationAll', delta: Number(m[1]) })],
   [/^time\s+\+?(\d+)\s+(months?|weeks?)$/i, (m) => ({ type: 'time', weeks: Number(m[1]) * (/^month/i.test(m[2]) ? 4 : 1) })],
+  [/^(?:→|->)\s*fight:\s*(.+?)(?:\s*,\s*with\s+(.+))?$/i, (m) => {
+    const who = m[2] ? m[2].split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).map((w) => w.match(/^\{(pilot|crew|target)\}$/i)?.[1].toLowerCase()) : null;
+    return who?.includes(undefined) ? { error: `didn't understand who fights in "with ${m[2]}": write it like with {crew} and {pilot}` } : { type: 'goFight', id: key(m[1]), with: who };
+  }],
   [/^(?:→|->)\s*(combat|event):\s*(.+)$/i, (m) => ({ type: m[1].toLowerCase() === 'combat' ? 'goCombat' : 'goEvent', id: key(m[2]) })],
 ];
 
-// Effects on the fight itself: only an enemy's options can have them.
+// Effects on the fight itself: only an enemy's options can have them. Some only make sense
+// against a ship, others only on foot.
 export const COMBAT_EFFECTS = new Set(['endFight', 'enemyLosesTurn', 'enemyStat', 'shipShield']);
 const combatRules = [
   [/^end fight$/i, () => ({ type: 'endFight' })],
   [/^enemy loses (?:a |the |its |their )?turn$/i, () => ({ type: 'enemyLosesTurn' })],
-  [new RegExp(`^enemy (damage|shield|hull)\\s+${N}$`, 'i'), (m) => ({ type: 'enemyStat', field: m[1].toLowerCase(), delta: Number(m[2]) })],
+  [new RegExp(`^enemy (damage|shield|hull|life)\\s+${N}$`, 'i'), (m) => ({ type: 'enemyStat', field: m[1].toLowerCase(), delta: Number(m[2]) })],
   [new RegExp(`^shield\\s+${N}$`, 'i'), (m) => ({ type: 'shipShield', delta: Number(m[1]) })],
 ];
 
+const wrongFight = (e, combat) => (combat === 'foot'
+  ? (e.type === 'shipShield' ? "there are no shields on foot" : ['hull', 'shield'].includes(e.field) ? `on foot there is no enemy ${e.field}: use "enemy life -2"` : null)
+  : e.field === 'life' ? 'ships have no life: use "enemy hull -2"' : null);
+
+// `combat`: 'ship' (or true) for the options of a ship's crew, 'foot' for those of people on foot.
 export function parseEffect(phrase, { combat = false } = {}) {
   const p = phrase.trim().replace(/\s+/g, ' ');
   // "every adult …" is "everyone …" without the children.
@@ -100,13 +110,16 @@ export function parseEffect(phrase, { combat = false } = {}) {
   }
   for (const [re, build] of combatRules) {
     const m = p.match(re);
-    if (m) return combat ? build(m) : { error: `"${p}" only works in an enemy's options (content/enemies)` };
+    if (!m) continue;
+    if (!combat) return { error: `"${p}" only works in an enemy's options (content/enemies or content/foes)` };
+    const e = build(m), wrong = wrongFight(e, combat);
+    return wrong ? { error: wrong } : e;
   }
   for (const [re, build] of rules) {
     const m = p.match(re);
     if (!m) continue;
     const e = build(m);
-    return combat && e.type === 'goCombat' ? { error: "an enemy's options can't lead to another fight" } : e;
+    return combat && ['goCombat', 'goFight'].includes(e.type) ? { error: "an enemy's options can't lead to another fight" } : e;
   }
   return { error: `didn't understand the effect "${p}"` };
 }

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 
 // Builds an in-memory content folder: { 'traits/gambler.txt': '...' }
 function fakeFiles(files) {
-  const index = { events: [], traits: [], parts: [], places: [], enemies: [], names: [] };
+  const index = { events: [], traits: [], parts: [], places: [], enemies: [], foes: [], names: [] };
   for (const path of Object.keys(files)) index[path.split('/')[0]].push(path);
   const readFile = async (path) => files[path];
   return [readFile, index];
@@ -124,4 +124,35 @@ test("names in an enemy's options are checked", async () => {
   assert.match(c.errors[0].message, /did you mean "Gambler"/);
   assert.ok(c.events.thug, 'an event with the same name is not disabled');
   assert.deepEqual(c.warnings, []);
+});
+
+const FOE = '# Dockhands\nperson: Moe, life 5, damage 2\n';
+const fight = (place, option) => `# X\nplace: ${place}\n\nT.\n\n${option}\n`;
+test('fights name foes that exist', async () => {
+  const c = await loadContent(...fakeFiles({ 'foes/dockhands.txt': FOE, 'events/x.txt': fight('station', '* A\n  - → fight: Dockhand\n  victory: A.\n  defeat: B.') }));
+  assert.equal(c.errors[0].line, 7);
+  assert.match(c.errors[0].message, /"dockhand" doesn't exist.*did you mean "Dockhands"/);
+});
+test('a fight on foot should say how it ends; a ship fight may stay silent', async () => {
+  const c = await loadContent(...fakeFiles({ 'foes/dockhands.txt': FOE, 'enemies/thug.txt': '# Thug\nhull: 5\n',
+    'events/x.txt': fight('station', '* A\n  - → fight: Dockhands\n  victory: A.'), 'events/y.txt': fight('station', '* A\n  - → combat: Thug') }));
+  assert.deepEqual(c.errors, []);
+  assert.deepEqual(c.warnings.map((w) => [w.file, w.line]), [['events/x.txt', 6]]);
+  assert.match(c.warnings[0].message, /defeat:/);
+});
+test('mutineers can be fought without a file, but only in a mutiny', async () => {
+  const both = '* A\n  - → fight: mutineers\n  victory: A.\n    - mutineers leave\n  defeat: B.\n    - {pilot} dies';
+  const c = await loadContent(...fakeFiles({ 'events/x.txt': fight('station', both), 'events/y.txt': fight('mutiny', both) }));
+  assert.deepEqual(c.errors, []);
+  assert.deepEqual(c.warnings.map((w) => w.file), ['events/x.txt']);
+  assert.match(c.warnings[0].message, /mutiny or retake/);
+});
+test('a mutiny fight whose endings leave the mutiny open is a note', async () => {
+  const c = await loadContent(...fakeFiles({ 'events/y.txt': fight('mutiny', '* A\n  - → fight: mutineers\n  victory: A.\n    - mutineers leave\n  defeat: B.') }));
+  assert.match(c.warnings[0].message, /doesn't end the mutiny/);
+});
+test("names in a foe's options and in endings are checked", async () => {
+  const c = await loadContent(...fakeFiles({ 'foes/dockhands.txt': `${FOE}\n* Talk\n  if: crew has trait Gamblr\n  - end fight\n`, 'traits/gambler.txt': '# Gambler\n',
+    'events/x.txt': fight('station', '* A\n  - → fight: Dockhands\n  victory: A.\n    - {crew} gains trait "Gamblr"\n  defeat: B.') }));
+  assert.deepEqual(c.errors.map((e) => [e.file, e.line]), [['events/x.txt', 9], ['foes/dockhands.txt', 5]]);
 });

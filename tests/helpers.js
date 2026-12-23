@@ -35,7 +35,7 @@ export function fixedRandom(roll = 0, chances = false) {
 
 export function testContent(overrides = {}) {
   return {
-    events: {}, traits: {}, parts: {}, places: {}, enemies: {},
+    events: {}, traits: {}, parts: {}, places: {}, enemies: {}, foes: {},
     names: { people: ['Ada', 'Bo', 'Cy', 'Dee'], ships: ['Old Mule'] },
     errors: [], warnings: [], ...overrides,
   };
