@@ -30,7 +30,7 @@ register('fight', (data) => {
   const helping = el('span', {},
     choice('help-kind', [['guard', 'guard'], ['patch', 'patch up']].map(([k, label]) => [label, combat.help === k, status.help[k].open ? set({ help: k, helped: null }) : null, status.help[k].reason])),
     choice('help-who', fighters.map((f) => [firstName(st.characters[f.id]), combat.helped === f.id, combat.help === 'guard' || f.life < f.lifeMax ? set({ helped: f.id }) : null])));
-  const row = (p) => postRow(st, c, p, status[p], combat.posts[p], { foot: true, extra: { attack: targets, help: helping }[p],
+  const row = (p) => postRow(st, c, p, status[p], combat.posts[p], { foot: combat, extra: { attack: targets, help: helping }[p],
     block: p === 'interact' && combat.posts[p].length ? talkBlock(st, c, combat, combat.posts[p]) : null });
 
   const foeRow = (f) => el('p', { class: `mono foe${f.life ? '' : ' down'}` }, `${f.name}  `, el('span', { class: 'life' }, `${bar(f.life, f.lifeMax)} ${f.life}/${f.lifeMax}`),
@@ -57,7 +57,7 @@ register('fight', (data) => {
     turnReport(st, c, last),
     el('div', { class: 'posts' }, FOOT_POSTS.map(row)),
     el('div', { class: 'crew-posts' },
-      fighters.map((f) => personRow(st, c, st.characters[f.id], combat.posts, status, assign, { foot: true, note: lifeNote(f) })),
+      fighters.map((f) => personRow(st, c, st.characters[f.id], combat.posts, status, assign, { foot: combat, note: lifeNote(f) })),
       fallen.map((f) => el('div', { class: 'crew-post down', 'data-who': f.id }, el('span', { class: 'name' }, firstName(st.characters[f.id])), el('span', { class: 'hint' }, f.life ? 'gone' : 'down')))),
     button('Go!', go, { class: 'primary go' }));
 });

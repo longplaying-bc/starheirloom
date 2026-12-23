@@ -10,8 +10,8 @@ import { loadGame } from './simulate-combat.js';
 export { loadGame };
 const LONG = 15, GIVE_UP = 60;
 
-const chanceOf = (state, content, ids, attribute, action) => predictPost(state, content, { ids, attribute, difficulty: 3, action, foot: true }).chance;
-const valueOn = (state, content, id, attribute, action) => predictPost(state, content, { ids: [id], attribute, difficulty: 3, action, foot: true }).people[0].value;
+const chanceOf = (state, content, combat, ids, attribute, action) => predictPost(state, content, { ids, attribute, difficulty: 3, action, foot: combat }).chance;
+const valueOn = (state, content, combat, id, attribute, action) => predictPost(state, content, { ids: [id], attribute, difficulty: 3, action, foot: combat }).people[0].value;
 const weakest = (combat, foes) => combat.foes.indexOf([...foes].sort((a, b) => a.life - b.life)[0]);
 
 export const FOOT_POLICIES = {
@@ -27,10 +27,10 @@ export const FOOT_POLICIES = {
     const falling = fighters.filter((f) => danger(f) >= f.life || danger(f) >= 3).sort((a, b) => danger(b) - danger(a))[0];
     const low = fighters.filter((f) => f.life <= 2 && f.life < f.lifeMax && !danger(f)).sort((a, b) => a.life - b.life)[0];
     if (!falling && !low) return all;
-    const edge = (f) => valueOn(state, content, f.id, 'tech', 'help') - valueOn(state, content, f.id, 'toughness', 'attack');
+    const edge = (f) => valueOn(state, content, combat, f.id, 'tech', 'help') - valueOn(state, content, combat, f.id, 'toughness', 'attack');
     const order = [...fighters].sort((a, b) => edge(b) - edge(a)).map((f) => f.id), help = [order.shift()];
-    while (order.length > 1 && chanceOf(state, content, help, 'tech', 'help') < 0.6) help.push(order.shift());
-    if (chanceOf(state, content, help, 'tech', 'help') < 0.6) return all;
+    while (order.length > 1 && chanceOf(state, content, combat, help, 'tech', 'help') < 0.6) help.push(order.shift());
+    if (chanceOf(state, content, combat, help, 'tech', 'help') < 0.6) return all;
     const kind = falling || !footStatus(state, content, combat).help.patch.open ? 'guard' : 'patch';
     return { posts: { attack: order, help }, target: all.target, help: kind, helped: (falling ?? low).id };
   },

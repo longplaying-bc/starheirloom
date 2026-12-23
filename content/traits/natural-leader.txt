@@ -2,5 +2,6 @@
 leader: yes
 inheritable: no
 recruits: yes
+command: 1
 
 People just do what they say. Even the cat, and there is no cat.

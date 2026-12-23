@@ -2,5 +2,6 @@
 clashes: Gentle
 when chosen: cruel +2, kind -2
 birth chance: 2
+finish off: 1
 
 Calls mercy a luxury. Has never been able to afford it.

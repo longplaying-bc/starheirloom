@@ -2,5 +2,6 @@
 medic: yes
 inheritable: no
 recruits: yes
+patch up: 1
 
 Has stitched up worse. Will tell you about it while stitching.

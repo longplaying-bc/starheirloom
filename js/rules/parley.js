@@ -1,4 +1,5 @@
 // What you can do once you get through to an enemy: the options written in its file.
+import { truceMood } from './foot-traits.js';
 import { COMBAT_EFFECTS } from '../content/effects.js';
 import { alive } from '../content/conditions.js';
 import { aboard } from './characters.js';
@@ -128,7 +129,7 @@ export function chooseParley(random, state, content, combat, index) {
   if (state.ship !== ship || !alive(state.characters[state.pilotId]) || (state.captivity && !wasCaptive)) return done('over');
   if (combat.foot) {
     const end = footEnd(state, combat) ?? (outcome.over || next ? 'deal' : null);
-    if (end) return done(end, end === 'victory' ? winFight(state, combat) : []);
+    if (end) return done(end, end === 'victory' ? winFight(state, content, combat) : end === 'deal' ? truceMood(state, content, standing(state, combat).fighters.map((f) => f.id)) : []);
     const reply = foesTurn(random, state, content, combat);
     return done(reply.end, reply.lines);
   }

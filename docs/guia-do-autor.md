@@ -389,6 +389,16 @@ Tudo o que um traço pode ter:
 | `medic: yes` | descansar sempre cura; feridos melhoram sozinhos |
 | `interest: 2` | os créditos rendem 2% ao mês com ele a bordo |
 | `ship bonus: toughness +1 on shoot` | bônus para todo mundo a bordo, ele incluído |
+| `anger: 2` | a pé: depois de levar um golpe, +2 em Attack até o fim da luta (Hothead) |
+| `patch up: 1` | a pé: ao socorrer, devolve 1 de vida a mais (Medic) |
+| `guard: 1` | a pé: ao proteger, anula 1 golpe a mais (Strategist) |
+| `command: 1` | a pé: cada outra pessoa no mesmo posto soma +1 (Natural Leader) |
+| `attack mood: -1` | a pé: perde 1 de humor se atacar, uma vez por luta (Coward) |
+| `finish off: 1` | a pé: 1 de dano a mais em quem está com metade da vida ou menos (Ruthless) |
+| `discord: yes` | a pé: quando o Interact dele dá certo, um adversário bate em outro (Instigator) |
+| `life: -1` | a pé: 1 de vida a menos (Frail) |
+| `loot: 20` | a pé: 20 créditos se a luta for vencida e ele estiver de pé (Klepto, Sticky Fingers) |
+| `truce mood: 1` | a pé: se a luta acabar em trégua, todos a bordo ganham 1 de humor (Peacemaker) |
 | `instigator: yes` | todo mês, duas pessoas a bordo se desentendem (−1 relação) |
 | `romance: 2` | se apaixona com o dobro de facilidade |
 | `jealous: yes` | todo mês, se a pessoa amada estiver muito próxima (+6) de outra a bordo: humor −1 e relação −1 com o rival |

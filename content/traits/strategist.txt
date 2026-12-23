@@ -2,5 +2,6 @@
 when chosen: careful +2
 inheritable: no
 recruits: yes
+guard: 1
 
 Has a plan. Has a plan for when the plan fails. Has a diagram.

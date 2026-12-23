@@ -90,6 +90,16 @@ export function traitItem(content, id) {
     t.navigator ? 'one trip in three costs 1 fuel less' : null,
     t.alwaysInherited ? 'always passed on to children' : null,
     t.cook ? 'the ship eats 1 supply less a month; moods settle at 6' : null,
+    t.foot?.anger ? `+${t.foot.anger} on attack after being hit in a fight on foot` : null,
+    t.foot?.patchUp ? `patches people up for ${t.foot.patchUp} more in fights on foot` : null,
+    t.foot?.guard ? `stops ${t.foot.guard} more blow when guarding someone` : null,
+    t.foot?.command ? `+${t.foot.command} to everyone else on the same post, on foot` : null,
+    t.foot?.attackMood ? `mood ${sign(t.foot.attackMood)} the first time they attack in a fight on foot` : null,
+    t.foot?.finishOff ? `+${t.foot.finishOff} damage to foes with half their life or less` : null,
+    t.foot?.discord ? 'getting through to foes makes one hit another' : null,
+    t.foot?.life ? `${sign(t.foot.life)} life in fights on foot` : null,
+    t.foot?.loot ? `finds ${t.foot.loot} credits after winning a fight on foot` : null,
+    t.foot?.truceMood ? `everyone's mood ${sign(t.foot.truceMood)} when a fight on foot ends in a truce` : null,
     t.superstitious ? "mood +1 / −1 when someone else's test succeeds / fails" : null,
   ].filter(Boolean);
   return el('li', { title: [t.description, bonuses.join(', '), ...powers].filter(Boolean).join('\n') }, t.name);

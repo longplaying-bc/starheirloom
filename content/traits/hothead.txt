@@ -7,5 +7,6 @@ when chosen: violent +2
 when refused: violent -2
 inheritable: no
 recruits: yes
+anger: 2
 
 Solves problems at the speed of a punch.

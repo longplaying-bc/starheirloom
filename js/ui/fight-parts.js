@@ -31,7 +31,7 @@ export function endScreen(st, c, data, title) {
 
 // One post: who is on it, what adds up and the chance. `extra` is the choice some posts have;
 // `alone` keeps that choice in sight with nobody on the post; `block` is why these people can't do it.
-export function postRow(st, c, p, status, ids, { extra = null, alone = false, block = null, foot = false } = {}) {
+export function postRow(st, c, p, status, ids, { extra = null, alone = false, block = null, foot = null } = {}) {
   const row = (cls, ...rest) => el('div', { class: `post ${cls}`, 'data-post': p }, el('strong', {}, LABEL[p]), ...rest);
   if (!status.open) return row('closed', el('span', { class: 'hint' }, status.reason));
   if (!ids.length) return row('empty', el('span', { class: 'hint' }, 'nobody'), alone ? extra : null);
@@ -48,7 +48,7 @@ export function postRow(st, c, p, status, ids, { extra = null, alone = false, bl
 }
 
 // One person and where they can go. `note` goes next to the name (wounded, or their life).
-export function personRow(st, c, who, posts, status, assign, { note = null, foot = false } = {}) {
+export function personRow(st, c, who, posts, status, assign, { note = null, foot = null } = {}) {
   const order = Object.keys(posts);
   const at = order.find((p) => posts[p].includes(who.id)) ?? null;
   const value = (p) => predictPost(st, c, { ids: [who.id], attribute: status[p].attribute, difficulty: status[p].difficulty, action: p, foot }).people[0].value;

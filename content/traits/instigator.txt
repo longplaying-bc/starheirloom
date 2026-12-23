@@ -3,5 +3,6 @@ when chosen: violent +2
 clashes: Peacemaker
 inheritable: no
 recruits: yes
+discord: yes
 
 Never starts a fight. Just mentions, casually, what someone said about someone else.

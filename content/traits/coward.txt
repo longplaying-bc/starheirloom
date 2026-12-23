@@ -4,5 +4,6 @@ bonus: toughness -1
 when chosen: careful +2
 inheritable: no
 recruits: yes
+attack mood: -1
 
 Has survived everything by never being there when it happened.

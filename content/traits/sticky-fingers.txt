@@ -3,5 +3,6 @@ clashes: Loyal
 when chosen: theft +2
 inheritable: no
 recruits: yes
+loot: 20
 
 Things just end up in their pockets. Small things. Usually.

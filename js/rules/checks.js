@@ -4,6 +4,7 @@ import { ageOf } from '../core/time.js';
 import { activeSides } from './sides.js';
 import { hasPower as sheetsHave } from './trait-powers.js';
 import { callName } from './naming.js';
+import { footModifiers } from './foot-traits.js';
 
 const appliesTo = ({ attribute, action, tags = [] }) => (b) => b.attribute === attribute && (b.action === 'any' || b.action === action || tags.includes(b.action));
 
@@ -99,11 +100,11 @@ function judge(sum, difficulty, roll) {
   return { success: total >= difficulty || roll === 2, total, extra: Math.max(0, Math.floor((total - difficulty) / EXTRA_STEP)) };
 }
 
-// `foot`: a fight between people. The ship's parts don't help there, and the two sides of a mutiny
+// `foot`: the fight, when it is one between people. The ship's parts don't help there, and the two sides of a mutiny
 // are in the fight themselves, so they don't count a second time.
-export function predictPost(state, content, { ids, attribute, difficulty, action, foot = false }) {
+export function predictPost(state, content, { ids, attribute, difficulty, action, foot = null }) {
   const people = ids.map((id) => {
-    const modifiers = personalModifiers(state, content, { whoId: id, attribute, action });
+    const modifiers = [...personalModifiers(state, content, { whoId: id, attribute, action }), ...(foot ? footModifiers(state, content, foot, { whoId: id, action, ids }) : [])];
     return { id, modifiers, value: Math.max(0, state.characters[id].attributes[attribute] + modifiers.reduce((s, m) => s + m.value, 0)) };
   }).sort((a, b) => b.value - a.value);
   const modifiers = ids.length ? sharedModifiers(state, content, { whoId: ids[0], attribute, action, foot }) : [];

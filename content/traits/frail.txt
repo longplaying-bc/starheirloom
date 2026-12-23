@@ -2,5 +2,6 @@
 lifespan: -10
 bonus: toughness -1
 birth chance: 2
+life: -1
 
 Built like a paper lantern, and about as warm.

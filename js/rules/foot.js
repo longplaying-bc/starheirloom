@@ -7,6 +7,7 @@ import { log, wound } from './characters.js';
 import { activeSides } from './sides.js';
 import { currentLeader } from './mutiny.js';
 import { callName } from './naming.js';
+import { footPower, whoHas, regrets, loot } from './foot-traits.js';
 import { enemyOf, interactionsOf, parleyOptions, talkBlock } from './parley.js';
 
 export const FOOT_POSTS = ['attack', 'help', 'flee', 'interact'];
@@ -16,26 +17,26 @@ export const FOOT = { difficulty: 3, baseLife: 2, damage: 2, patch: 2, recover: 
 const mid = (name) => name.replace(/^The /, 'the '); // inside a sentence
 const gate = (reason) => ({ open: !reason, reason: reason || undefined });
 
-function lifeOf(c) {
-  const lifeMax = FOOT.baseLife + c.attributes.toughness;
+function lifeOf(content, c) {
+  const lifeMax = Math.max(1, FOOT.baseLife + c.attributes.toughness + footPower(content, c, 'life'));
   return { life: c.wounded ? Math.ceil(lifeMax / 2) : lifeMax, lifeMax };
 }
 
-function foesOf(state, enemy, bindings) {
+function foesOf(state, content, enemy, bindings) {
   if (enemy.id !== 'mutineers') return { foes: enemy.people.map((p) => ({ id: null, name: fillText(p.name, state, bindings), life: p.life, lifeMax: p.life, damage: p.damage })), outside: 0 };
   // The mutineers are the player's own people: the leader and the two strongest of the others.
   const lead = currentLeader(state);
   const others = activeSides(state).mutineers.filter((id) => id !== lead).map((id) => state.characters[id]).sort((a, b) => b.attributes.toughness - a.attributes.toughness);
   const there = [state.characters[lead], ...others].filter(Boolean);
-  return { foes: there.slice(0, FOOT.maxFoes).map((c) => ({ id: c.id, name: callName(c), ...lifeOf(c), damage: c.attributes.toughness >= 4 ? 3 : 2 })), outside: Math.max(0, there.length - FOOT.maxFoes) };
+  return { foes: there.slice(0, FOOT.maxFoes).map((c) => ({ id: c.id, name: callName(c), ...lifeOf(content, c), damage: c.attributes.toughness >= 4 ? 3 : 2 })), outside: Math.max(0, there.length - FOOT.maxFoes) };
 }
 
 // `with`: the roles the event names ("crew", "target", "pilot"); without it, everyone who can.
 export function startFight(random, state, content, { id, with: roles, bindings = {} }) {
   const enemy = enemyOf(content, { foot: true, enemyId: id });
-  const { foes, outside } = foesOf(state, { ...enemy, id }, bindings);
+  const { foes, outside } = foesOf(state, content, { ...enemy, id }, bindings);
   if (!foes.length) return null;
-  const fighters = whoFights(state, content, roles, bindings).map((c) => ({ id: c.id, ...lifeOf(c) }));
+  const fighters = whoFights(state, content, roles, bindings).map((c) => ({ id: c.id, ...lifeOf(content, c) }));
   const combat = {
     foot: true, enemyId: id, name: enemy.name, fighters, outside, distance: 0, turn: 0, log: [],
     foes: foes.map((f) => ({ ...f, charged: false, move: null, intent: null })),
@@ -144,24 +145,28 @@ export function hurt(state, content, combat, who, amount) {
 }
 
 const DO = {
-  attack(state, content, combat, check, who) {
+  attack(state, content, combat, check, who, ids) {
     const foe = combat.foes[combat.target];
-    if (!check.success) return [`${who} missed ${mid(foe.name)}.`];
-    const damage = Math.min(foe.life, FOOT.damage + check.extra);
-    return [`${who} hit ${mid(foe.name)} for ${damage}.`, ...hurt(state, content, combat, foe, damage)];
+    const sorry = regrets(state, content, combat, ids);
+    if (!check.success) return [`${who} missed ${mid(foe.name)}.`, ...sorry];
+    const cruel = foe.life <= foe.lifeMax / 2 ? whoHas(state, content, ids, 'finishOff') : null;
+    const damage = Math.min(foe.life, FOOT.damage + check.extra + (cruel?.value ?? 0));
+    return [`${who} hit ${mid(foe.name)} for ${damage}${cruel ? ` (${cruel.label}: +${cruel.value} on the hurt)` : ''}.`, ...sorry, ...hurt(state, content, combat, foe, damage)];
   },
-  help(state, content, combat, check, who) {
+  help(state, content, combat, check, who, ids) {
     const f = combat.fighters.find((x) => x.id === combat.helped);
     const name = callName(state.characters[f.id]);
     if (combat.help === 'guard') {
       if (!check.success) return [`${who} couldn't cover ${name}.`];
-      combat.guarded = { id: f.id, blows: 1 + check.extra };
-      return [`${who} covered ${name}${check.extra ? ` against ${1 + check.extra} blows` : ''}.`];
+      const plan = whoHas(state, content, ids, 'guard');
+      const blows = 1 + check.extra + (plan?.value ?? 0);
+      combat.guarded = { id: f.id, blows };
+      return [`${who} covered ${name}${blows > 1 ? ` against ${blows} blows` : ''}${plan ? ` (${plan.label}: +${plan.value})` : ''}.`];
     }
     if (!check.success) return [`${who} couldn't patch up ${name}.`];
-    const before = f.life;
-    f.life = Math.min(f.lifeMax, f.life + FOOT.patch + check.extra);
-    return [`${who} patched up ${name} (+${f.life - before} life).`];
+    const before = f.life, medic = whoHas(state, content, ids, 'patchUp');
+    f.life = Math.min(f.lifeMax, f.life + FOOT.patch + check.extra + (medic?.value ?? 0));
+    return [`${who} patched up ${name} (+${f.life - before} life${medic ? `, thanks to ${medic.label}` : ''}).`];
   },
   flee(state, content, combat, check, who) {
     if (!check.success) return [`${who} found no way out.`];
@@ -171,13 +176,22 @@ const DO = {
   interact(state, content, combat, check, who, ids) {
     if (!check.success) return [`${who} got nowhere: the words fell flat.`];
     combat.parley = { ids };
-    return [`${who} got through to them.`];
+    return [`${who} got through to them.`, ...sowDiscord(state, content, combat, ids)];
   },
 };
 
-export function winFight(state, combat) {
+// An Instigator who gets through sets the first foe standing against the next one.
+function sowDiscord(state, content, combat, ids) {
+  const who = whoHas(state, content, ids, 'discord');
+  const [a, b] = standing(state, combat).foes;
+  if (!who || !b) return [];
+  const damage = Math.min(b.life, Math.max(0, a.damage + combat.damageBonus));
+  return [`${who.label} said something about someone. ${a.name} hits ${mid(b.name)} for ${damage}.`, ...hurt(state, content, combat, b, damage)];
+}
+
+export function winFight(state, content, combat) {
   log(state, `Won a fight on foot (${combat.name}).`, 'other');
-  return ['The fight is won!'];
+  return ['The fight is won!', ...loot(state, content, standing(state, combat).fighters.map((f) => f.id))];
 }
 
 // One turn: { results: [{ post, check, lines }], lines, end, parley }, like combatTurn. With
@@ -197,9 +211,9 @@ export function footTurn(random, state, content, combat, { posts: orders = {}, t
     const block = post === 'interact' && talkBlock(state, content, combat, ids);
     if (block) { results.push({ post, check: null, lines: [block] }); continue; }
     const { attribute, difficulty } = status[post];
-    const check = { ...rollPost(random, state, content, { ids, attribute, difficulty, action: post, foot: true }), attribute, difficulty };
+    const check = { ...rollPost(random, state, content, { ids, attribute, difficulty, action: post, foot: combat }), attribute, difficulty };
     results.push({ post, check, lines: DO[post](state, content, combat, check, namesList(ids.map((id) => callName(state.characters[id]))), ids) });
-    if (!standing(state, combat).foes.length) { lines.push(...winFight(state, combat)); return done('victory'); }
+    if (!standing(state, combat).foes.length) { lines.push(...winFight(state, content, combat)); return done('victory'); }
     if (combat.distance >= enemyOf(content, combat).distance) return done('escaped');
     if (combat.parley) return done(null, true);
   }
@@ -232,5 +246,6 @@ function act(state, content, combat, foe) {
   if (!who) return [`${foe.name} swings at nobody.`];
   const name = callName(state.characters[who.id]);
   if (combat.guarded?.id === who.id && combat.guarded.blows > 0) { combat.guarded.blows -= 1; return [`${foe.name} swings at ${name}, but the blow is stopped.`]; }
+  if (value) who.struck = true;
   return [`${foe.name} hits ${name} for ${value}.`, ...hurt(state, content, combat, who, value)];
 }
