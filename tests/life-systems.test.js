@@ -63,8 +63,8 @@ test('losing to an enemy that takes prisoners: the captain is taken, the ship li
   const c2 = { ...content, enemies: { thug: sheet } };
   const st = testState(c2, { resources: { credits: 100 } });
   st.ship.hull = 1;
-  const combat = startCombat('thug', c2);
-  const res = combatTurn(fixedRandom(-2), st, c2, combat, { action: 'shoot', whoId: st.pilotId });
+  const combat = startCombat('thug', c2, st);
+  const res = combatTurn(fixedRandom(-2), st, c2, combat, { posts: { shoot: [st.pilotId] } });
   assert.equal(res.end, 'captured');
   assert.equal(st.captivity.captor, 'thugs');
   assert.ok(st.ship, 'the ship is not destroyed');

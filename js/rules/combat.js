@@ -1,15 +1,32 @@
-// Short turn-based fights. The enemy shows what it will do next; the player picks
-// an action and who does it; then the enemy acts.
-import { rollCheck, predictChance } from './checks.js';
+// Ship fights. The enemy shows what it will do next; the captain splits the crew between four
+// posts, and everyone on a post shares one roll (see checks.js). The posts act in order, then the enemy.
+// Getting through to the enemy opens its interactions instead (see parley.js).
+import { rollPost } from './checks.js';
 import { shipStats, breakPart, repairHull, partRisks } from './ship.js';
-import { applyEffect, destroyShip } from './events.js';
+import { applyEffect, destroyShip, testers } from './events.js';
 import { aboard, log } from './characters.js';
 import { imprison } from './captivity.js';
 import { callName } from './naming.js';
+import { interactionsOf, parleyOptions } from './parley.js';
 
-function intentOf(enemy, type, charged) {
-  const value = type === 'shoot' ? enemy.damage * (charged ? 2 : 1) : type === 'repair' ? 2 : type === 'board' ? 1 : 0;
+export const POSTS = ['shoot', 'repair', 'flee', 'interact'];
+const ATTRIBUTE = { shoot: 'toughness', repair: 'tech', flee: 'piloting', interact: 'charm' };
+const DIFFICULTY = 3;
+const BASE_SHIELD = 2; // what any ship can raise, without a shield part
+const PATCH = 2;
+
+const plus = (n) => `(+${n})`;
+const listNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+
+function intentOf(enemy, combat, type) {
+  const damage = Math.max(0, enemy.damage + combat.damageBonus);
+  const value = type === 'shoot' ? damage * (combat.charged ? 2 : 1) : type === 'repair' ? 2 : type === 'board' ? 1 : 0;
   return { type, value };
+}
+
+// Announces the same action again after something changed its strength.
+export function refreshIntent(content, combat) {
+  combat.intent = intentOf(content.enemies[combat.enemyId], combat, combat.intent.type);
 }
 
 export function describeIntent(intent) {
@@ -22,108 +39,215 @@ export function describeIntent(intent) {
   }
 }
 
-export function startCombat(enemyId, content) {
+export const shipShieldMax = (state, content) => BASE_SHIELD + shipStats(state.ship, content).shield;
+
+export function startCombat(enemyId, content, state) {
   const e = content.enemies[enemyId];
-  return { enemyId, name: e.name, hull: e.hull, hullMax: e.hull, shield: e.shield, turn: 0, charged: false, intent: intentOf(e, e.intents[0], false), log: [] };
+  const combat = { enemyId, name: e.name, hull: e.hull, hullMax: e.hull, shield: e.shield, turn: 0, charged: false, log: [] };
+  upgradeCombat(combat, state, content);
+  combat.intent = intentOf(e, combat, e.intents[0]);
+  return combat;
 }
 
-export function combatActions(state, content, combat) {
-  const e = content.enemies[combat.enemyId];
-  const talker = aboard(state).some((c) => c.traits.some((t) => content.traits[t]?.bonuses.some((b) => b.action === 'negotiate')));
-  return [
-    { id: 'shoot', label: 'Shoot', attribute: 'toughness', difficulty: 3, available: true },
-    { id: 'repair', label: 'Repair', attribute: 'tech', difficulty: 3, available: state.ship.hull < state.ship.hullMax, reason: 'The hull is whole.' },
-    { id: 'flee', label: 'Flee', attribute: 'piloting', difficulty: 3 + combat.turn, available: true },
-    { id: 'negotiate', label: 'Negotiate', attribute: 'charm', difficulty: 5, available: e.negotiable || talker, reason: `The ${e.name} won't talk.` },
-  ].map((a) => (a.available ? { ...a, reason: undefined } : a));
+// Gives a fight everything the posts need. A fight saved by the old version (one person, one
+// action a turn) gets it here too, and goes on from where it was.
+export function upgradeCombat(combat, state, content) {
+  combat.damageBonus ??= 0;
+  combat.distance ??= 0;
+  combat.shipShield ??= shipStats(state.ship, content).shield;
+  combat.posts ??= { shoot: testers(state, content).map((c) => c.id), repair: [], flee: [], interact: [] };
+  combat.repair ??= 'shield';
+  combat.used ??= [];
+  combat.parley ??= null;
+  combat.loseTurn ??= false;
+  return combat;
 }
 
-export function combatChance(state, content, combat, action, whoId) {
-  const a = combatActions(state, content, combat).find((x) => x.id === action);
-  return predictChance(state, content, { whoId, attribute: a.attribute, difficulty: a.difficulty, action });
-}
+const gate = (reason) => ({ open: !reason, reason: reason || undefined });
 
-export function combatTurn(random, state, content, combat, { action, whoId }) {
+// What each post needs right now, and why it is closed if it is.
+export function postStatus(state, content, combat) {
   const enemy = content.enemies[combat.enemyId];
-  const a = combatActions(state, content, combat).find((x) => x.id === action);
-  if (!a || !a.available) throw new Error(a?.reason ?? 'Unknown action.');
-  const who = state.characters[whoId];
-  const first = callName(who);
-  const lines = [];
-  const check = { ...rollCheck(random, state, content, { whoId, attribute: a.attribute, difficulty: a.difficulty, action }), whoId };
-  const stats = shipStats(state.ship, content);
+  const shield = gate(combat.shipShield >= shipShieldMax(state, content) && 'The shield is full.');
+  const hull = gate(state.ship.hull >= state.ship.hullMax ? 'The hull is whole.' : state.resources.spares < 1 && 'No spares.');
+  const talks = interactionsOf(state, content, combat).options;
+  const everyone = testers(state, content).map((c) => c.id);
+  const silent = !talks.length ? `The ${enemy.name} won't talk.`
+    : !parleyOptions(state, content, combat, everyone).length && 'There is nothing left to say.';
+  const post = (id, g, difficulty = DIFFICULTY) => ({ ...g, attribute: ATTRIBUTE[id], difficulty });
+  return {
+    shoot: post('shoot', gate()),
+    repair: { ...post('repair', gate(!shield.open && !hull.open && `${shield.reason} ${hull.reason}`)), shield, hull },
+    flee: post('flee', gate()),
+    interact: post('interact', gate(silent), enemy.interact ?? (enemy.options.length ? 4 : 5)),
+  };
+}
 
-  if (action === 'shoot') {
-    if (check.success) {
-      const dmg = Math.max(0, stats.damage - combat.shield) + (check.roll === 2 ? 1 : 0);
-      combat.hull = Math.max(0, combat.hull - dmg);
-      lines.push(`${first} hits the ${enemy.name} for ${dmg}${check.roll === 2 ? ' (critical!)' : ''}.`);
-    } else lines.push(`${first} misses.`);
-  } else if (action === 'repair') {
-    if (check.success) { repairHull(state.ship, 2); lines.push(`${first} patches the hull (+2).`); } else lines.push(`${first} fumbles the repair.`);
-  } else if (action === 'flee') {
-    if (check.success) { lines.push(`${first} punches the engines. You get away.`); return end(state, combat, check, lines, 'escaped'); }
-    lines.push(`${first} can't shake them.`);
-  } else if (action === 'negotiate') {
-    if (check.success) { lines.push(`${first} talks them down. They leave.`); return end(state, combat, check, lines, 'deal'); }
-    lines.push(`${first}'s words fall flat.`);
+// Before a new turn: people who can't serve any more leave their posts, and closed posts empty.
+export function tidyPosts(state, content, combat) {
+  combat.shipShield = Math.min(combat.shipShield, shipShieldMax(state, content));
+  const able = new Set(testers(state, content).map((c) => c.id));
+  const status = postStatus(state, content, combat);
+  for (const p of POSTS) combat.posts[p] = status[p].open ? (combat.posts[p] ?? []).filter((id) => able.has(id)) : [];
+  const other = combat.repair === 'hull' ? 'shield' : 'hull';
+  if (!status.repair[combat.repair].open && status.repair[other].open) combat.repair = other;
+}
+
+function checkOrders(state, content, combat, posts, repair) {
+  const able = new Set(testers(state, content).map((c) => c.id));
+  const status = postStatus(state, content, combat);
+  const seen = new Set();
+  for (const p of POSTS) {
+    if (!posts[p].length) continue;
+    const g = p === 'repair' && status.repair.open ? status.repair[repair] : status[p];
+    if (!g?.open) throw new Error(g?.reason ?? 'Unknown repair.');
+    for (const id of posts[p]) {
+      if (!able.has(id)) throw new Error("That person can't take a post.");
+      if (seen.has(id)) throw new Error("Nobody can be on two posts at once.");
+      seen.add(id);
+    }
   }
+  return status;
+}
 
-  lines.push(...partRisks(random, state.ship, content, action));
-  if (combat.hull <= 0) {
-    for (const e of enemy.reward) { const l = applyEffect(random, state, content, e, {}, enemy.name); if (l) lines.push(l); }
-    lines.unshift(`The ${enemy.name} is beaten!`);
-    log(state, `Defeated a ${enemy.name}.`, 'other');
-    return end(state, combat, check, lines, 'victory');
+// Damage goes through the shield first; returns what reaches the hull.
+function throughShield(holder, field, damage) {
+  const absorbed = Math.min(holder[field], damage);
+  holder[field] -= absorbed;
+  return damage - absorbed;
+}
+
+export function finishVictory(random, state, content, combat) {
+  const enemy = content.enemies[combat.enemyId];
+  const lines = [`The ${enemy.name} is beaten!`];
+  for (const e of enemy.reward) { const l = applyEffect(random, state, content, e, {}, enemy.name); if (l) lines.push(l); }
+  log(state, `Defeated a ${enemy.name}.`, 'other');
+  return lines;
+}
+
+const DO = {
+  shoot(random, state, content, combat, check, who) {
+    const enemy = content.enemies[combat.enemyId];
+    if (!check.success) return [`${who} missed.`];
+    const damage = shipStats(state.ship, content).damage + check.extra;
+    const hit = throughShield(combat, 'shield', damage);
+    combat.hull = Math.max(0, combat.hull - hit);
+    if (!hit) return [`${who} hit the ${enemy.name}, but its shield took it all.`];
+    return [`${who} hit the ${enemy.name} for ${hit}${hit < damage ? ` (its shield took ${damage - hit})` : ''}.`];
+  },
+  repair(random, state, content, combat, check, who) {
+    const hull = combat.repair === 'hull';
+    if (!check.success) return [hull ? `${who} couldn't patch the hull.` : `${who} couldn't raise the shield.`];
+    const amount = PATCH + check.extra;
+    if (hull) {
+      const before = state.ship.hull;
+      state.resources.spares -= 1;
+      repairHull(state.ship, amount);
+      return [`${who} patched the hull ${plus(state.ship.hull - before)}, using 1 spare.`];
+    }
+    const before = combat.shipShield;
+    combat.shipShield = Math.min(shipShieldMax(state, content), before + amount);
+    return [`${who} raised the shield ${plus(combat.shipShield - before)}.`];
+  },
+  flee(random, state, content, combat, check, who) {
+    if (!check.success) return [`${who} couldn't shake them.`];
+    combat.distance += 1 + check.extra;
+    return [combat.distance >= content.enemies[combat.enemyId].distance ? `${who} punched the engines. You get away.` : `${who} opened some distance.`];
+  },
+  interact(random, state, content, combat, check, who, ids) {
+    if (!check.success) return [`${who} got nowhere: the words fell flat.`];
+    combat.parley = { ids };
+    return [`${who} got through to them.`];
+  },
+};
+
+// One turn: { results: [{ post, check, lines }], lines, end, parley }. With parley, the turn waits
+// for chooseParley (parley.js), and the enemy acts after it.
+export function combatTurn(random, state, content, combat, { posts: orders = {}, repair = combat.repair }) {
+  const posts = Object.fromEntries(POSTS.map((p) => [p, [...(orders[p] ?? [])]]));
+  const status = checkOrders(state, content, combat, posts, repair);
+  Object.assign(combat, { posts, repair });
+  const results = [], lines = [];
+  const done = (end, parley = false) => {
+    combat.log.push(...results.flatMap((r) => r.lines), ...lines);
+    return { results, lines, end, parley };
+  };
+  for (const post of POSTS) {
+    const ids = posts[post];
+    if (!ids.length) continue;
+    if (post === 'interact' && !parleyOptions(state, content, combat, ids).length) {
+      results.push({ post, check: null, lines: ['No one there has anything to say.'] });
+      continue;
+    }
+    const { attribute, difficulty } = status[post];
+    const check = { ...rollPost(random, state, content, { ids, attribute, difficulty, action: post }), attribute, difficulty };
+    const told = DO[post](random, state, content, combat, check, listNames(ids.map((id) => callName(state.characters[id]))), ids);
+    told.push(...partRisks(random, state.ship, content, post));
+    results.push({ post, check, lines: told });
+    if (combat.hull <= 0) { lines.push(...finishVictory(random, state, content, combat)); return done('victory'); }
+    if (combat.distance >= content.enemies[combat.enemyId].distance) return done('escaped');
+    if (combat.parley) return done(null, true);
   }
+  const reply = enemyTurn(random, state, content, combat);
+  lines.push(...reply.lines);
+  return done(reply.end);
+}
 
-  // The enemy does what it announced.
+function woundSomeone(random, state) {
+  const people = aboard(state);
+  if (!people.length) return null;
+  const v = random.pick(people);
+  v.wounded = true;
+  return callName(v);
+}
+
+// The enemy does what it announced, then announces its next action.
+export function enemyTurn(random, state, content, combat) {
+  const enemy = content.enemies[combat.enemyId];
   const intent = combat.intent;
-  combat.charged = false;
-  if (intent.type === 'shoot') {
-    const dmg = Math.max(0, intent.value - stats.shield);
-    state.ship.hull = Math.max(0, state.ship.hull - dmg);
-    lines.push(dmg ? `The ${enemy.name} hits you for ${dmg}.` : `Your shield absorbs the ${enemy.name}'s shot.`);
-    if (dmg > 0) {
-      if (random.chance(0.25)) {
-        const people = aboard(state);
-        if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`${callName(v)} is wounded.`); }
-      }
+  const lines = [];
+  if (combat.loseTurn) {
+    lines.push(`The ${enemy.name} loses its chance to act.`);
+  } else if (intent.type === 'shoot') {
+    combat.charged = false;
+    const hit = throughShield(combat, 'shipShield', intent.value);
+    state.ship.hull = Math.max(0, state.ship.hull - hit);
+    lines.push(hit ? `The ${enemy.name} hits you for ${hit}${hit < intent.value ? ` (your shield took ${intent.value - hit})` : ''}.` : `Your shield absorbs the ${enemy.name}'s shot.`);
+    if (hit) {
+      if (random.chance(0.25)) { const who = woundSomeone(random, state); if (who) lines.push(`${who} is wounded.`); }
       if (random.chance(0.15)) { const p = breakPart(random, state.ship, content); if (p) lines.push(`${p} breaks.`); }
+      combat.shipShield = Math.min(combat.shipShield, shipShieldMax(state, content));
     }
-    if (state.ship.hull <= 0 && enemy.defeat?.type === 'prison') {
-      // Some enemies take prisoners: they board the crippled ship, loot it and take the captain.
-      // The crew limps on with what's left (see captivity.js).
-      state.ship.hull = 1;
-      const loot = Math.ceil(state.resources.credits / 2);
-      state.resources.credits -= loot;
-      lines.push(`The ${enemy.name} boards your crippled ship.${loot ? ` They take ${loot} credits.` : ''}`);
-      const taken = imprison(state, content, enemy.defeat.captor);
-      if (taken) lines.push(`${taken}.`);
-      log(state, `Lost a fight to a ${enemy.name}.`, 'chronicle');
-      return end(state, combat, check, lines, 'captured');
-    }
-    if (state.ship.hull <= 0) {
-      lines.push('The ship breaks apart.');
-      const pod = destroyShip(state, `went down with the ship, fighting a ${enemy.name}`, random, content);
-      if (pod) lines.push(`${pod}.`);
-      return end(state, combat, check, lines, 'defeat');
-    }
+    if (state.ship.hull <= 0) return loseTo(random, state, content, enemy, lines);
   } else if (intent.type === 'charge') {
     combat.charged = true; lines.push(`The ${enemy.name} charges its weapons.`);
   } else if (intent.type === 'repair') {
     combat.hull = Math.min(combat.hullMax, combat.hull + intent.value); lines.push(`The ${enemy.name} patches itself up.`);
   } else if (intent.type === 'board') {
-    const people = aboard(state);
-    if (people.length) { const v = random.pick(people); v.wounded = true; lines.push(`Boarders! ${callName(v)} is wounded before they're pushed out.`); }
+    const who = woundSomeone(random, state);
+    if (who) lines.push(`Boarders! ${who} is wounded before they're pushed out.`);
   }
+  combat.loseTurn = false;
   combat.turn += 1;
-  combat.intent = intentOf(enemy, random.pick(enemy.intents), combat.charged);
-  combat.log.push(...lines);
-  return { check, lines, end: null };
+  combat.intent = intentOf(enemy, combat, random.pick(enemy.intents));
+  return { lines, end: null };
 }
 
-function end(state, combat, check, lines, how) {
-  combat.log.push(...lines);
-  return { check, lines, end: how };
+function loseTo(random, state, content, enemy, lines) {
+  if (enemy.defeat?.type === 'prison') {
+    // Some enemies take prisoners: they board the crippled ship, loot it and take the captain.
+    // The crew limps on with what's left (see captivity.js).
+    state.ship.hull = 1;
+    const loot = Math.ceil(state.resources.credits / 2);
+    state.resources.credits -= loot;
+    lines.push(`The ${enemy.name} boards your crippled ship.${loot ? ` They take ${loot} credits.` : ''}`);
+    const taken = imprison(state, content, enemy.defeat.captor);
+    if (taken) lines.push(`${taken}.`);
+    log(state, `Lost a fight to a ${enemy.name}.`, 'chronicle');
+    return { lines, end: 'captured' };
+  }
+  lines.push('The ship breaks apart.');
+  const pod = destroyShip(state, `went down with the ship, fighting a ${enemy.name}`, random, content);
+  if (pod) lines.push(`${pod}.`);
+  return { lines, end: 'defeat' };
 }

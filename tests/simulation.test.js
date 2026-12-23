@@ -7,8 +7,8 @@ import { loadContent } from '../js/content/loader.js';
 import { buildIndex, contentRoot } from '../tools/build-index.js';
 import { createRandom } from '../js/core/random.js';
 import { newDynasty } from '../js/rules/world.js';
-import { visibleOptions, chooseOption, startEvent, pickEvent } from '../js/rules/events.js';
-import { startCombat, combatActions, combatTurn } from '../js/rules/combat.js';
+import { visibleOptions, chooseOption, startEvent, pickEvent, testers } from '../js/rules/events.js';
+import { startCombat, combatTurn, postStatus, POSTS } from '../js/rules/combat.js';
 import { destinations, travel, placeActions, doAction, inTrouble, defaultRescue } from '../js/rules/travel.js';
 import { lifeOver, possibleHeirs, passInheritance, endDynasty } from '../js/rules/inheritance.js';
 import { aboard } from '../js/rules/characters.js';
@@ -28,11 +28,14 @@ function playEvent(r, st, picked, depth = 0) {
 }
 
 function fight(r, st, enemyId) {
-  const c = startCombat(enemyId, content);
-  for (let i = 0; i < 30 && st.ship && !lifeOver(st); i++) {
-    const acts = combatActions(st, content, c).filter((a) => a.available);
-    const who = r.pick(aboard(st)).id;
-    const res = combatTurn(r, st, content, c, { action: r.pick(acts).id, whoId: who });
+  const c = startCombat(enemyId, content, st);
+  for (let i = 0; i < 60 && st.ship && !lifeOver(st); i++) {
+    const status = postStatus(st, content, c);
+    const posts = { shoot: [], repair: [], flee: [], interact: [] };
+    for (const who of testers(st, content)) posts[r.pick(POSTS.filter((p) => status[p].open))].push(who.id);
+    const repair = ['shield', 'hull'].filter((k) => status.repair[k].open);
+    const res = combatTurn(r, st, content, c, { posts, repair: repair.length ? r.pick(repair) : 'shield' });
+    if (res.parley) c.parley = null;
     if (res.end) return res.end;
   }
   return null;
