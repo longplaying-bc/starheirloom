@@ -62,17 +62,13 @@ Decisões do autor, para não resolver por acidente num evento:
 - Quem foi o acidente: qual antepassado, e se foi mesmo um acidente.
 - Se o Emperor está vivo.
 
-## Memórias que as forças já usam
+## Memórias das forças
+
+Quando um evento gravar uma memória sobre uma das forças, anote aqui, para outros eventos poderem usá-la.
 
 | Memória | O que aconteceu | Onde pesa |
 |---|---|---|
-| `tithe_dodged` | a família enganou ou enfrentou um fiscal | o próximo Tithe vem mais caro |
-| `halden_favor` | levou uma caixa para o Halden, ou vendeu um segredo a ele | Halden resolve um Tithe, uma vez |
-| `halden_betrayed` | entregou o Halden à polícia | ele não oferece mais trabalho |
-| `house_ally` | ganhou a amizade da House Vantar | a Casa resolve um Tithe, uma vez |
-| `helped_the_bride` | ajudou a noiva a fugir | livre para uma continuação |
-| `child_given_to_the_loom` | entregou um filho à Ordem | livre para uma continuação |
-| `taught_by_the_loom` | deixou a Ordem ensinar um filho | livre para uma continuação |
-| `refused_the_loom` | recusou a Ordem ou mentiu para ela | livre para uma continuação |
+| *(nenhuma ainda)* | | |
 
-Um filho entregue à Ordem continua vivo e **pode ser escolhido como herdeiro** quando o capitão morre.
+Bom saber: um filho do capitão que sai da nave (`- {crew} leaves`) continua vivo e **pode ser escolhido como
+herdeiro** quando o capitão morre. Serve para histórias em que a Ordem leva uma criança.
