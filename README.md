@@ -28,7 +28,7 @@ Everything the game says lives in plain text files in `content/`:
 | `content/places/` | kinds of stops and their names |
 | `content/names/` | names: `women.txt`, `men.txt`, `neutral.txt` (about 1 in 4 men and women get one), `surnames.txt` and `nicknames.txt` (for recruits), `ships.txt` |
 
-The full format is in `.claude/skills/write-event/format.md`. A complete example:
+The universe and its design rules are in `docs/universo.md` (in Portuguese). The full format is in `.claude/skills/write-event/format.md`. A complete example:
 `content/events/station/old-debt.txt`.
 
 ### Crew and relations

@@ -12,6 +12,9 @@ Portuguese), but **everything you write into the game is in English**.
 ## Steps
 
 1. **Read the reference.** Open `.claude/skills/write-event/format.md` in this folder.
+   Read `docs/universo.md` too: the universe (Throne, Loom, Houses, Syndicates, Margin), its design
+   rules, what must stay unexplained, and the memories its forces use. When an event adds a memory
+   about one of them, add it to the table there.
    Then list what already exists, so you reuse names exactly:
    - traits: `content/traits/*.txt` (the `# Name` line is the name)
    - parts: `content/parts/*.txt`
