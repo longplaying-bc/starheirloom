@@ -40,7 +40,7 @@ test('the enemy announces its action', () => {
 test('shooting: weapon damage, and more with more hands', () => {
   for (const [hands, left] of [[0, 6], [1, 4], [2, 3]]) {
     const st = crewOf(); const c = startCombat('charger', content, st);
-    go(st, c, { shoot: [cap(st), mate(st)].slice(0, hands) });
+    go(st, c, { shoot: [cap(st), mate(st)].slice(0, hands) }, { roll: 1 });
     assert.equal(c.hull, left, `${hands} shooting`);
   }
 });

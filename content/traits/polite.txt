@@ -1,5 +1,5 @@
 # Polite
-bonus: charm +1 on negotiate
+bonus: charm +1 on interact
 when chosen: rude -2, kind +1
 birth chance: 3
 

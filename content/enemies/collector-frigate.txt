@@ -1,10 +1,28 @@
 # Collector Frigate
-hull: 9
-damage: 2
-shield: 1
+hull: 14
+damage: 3
+shield: 2
 intents: shoot, charge, repair, shoot
 reward: credits +300
-negotiable: yes
+interact: 4
+distance: 1
 defeat: prison by debt collectors
 
 The debt collectors of the Halden Syndicate. They always collect.
+
+talk: "This conversation is being recorded, and billed."
+
+* Pay a part of what they say you owe
+  result: A receipt prints out of a slot you didn't know your console had. "A pleasure. Until next quarter."
+  - credits -200
+  - end fight
+
+* Contest the paperwork
+  result: Form 11-B must be read aloud, in full, by both parties. The guns wait politely.
+  - enemy loses turn
+
+* {crew} goes over the numbers
+  if: crew has trait Economist
+  result: {crew} finds the mistake on page nine. The Syndicate owes YOU eleven credits. They leave very quickly, and pay in coins.
+  - credits +11
+  - end fight

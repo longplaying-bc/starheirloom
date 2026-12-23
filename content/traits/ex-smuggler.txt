@@ -1,5 +1,5 @@
 # Ex-Smuggler
-bonus: charm +1 on negotiate
+bonus: charm +1 on interact
 bonus: piloting +1 on flee
 likes: Gambler
 inheritable: no

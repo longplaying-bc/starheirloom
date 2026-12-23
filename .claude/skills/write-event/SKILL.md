@@ -90,7 +90,8 @@ Portuguese), but **everything you write into the game is in English**.
    Notes about memories that are never checked are fine when the author plans a follow-up.
 
 5. **Offer what's missing.** If the event mentions a trait, part or enemy that doesn't
-   exist, offer to create its sheet (formats in `format.md`), then verify again.
+   exist, offer to create its sheet (formats in `format.md`), then verify again. A new enemy
+   should come with 2–3 interactions.
 
 6. **Show and suggest a test.** Show the final file, summarize the choices you made in one
    short list, and tell the author they can try it at the game address with `?author`

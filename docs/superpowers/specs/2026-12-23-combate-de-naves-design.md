@@ -67,10 +67,10 @@ As chances mudam na hora em que alguém troca de posto. Cada posto mostra a list
 - **Bônus de peças** contam uma vez por posto **[aceito]**. Bônus que valem para todos a bordo (Strategist) e os de motim também contam uma vez por posto **[Claude]**.
 - **Dado:** um só por posto, de −2 a +2.
 - **Sucesso:** soma + dado maior ou igual à dificuldade. O resultado +2 no dado sempre dá certo, então todo posto ocupado tem pelo menos 20% **[aceito]**.
-- **Extra:** cada 3 pontos acima da dificuldade dão +1 ao efeito, menos em Interagir. Se o sucesso veio só do +2 no dado, não há extra.
+- **Extra:** cada 4 pontos acima da dificuldade dão +1 ao efeito, menos em Interagir. (Eram 3; as simulações pediram 4, ver seção 8.) Se o sucesso veio só do +2 no dado, não há extra.
 - **Traço de sorte** (segunda tentativa, uma vez por ano): vale para o posto em que a pessoa está, no máximo uma por posto por turno **[Claude]**.
 
-Exemplo: Kara (4) e Bo (2) contra dificuldade 4 somam 6. O acerto é garantido, com 40% de chance de +1.
+Exemplo: Kara (4) e Bo (2) contra dificuldade 4 somam 6. O acerto é garantido, com 20% de chance de +1.
 
 ## 5. Os postos
 
@@ -178,13 +178,13 @@ talk: "Talk fast."
 | Inimigo | Distância | Ideias |
 |---|---|---|
 | Thug | 1 | suborno; insultar a nave (perde o turno); perguntar quem o mandou (sorteio) |
-| Pirate Cutter | 2 | entregar suprimentos para que parta; blefar que há reforço (perde o turno); um Ex-Smuggler cita um nome conhecido (encerra) |
+| Pirate Cutter | 3 (era 2) | entregar suprimentos para que parta; blefar que há reforço (perde o turno); um Ex-Smuggler cita um nome conhecido (encerra) |
 | Collector Frigate | 1 | pagar parte da dívida; contestar a papelada (perde o turno); um Economist acha erro na conta (encerra) |
 | Void Leech | 1 | oferecer calor, gastando combustível, para que parta; um Artist canta para ela (dano −1); piscar as luzes (sorteio) |
 
 ## 8. Equilíbrio
 
-Os números deste documento são ponto de partida. Quem constrói ajusta dificuldades, distância para escapar, casco, dano e escudo dos inimigos e o passo de 3 pontos do extra, simulando lutas com tripulações de 1 a 5 pessoas, nave inicial e nave melhorada. Metas **[Claude]**:
+Os números deste documento são ponto de partida. Quem constrói ajusta dificuldades, distância para escapar, casco, dano e escudo dos inimigos e o passo do extra, simulando lutas com tripulações de 1 a 5 pessoas, nave inicial e nave melhorada. Metas **[Claude]**:
 
 - Nas lutas jogadas para vencer, a maioria dura de 3 a 6 turnos.
 - Jogando com sensatez, menos de 1% das lutas passam de 15 turnos.

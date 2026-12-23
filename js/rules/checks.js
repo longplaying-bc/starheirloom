@@ -91,7 +91,7 @@ export function rollCheck(random, state, content, args) {
 // Combat posts: several people share one roll. Each adds their attribute and their own modifiers
 // (never less than 0); parts and the rest of the ship count once. A roll of +2 always succeeds,
 // and every EXTRA_STEP points above the difficulty make the result 1 stronger.
-export const EXTRA_STEP = 3;
+export const EXTRA_STEP = 4;
 const share = (list) => list.length / ROLLS.length;
 
 function judge(sum, difficulty, roll) {

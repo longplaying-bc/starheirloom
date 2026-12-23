@@ -1,9 +1,28 @@
 # Thug
-hull: 4
+hull: 5
 damage: 1
 intents: shoot, board, shoot
 reward: credits +80
-negotiable: yes
+interact: 3
+distance: 1
 defeat: prison by thugs
 
 A hired gun in a borrowed skiff.
+
+talk: "Talk fast. I'm paid by the hour, and the hour's nearly up."
+
+* Offer him more than he's being paid
+  result: He counts it twice, bites one coin, and remembers another appointment.
+  - credits -100
+  - end fight
+
+* Insult his ship
+  tags: rude
+  result: "It's a RENTAL!" He spends the next minute shouting instead of aiming.
+  - enemy loses turn
+
+* Ask who sent him
+  random: He thinks about it. Then he thinks about what he's being paid. "You know what? Not enough." He leaves.
+    - end fight
+  random: "Wrong question." He cracks his knuckles over the open channel. It goes on for a while.
+    - enemy damage +1

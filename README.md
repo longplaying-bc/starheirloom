@@ -51,6 +51,13 @@ Every pair of people has one relation number, from −10 to +10, shown as a band
 - **Loyal:** a trait with `loyal: yes` never steals, deserts or leaves with a new captain.
 - **Heirs:** children, or crew who are at least friends with the captain.
 
+### Ship combat
+
+Each turn the enemy says what it will do, and you split the crew between **Shoot** (Toughness),
+**Repair** (Tech: shield or hull), **Flee** (Piloting) and **Interact** (Charm). People on the same
+post add up and share one roll. Interact opens the options written in the enemy's file: see
+"Enemies" in the format reference, or section 5 of `docs/guia-do-autor.md`.
+
 ### The easy way: ask Claude
 Open this project with Claude Code and describe your event however you like, in
 English or Portuguese:
@@ -94,5 +101,6 @@ Music loops by situation: `audio/place.mp3`, `audio/travel.mp3`, `audio/combat.m
 
 - `npm test` — rule and content tests (Node 22, no dependencies)
 - `npm run verify` — check all content files
+- `npm run combat` — plays hundreds of fights per enemy, to balance them
 - `npm run smoke` — browser smoke test (needs Playwright)
 - Design: `docs/design/`, implementation plan: `docs/superpowers/plans/`

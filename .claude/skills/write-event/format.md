@@ -289,7 +289,7 @@ interactions, so the option never shows up for them at all.
 ## Traits — `content/traits/<name>.txt`
 ```
 # Gunner
-bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair, flee, negotiate (omit = always),
+bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair, flee, interact (omit = always),
                                    or an option tag: "tech +2 on plants" counts in tests of options tagged plants
 clashes: Coward                 ← relations sour while both are aboard
 likes: Gambler                  ← relations improve while both are aboard
@@ -352,18 +352,51 @@ Example: `content/events/travel/the-voice-in-the-vents.txt`.
 ## Enemies — `content/enemies/<name>.txt`
 ```
 # Thug
-hull: 4
+hull: 5
 damage: 1
-shield: 0
-intents: shoot, board, shoot    ← shoot, charge (next shot doubles), repair, board (wounds someone)
+shield: 0                       ← a bar: used up before the hull, doesn't come back
+intents: shoot, board, shoot    ← starts with the first, then at random: shoot, charge (next shot
+                                   doubles), repair (+2), board (wounds someone, ignores the shield)
 reward: credits +80, spares +1  ← effects, comma separated
-negotiable: yes
+interact: 3                     ← Charm difficulty to get through to them (default 4)
+distance: 1                     ← distance to open to escape: 1 slow, 3 fast (default 1)
 defeat: prison by thugs         ← if you lose: "prison by X" (they loot half the credits and take the
                                    captain; prison events with "captor is thugs") or "death" (default:
                                    the ship is destroyed)
 
 A hired gun in a borrowed skiff.
+
+talk: "Talk fast."              ← shown when the Interact post succeeds (optional)
+
+* Offer him more than he's being paid
+  result: He counts it twice and leaves.
+  - credits -100
+  - end fight
+
+* {crew} mentions an old friend
+  if: crew has trait Ex-Smuggler
+  result: {crew} knows his boss. He lets you pass.
+  - end fight
+
+* Ask who sent him
+  random: He thinks about it, and leaves.
+    - end fight
+  random: "Wrong question."
+    - enemy damage +1
 ```
+**Interactions** are written like event options. They show only after the Interact post (pooled Charm)
+succeeds; the one picked simply works, once per fight. "Back to the fight" is always added.
+- `result:` is the text told afterwards; `random:`, `if:` and `tags:` work as in events.
+- `if: crew has trait X` looks only at the people on Interact; that person becomes `{crew}`.
+- `{target}` needs an `if:` about a target.
+- Only here: `end fight` (no reward), `enemy loses turn`, `enemy damage/shield/hull +N/-N`, `shield +N`.
+- All other effects work. `→ event: x` ends the fight. A cost the player can't pay closes the option.
+- Not here: `[test: ...]`, `success:`, `failure:`, `help:`, `→ combat:`.
+- Without options: `negotiable: yes` (or someone aboard with a bonus `on interact`) offers only a truce,
+  difficulty 5.
+
+Write 2–3 per enemy: one that costs something and ends the fight, one that wins a turn, and one
+that needs a trait or is a gamble. Check the balance with `node tools/simulate-combat.js`.
 
 ## Places — `content/places/<type>.txt`
 ```

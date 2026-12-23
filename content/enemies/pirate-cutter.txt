@@ -1,8 +1,27 @@
 # Pirate Cutter
-hull: 6
+hull: 9
 damage: 2
 intents: shoot, charge, shoot
 reward: credits +150, spares +1
+interact: 4
+distance: 3
 defeat: prison by pirates
 
 Fast, mean, and painted with teeth.
+
+talk: "Last words? Make them good, we write the best ones on the wall."
+
+* Dump the pantry into space for them
+  result: The cutter breaks off to chase tinned peaches. Pirates don't get many vegetables either.
+  - supplies -4
+  - end fight
+
+* Swear the Navy is one jump behind you
+  tags: lie
+  result: The cutter spins around to look. There is nothing there. It takes them a while to be sure.
+  - enemy loses turn
+
+* {crew} mentions an old friend
+  if: crew has trait Ex-Smuggler
+  result: A long silence. "You know Big Orsolya?" {crew} does. {crew} even owes her money. The cutter dips its lights and lets you pass.
+  - end fight

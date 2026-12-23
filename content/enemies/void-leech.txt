@@ -1,8 +1,31 @@
 # Void Leech
-hull: 5
-damage: 1
-intents: board, shoot, repair
+hull: 7
+damage: 2
+intents: board, shoot, shoot
 reward: supplies +3
+interact: 4
+distance: 1
 defeat: death
 
 It wants your warmth. And your hull plating.
+
+talk: It stops chewing. Something the size of a door turns toward your lights, and waits.
+
+* Vent some fuel and let it have the heat
+  tags: kind
+  result: It wraps itself around the burning cloud, humming, and forgets you were ever there.
+  - fuel -1
+  - end fight
+
+* {crew} sings to it
+  if: crew has trait Artist
+  tags: beauty
+  result: {crew} puts a hand on the bulkhead and sings, low. The leech goes slack, listening. It still bites after that, but gently.
+  - enemy damage -1
+  - enemy loses turn
+
+* Flash the running lights at it
+  random: It flashes back. It flashes back for a long time. Then it drifts off, apparently satisfied.
+    - end fight
+  random: It takes the lights for an invitation.
+    - enemy damage +1

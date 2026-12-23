@@ -56,7 +56,7 @@ test('two people on a post add up', () => {
   const both = P.predictPost(st, content, shoot(['bo', 'kara'], 4));
   assert.equal(both.sum, 6);
   assert.equal(both.chance, 1);
-  assert.equal(both.extraChance, 0.4);
+  assert.equal(both.extraChance, 0.2);
   assert.deepEqual(both.people.map((p) => [p.id, p.value]), [['kara', 4], ['bo', 2]]);
   assert.equal(P.predictPost(st, content, shoot(['kara'], 4)).chance, 0.6);
 });
@@ -86,10 +86,10 @@ test('a lone wounded captain still has one chance in five', () => {
   assert.equal(r.extra, 0);
   assert.equal(P.rollPost(fixedRandom(1), st, content, shoot(['kara'])).success, false);
 });
-test('every 3 points above the difficulty give +1', () => {
+test('every 4 points above the difficulty give +1', () => {
   const st = pairState(4, 2);
-  assert.equal(P.rollPost(fixedRandom(0), st, content, shoot(['kara', 'bo'])).extra, 1);
-  assert.equal(P.rollPost(fixedRandom(-2), st, content, shoot(['kara', 'bo'])).extra, 0);
+  assert.equal(P.rollPost(fixedRandom(1), st, content, shoot(['kara', 'bo'])).extra, 1);
+  assert.equal(P.rollPost(fixedRandom(0), st, content, shoot(['kara', 'bo'])).extra, 0);
 });
 test('luck rerolls once per post', () => {
   const c = { ...content, traits: { ...content.traits, lucky: { id: 'lucky', name: 'Lucky', bonuses: [], reroll: true } } };

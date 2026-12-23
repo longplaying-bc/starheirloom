@@ -353,7 +353,7 @@ Tudo o que um traço pode ter:
 | Linha | Faz |
 |---|---|
 | `bonus: toughness +1` | bônus sempre |
-| `bonus: toughness +1 on shoot` | só numa ação: `shoot`, `repair`, `flee` ou `negotiate` |
+| `bonus: toughness +1 on shoot` | só numa ação: `shoot`, `repair`, `flee` ou `interact` (o antigo `negotiate` ainda vale) |
 | `bonus: tech +2 on plants` | só em testes de opções com essa tag |
 | `likes: Gambler` | a relação melhora quando os dois estão a bordo |
 | `clashes: Coward` | a relação piora quando os dois estão a bordo |
@@ -424,32 +424,105 @@ Hums. Sometimes screams.
 
 ---
 
-## 5. Inimigos
+## 5. Inimigos e combate de naves
+
+### 5.1 Como é uma luta
+
+A cada turno, o inimigo anuncia o que vai fazer, e o jogador divide a tripulação entre quatro postos:
+
+| Posto | Habilidade | Se der certo |
+|---|---|---|
+| **Shoot** | Toughness | dano das armas da nave |
+| **Repair** | Tech | +2 de escudo (grátis, some no fim da luta) **ou** +2 de casco (gasta 1 spare) |
+| **Flee** | Piloting | +1 de distância; ao chegar na distância do inimigo, a nave escapa |
+| **Interact** | Charm | abre a tela com as opções que você escreveu para o inimigo |
+
+- Quem está no mesmo posto **soma** a habilidade, com os traços e as peças, e rola **um dado só** (−2 a +2).
+- A dificuldade é 3, menos em Interact, que depende do inimigo. O melhor resultado do dado sempre dá certo.
+- A cada 4 pontos acima da dificuldade, o efeito ganha +1 (menos em Interact).
+- Depois dos postos, o inimigo faz o que anunciou. O tiro gasta primeiro o escudo.
+
+### 5.2 O arquivo do inimigo
 
 ```
 # Thug
-hull: 4                          ← vida
+hull: 5                          ← vida
 damage: 1                        ← dano por tiro
-shield: 0                        ← escudo
-intents: shoot, board, shoot     ← o que ele faz, em ordem sorteada
+shield: 0                        ← escudo: gasta antes da vida e não volta
+intents: shoot, board, shoot     ← o que ele faz: começa pelo primeiro, depois sorteia
 reward: credits +80, spares +1   ← o que você ganha se vencer
-negotiable: yes                  ← dá para negociar
+interact: 3                      ← dificuldade para conversar com ele (se não disser: 4)
+distance: 1                      ← distância para escapar: 1 = lento, 3 = rápido (se não disser: 1)
 defeat: prison by thugs          ← se você perder: "prison by X" ou "death"
 
 A hired gun in a borrowed skiff.
+
+talk: "Talk fast."
+
+* Offer him more than he's being paid
+  result: He counts it twice and leaves.
+  - credits -100
+  - end fight
+
+* Insult his ship
+  tags: rude
+  result: He spends the next minute shouting instead of aiming.
+  - enemy loses turn
+
+* {crew} mentions an old friend
+  if: crew has trait Ex-Smuggler
+  result: {crew} knows his boss. He lets you pass.
+  - end fight
+
+* Ask who sent him
+  random: He thinks about it, and leaves.
+    - end fight
+  random: "Wrong question."
+    - enemy damage +1
 ```
 
 **O que o inimigo pode fazer em cada turno:**
 - `shoot`: atira;
-- `charge`: carrega, e o próximo tiro dobra;
-- `repair`: se conserta;
-- `board`: aborda a nave e fere alguém.
+- `charge`: carrega, e o próximo tiro dobra, mesmo que ele faça outra coisa antes;
+- `repair`: se conserta (+2);
+- `board`: aborda a nave e fere alguém (o escudo não protege).
 
-**Se você perder:**
+### 5.3 As interações
+
+Vêm depois da descrição, como as opções de um evento. O jogador só as vê quando o posto Interact dá certo. Ele escolhe uma, e ela **funciona sem outro teste**. Cada uma vale uma vez por luta. "Back to the fight" aparece sempre, sem você escrever.
+
+| Linha | Faz |
+|---|---|
+| `talk: "Talk fast."` | o que aparece no alto da tela (opcional), antes das opções |
+| `result: texto` | o que se conta depois da escolha |
+| `random: texto` | um de vários resultados, sorteado; para o jogador aparece como `???` |
+| `if: crew has trait Artist` | a opção só aparece se alguém **no posto Interact** tiver o traço; essa pessoa vira o `{crew}` |
+| `tags: rude` | quem gosta ou não gosta reage, como nos eventos |
+
+**Efeitos que só existem aqui:**
+
+| Efeito | Faz |
+|---|---|
+| `end fight` | a luta acaba, sem recompensa (se houver prêmio, escreva: `credits +50`) |
+| `enemy loses turn` | ele não faz o que anunciou |
+| `enemy damage +1` / `-1` | muda o dano dele até o fim da luta |
+| `enemy shield -1` / `enemy hull -2` | muda o escudo ou o casco dele; casco 0 é vitória |
+| `shield +2` | muda o escudo da sua nave |
+
+Os outros efeitos dos eventos também valem (créditos, humor, traços, memórias, `10% chance: …`). `→ event: nome` encerra a luta e abre o evento. Se a opção custa mais do que o jogador tem, ela aparece fechada.
+
+**Não valem aqui:** `[test: …]`, `success:`, `failure:`, `help:` e `→ combat:`. O verificador avisa.
+
+**Inimigo sem opções:** com `negotiable: yes`, ou com alguém a bordo que tenha bônus `on interact`, aparece só "Negotiate a truce" (dificuldade 5). Sem isso, ele não conversa.
+
+### 5.4 Se você perder
+
 - `defeat: prison by pirates`: eles saqueiam metade dos créditos e levam o capitão. Os eventos de prisão podem usar `captor is pirates`.
 - `defeat: death`: a nave é destruída, e todos morrem, a menos que haja uma cápsula de fuga.
 
 Inimigos de hoje: Thug (prisão), Pirate Cutter (prisão), Collector Frigate (prisão), Void Leech (morte).
+
+**Para equilibrar um inimigo novo:** `node tools/simulate-combat.js` joga centenas de lutas e mostra quem vence, por tamanho de tripulação.
 
 ---
 

@@ -128,3 +128,14 @@ test('"on negotiate" means interact', () => {
   assert.equal(sheet.bonuses[0].action, 'interact');
   assert.equal(parseSheet('# R\nslot: utility\nrisk: 10% sparks on negotiate\n', 'p.txt', 'part').sheet.risk.when, 'interact');
 });
+
+test('the enemy examples in the guides are valid', async () => {
+  const { readFile } = await import('node:fs/promises');
+  for (const file of ['docs/guia-do-autor.md', '.claude/skills/write-event/format.md']) {
+    const text = await readFile(new URL(`../${file}`, import.meta.url), 'utf8');
+    const example = text.match(/```\n(# Thug\n[\s\S]*?)```/)[1].replace(/ +←.*$/gm, '').replace(/^ {20,}.*\n/gm, '');
+    const { sheet, errors } = parseSheet(example, 'enemies/thug.txt', 'enemy');
+    assert.deepEqual(errors, [], file);
+    assert.ok(sheet.options.length >= 3 && sheet.talk && sheet.interact === 3, file);
+  }
+});
