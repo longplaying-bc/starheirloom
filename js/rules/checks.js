@@ -39,14 +39,14 @@ function sharedModifiers(state, content, args) {
       for (const t of c.traits) for (const b of content.traits[t]?.shipBonuses ?? []) if (applies(b)) mods.push({ source: `${c.name} (${content.traits[t].name})`, value: b.value });
     }
   }
-  if (state.ship && who.whereabouts === 'ship') {
+  if (!args.foot && state.ship && who.whereabouts === 'ship') {
     for (const item of Object.values(state.ship.slots)) {
       if (!item || item.broken) continue;
       const part = content.parts[item.part];
       for (const b of part?.bonuses ?? []) if (applies(b)) mods.push({ source: `${part.name} (part)`, value: b.value });
     }
   }
-  if (state.mutiny && !state.captivity) {
+  if (!args.foot && state.mutiny && !state.captivity) {
     const s = activeSides(state);
     if (s.loyal.length) mods.push({ source: 'Loyal crew', value: s.loyal.length });
     if (s.mutineers.length > 1) mods.push({ source: 'Mutineers', value: -(s.mutineers.length - 1) });
@@ -99,12 +99,14 @@ function judge(sum, difficulty, roll) {
   return { success: total >= difficulty || roll === 2, total, extra: Math.max(0, Math.floor((total - difficulty) / EXTRA_STEP)) };
 }
 
-export function predictPost(state, content, { ids, attribute, difficulty, action }) {
+// `foot`: a fight between people. The ship's parts don't help there, and the two sides of a mutiny
+// are in the fight themselves, so they don't count a second time.
+export function predictPost(state, content, { ids, attribute, difficulty, action, foot = false }) {
   const people = ids.map((id) => {
     const modifiers = personalModifiers(state, content, { whoId: id, attribute, action });
     return { id, modifiers, value: Math.max(0, state.characters[id].attributes[attribute] + modifiers.reduce((s, m) => s + m.value, 0)) };
   }).sort((a, b) => b.value - a.value);
-  const modifiers = ids.length ? sharedModifiers(state, content, { whoId: ids[0], attribute, action }) : [];
+  const modifiers = ids.length ? sharedModifiers(state, content, { whoId: ids[0], attribute, action, foot }) : [];
   const sum = [...people, ...modifiers].reduce((s, x) => s + x.value, 0);
   const outcomes = ROLLS.map((roll) => judge(sum, difficulty, roll));
   return { people, modifiers, sum, chance: share(outcomes.filter((o) => o.success)), extraChance: share(outcomes.filter((o) => o.extra > 0)) };

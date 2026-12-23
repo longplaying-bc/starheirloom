@@ -9,8 +9,13 @@ import { enemyTurn, finishVictory, refreshIntent, shipShieldMax } from './combat
 // Enemies nobody wrote options for: some can still be talked into a truce.
 const TRUCE = { text: 'Negotiate a truce', line: 1, showIf: [], tags: [], help: [], test: null, effects: [{ type: 'endFight' }], success: { text: 'An understanding is reached. They leave.', effects: [] }, failure: null };
 
+// The sheet of whoever this fight is against: a ship's (content/enemies) or people's (content/foes).
+// The mutineers can be fought even if nobody wrote a file for them.
+const MUTINEERS_DEFAULT = { id: 'mutineers', name: 'Mutineers', people: [], moves: ['hit'], negotiable: true, interact: null, distance: 1, talk: '', options: [] };
+export const enemyOf = (content, combat) => (combat.foot ? content.foes[combat.enemyId] ?? (combat.enemyId === 'mutineers' ? MUTINEERS_DEFAULT : undefined) : content.enemies[combat.enemyId]);
+
 export function interactionsOf(state, content, combat) {
-  const enemy = content.enemies[combat.enemyId];
+  const enemy = enemyOf(content, combat);
   const talker = () => aboard(state).some((c) => c.traits.some((t) => content.traits[t]?.bonuses.some((b) => b.action === 'interact')));
   const options = enemy.options.length ? enemy.options : enemy.negotiable || talker() ? [TRUCE] : [];
   return { id: combat.enemyId, title: enemy.name, text: '', options };
@@ -40,7 +45,7 @@ export function talkBlock(state, content, combat, ids) {
 // What the enemy says when it starts listening, with names filled in.
 export function talkLine(state, content, combat) {
   const [crew] = byCharm(state, content, combat.parley?.ids ?? []);
-  return fillText(content.enemies[combat.enemyId].talk ?? '', state, { crew });
+  return fillText(enemyOf(content, combat).talk ?? '', state, { crew });
 }
 
 // What the people on Interact can do now. {crew} is the best talker among them who fits the
@@ -65,7 +70,7 @@ const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
 // Applies the effects that only exist in a fight; undefined for all the others.
 function combatEffect(random, state, content, combat, outcome, e) {
   if (e.type === 'chance' && COMBAT_EFFECTS.has(e.effect.type)) return random.chance(e.percent / 100) ? combatEffect(random, state, content, combat, outcome, e.effect) : '';
-  const name = content.enemies[combat.enemyId].name;
+  const name = enemyOf(content, combat).name;
   switch (e.type) {
     case 'endFight': outcome.over = true; return '';
     case 'enemyLosesTurn': combat.loseTurn = true; return '';

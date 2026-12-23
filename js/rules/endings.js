@@ -3,6 +3,8 @@
 import { alive } from '../content/conditions.js';
 import { applyOutcome, settleMutiny } from './events.js';
 import { startCombat } from './combat.js';
+import { startFight } from './foot.js';
+import { enemyOf } from './parley.js';
 
 const ENDING = { victory: 'victory', escaped: 'escape', deal: 'truce', defeat: 'defeat', captured: 'defeat' };
 const silent = (bindings = {}) => ({ text: '', applied: [], next: null, bindings });
@@ -24,8 +26,11 @@ function settled(state, told) {
 
 // Starts the fight an option led to: { combat }, or { ending } if there is nobody to fight.
 export function beginFight(random, state, content, next, story) {
-  const combat = next.type === 'combat' && state.ship && content.enemies[next.id] ? startCombat(next.id, content, state) : null;
-  if (!combat) return { ending: settled(state, silent(story.bindings)) };
+  const foot = next.type === 'fight';
+  const known = enemyOf(content, { foot, enemyId: next.id });
+  if (!known || (!foot && !state.ship)) return { ending: settled(state, silent(story.bindings)) };
+  const combat = foot ? startFight(random, state, content, { ...next, bindings: story.bindings }) : startCombat(next.id, content, state);
+  if (!combat) return { ending: concludeFight(random, state, content, { story }, 'victory') };
   combat.story = story;
   return { combat };
 }

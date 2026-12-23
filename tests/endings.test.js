@@ -115,3 +115,14 @@ test("the ending's {crew} is the event's, not whoever talked", () => {
   const e = s.end(combat, 'victory', { bindings: { crew: s.st.pilotId } });
   assert.equal(e.text, 'Kara takes the spike.');
 });
+test('an event starts a fight on foot, and wins it if nobody is there', () => {
+  const s = scene('* Fight\n  - → fight: Moe, with {crew}\n  victory: Won.\n    - credits +5\n  defeat: Lost.');
+  s.content.foes = { moe: { id: 'moe', name: 'Moe', people: [{ name: 'Moe', life: 3, damage: 1 }], moves: ['hit'], distance: 1, options: [] } };
+  const { combat } = s.begin(s.choose());
+  assert.equal(combat.foot, true); assert.deepEqual(combat.fighters.map((f) => f.id), [s.st.crew[0]]);
+  assert.equal(s.end(combat, 'victory').text, 'Won.');
+  const t = scene('* Fight\n  - → fight: mutineers\n  victory: Nobody there.\n  defeat: Lost.');
+  assert.equal(t.begin(t.choose()).ending.text, 'Nobody there.');
+  const u = scene('* Fight\n  - → fight: Gone\n  victory: Won.\n  defeat: Lost.');
+  assert.equal(u.begin(u.choose()).ending.text, '');
+});
