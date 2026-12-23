@@ -3,6 +3,7 @@ import { el, button, art } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar } from './common.js';
 import { turnReport } from './screen-combat.js';
+import { concludeFight } from '../rules/endings.js';
 import { parleyOptions, chooseParley, talkLine } from '../rules/parley.js';
 
 register('parley', (data) => {
@@ -10,9 +11,12 @@ register('parley', (data) => {
   const { combat, last } = data;
   const enemy = c.enemies[combat.enemyId];
   const choose = (index) => {
-    const res = act((r, s, cc) => chooseParley(r, s, cc, combat, index));
+    const { ending, ...res } = act((r, s, cc) => {
+      const told = chooseParley(r, s, cc, combat, index);
+      return { ...told, ending: told.end && concludeFight(r, s, cc, combat, told.end, told) };
+    });
     show('combat', { combat, last: { results: [], text: res.text, applied: res.applied, lines: res.lines },
-      ...(res.end ? { end: res.end, lines: res.lines, next: res.next, bindings: res.bindings } : {}) });
+      ...(res.end ? { end: res.end, ending, lines: res.lines } : {}) });
   };
   const options = parleyOptions(st, c, combat, combat.parley?.ids ?? []).map((o) => {
     const notes = [...o.costs, o.surprise ? '???' : null, o.likes.length ? `😊 ${o.likes.join(', ')}` : null, o.dislikes.length ? `😠 ${o.dislikes.join(', ')}` : null, o.reason].filter(Boolean);

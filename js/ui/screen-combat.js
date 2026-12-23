@@ -3,6 +3,7 @@ import { el, button, art, percent, firstName } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar, postSummary, followEvent } from './common.js';
 import { POSTS, upgradeCombat, tidyPosts, postStatus, combatTurn, describeIntent, shipShieldMax } from '../rules/combat.js';
+import { concludeFight } from '../rules/endings.js';
 import { talkBlock } from '../rules/parley.js';
 import { predictPost } from '../rules/checks.js';
 import { testers } from '../rules/events.js';
@@ -24,9 +25,12 @@ export function turnReport(st, c, last) {
 }
 
 function endScreen(st, c, data) {
-  const next = () => followEvent(data.next, data.bindings) || show('place');
+  const e = data.ending ?? data; // a fight that ended in an older version has no ending
+  const next = () => followEvent(e.next, e.bindings) || show('place');
   return el('section', { class: 'combat-end' }, statusBar(st), el('h2', {}, TITLES[data.end]),
     turnReport(st, c, data.last) ?? list(data.lines),
+    e.text ? el('p', { class: 'story ending' }, e.text) : null,
+    e.applied?.length ? el('ul', { class: 'applied' }, e.applied.map((l) => el('li', {}, l))) : null,
     button('Continue', next, { class: 'primary' }));
 }
 
@@ -76,9 +80,12 @@ register('combat', (data) => {
         () => assign(who.id, p), { 'data-post': p ?? 'rest', 'aria-pressed': String(at === p), disabled: Boolean(p) && !status[p].open, title: p ? status[p].reason : 'Sits this turn out' }))));
   };
   const go = () => {
-    const res = act((r, s, cc) => combatTurn(r, s, cc, combat, { posts: combat.posts, repair: combat.repair }));
+    const { ending, ...res } = act((r, s, cc) => {
+      const turn = combatTurn(r, s, cc, combat, { posts: combat.posts, repair: combat.repair });
+      return { ...turn, ending: turn.end && concludeFight(r, s, cc, combat, turn.end) };
+    });
     const turn = { results: res.results, lines: res.lines };
-    show(res.parley ? 'parley' : 'combat', { combat, last: turn, ...(res.end ? { end: res.end, lines: res.lines } : {}) });
+    show(res.parley ? 'parley' : 'combat', { combat, last: turn, ...(res.end ? { end: res.end, ending, lines: res.lines } : {}) });
   };
 
   return el('section', { class: 'combat' }, statusBar(st),

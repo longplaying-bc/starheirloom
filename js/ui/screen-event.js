@@ -3,7 +3,7 @@ import { app, register, show, act } from './router.js';
 import { statusBar, whoPicker, whoChoice, checkSummary, messages, followEvent } from './common.js';
 import { fillText, visibleOptions, chooseOption, optionBindings, namedTesters, previewOption } from '../rules/events.js';
 import { predictChance } from '../rules/checks.js';
-import { startCombat } from '../rules/combat.js';
+import { storyOf, beginFight } from '../rules/endings.js';
 
 const ATTR = (a) => a.charAt(0).toUpperCase() + a.slice(1);
 
@@ -19,8 +19,15 @@ register('event', (data) => {
   if (data.result) {
     const r = data.result;
     const option = event.options[r.index];
+    const fights = ['combat', 'fight'].includes(r.next?.type);
     const next = () => {
-      if (r.next?.type === 'combat' && st.ship && c.enemies[r.next.id]) return show('combat', { combat: startCombat(r.next.id, c, st) });
+      if (fights) {
+        const { combat, ending } = act((rnd, s, cc) => beginFight(rnd, s, cc, r.next, storyOf(event, r.index, r.bindings ?? bindings)));
+        if (combat) return show(combat.foot ? 'fight' : 'combat', { combat });
+        if (ending.text || ending.applied.length) return show('event', { ...data, result: { index: r.index, check: null, ...ending } });
+        if (!followEvent(ending.next, ending.bindings)) show('place');
+        return;
+      }
       if (!followEvent(r.next, r.bindings ?? bindings)) show('place');
     };
     return el('section', {}, ...header,
@@ -28,7 +35,7 @@ register('event', (data) => {
       r.check ? checkSummary(st, c, r.check, option.test) : null,
       r.text ? el('p', { class: 'story' }, r.text) : null,
       r.applied.length ? el('ul', { class: 'applied' }, r.applied.map((a) => el('li', {}, a))) : null,
-      button(r.next?.type === 'combat' ? 'To battle!' : 'Continue', next, { class: 'primary' }));
+      button(r.next?.type === 'combat' ? 'To battle!' : fights ? 'Fight!' : 'Continue', next, { class: 'primary' }));
   }
 
   const choices = visibleOptions(event, st, bindings, c).map((i) => {

@@ -510,6 +510,7 @@ export function chooseOption(random, state, content, { event, bindings: given },
   const run = (effects, b = bindings) => {
     for (const e of effects) {
       if (e.type === 'goCombat') { next = { type: 'combat', id: e.id }; continue; }
+      if (e.type === 'goFight') { next = { type: 'fight', id: e.id, with: e.with }; continue; }
       if (e.type === 'goEvent') { next = { type: 'event', id: e.id }; continue; }
       const line = onEffect?.(e) ?? applyEffect(random, state, content, e, b, event.title);
       if (line) applied.push(line);
@@ -528,9 +529,6 @@ export function chooseOption(random, state, content, { event, bindings: given },
   const result = check ? (check.success ? option.success : option.failure) : option.random?.length ? drawn?.block : (option.success ?? null);
   const resultBindings = drawn?.b ?? bindings;
   if (result) { text = fillText(result.text, state, resultBindings); run(result.effects, resultBindings); }
-  // A mutiny or retake that ended without saying what happens to the mutineers: a mutiny just
-  // fizzles out; after a retake they are thrown off. Not if the story goes on in another event,
-  // if the captain is (back) in the hold, or dead (then the mutineers keep the ship).
   // The superstitious read omens in other people's tests.
   if (check) {
     for (const c of aboard(state)) {
@@ -540,12 +538,34 @@ export function chooseOption(random, state, content, { event, bindings: given },
     }
   }
   for (const c of aboard(state)) settleMood(c, content);
-  const m = state.mutiny;
-  if (m && !state.captivity && !m.retakePending && alive(state.characters[state.pilotId]) && next?.type !== 'event') {
-    if (m.phase === 'retake') { const line = mutineersLeave(state); if (line) applied.push(line); } else endMutiny(state);
-  }
+  // Not in the middle of a fight, nor before one: the mutiny waits for it (see endings.js).
+  if (!next && !onEffect) { const line = settleMutiny(state); if (line) applied.push(line); }
   const { shown, optionCrew, optionTarget, ...passOn } = resultBindings; // the next event picks its own
   return { text, check, applied, next, bindings: passOn };
+}
+
+// A mutiny or retake that ended without saying what happens to the mutineers: a mutiny just
+// fizzles out; after a retake they are thrown off. Not if the story goes on in another event,
+// if the captain is (back) in the hold, or dead (then the mutineers keep the ship).
+export function settleMutiny(state) {
+  const m = state.mutiny;
+  if (!m || state.captivity || m.retakePending || !alive(state.characters[state.pilotId])) return null;
+  if (m.phase === 'retake') return mutineersLeave(state);
+  endMutiny(state);
+  return null;
+}
+
+// Tells an outcome and applies its effects, outside chooseOption: how a fight ended (endings.js).
+export function applyOutcome(random, state, content, block, bindings, source) {
+  const text = fillText(block.text, state, bindings), applied = [];
+  let next = null;
+  for (const e of block.effects) {
+    if (e.type === 'goEvent') { next = { type: 'event', id: e.id }; continue; }
+    const line = applyEffect(random, state, content, e, bindings, source);
+    if (line) applied.push(line);
+  }
+  for (const c of aboard(state)) settleMood(c, content);
+  return { text, applied, next };
 }
 
 // One random: outcome, among those whose if: lines (if any) are true.
