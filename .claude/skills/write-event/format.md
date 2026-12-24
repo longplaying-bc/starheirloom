@@ -330,7 +330,7 @@ plot escape: 2                   ← in a ship: +2 to flee
 attack mood: -1                  ← on foot: mood −1 if they attack, once a fight
 finish off: 1                    ← on foot: +1 damage to a foe with half their life or less
 discord: yes                     ← on foot: when their interact works, one foe hits another
-life: -1                         ← on foot: 1 life less
+life: -1                         ← on foot: 1 life less (Frail); "life: +1" is 1 more (Bulky)
 loot: 20                         ← on foot: 20 credits after a win, if they are still standing
 truce mood: 1                    ← on foot: everyone's mood +1 if it ends in a truce
 instigator: yes                  ← every month two people aboard get −1 relation

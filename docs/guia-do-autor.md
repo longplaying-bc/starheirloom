@@ -406,7 +406,7 @@ Tudo o que um traço pode ter:
 | `attack mood: -1` | a pé: perde 1 de humor se atacar, uma vez por luta (Coward) |
 | `finish off: 1` | a pé: 1 de dano a mais em quem está com metade da vida ou menos (Ruthless) |
 | `discord: yes` | a pé: quando o Interact dele dá certo, um adversário bate em outro (Instigator) |
-| `life: -1` | a pé: 1 de vida a menos (Frail) |
+| `life: +1` / `life: -1` | a pé: 1 de vida a mais (Bulky) ou a menos (Frail) |
 | `loot: 20` | a pé: 20 créditos se a luta for vencida e ele estiver de pé (Klepto, Sticky Fingers) |
 | `truce mood: 1` | a pé: se a luta acabar em trégua, todos a bordo ganham 1 de humor (Peacemaker) |
 | `instigator: yes` | todo mês, duas pessoas a bordo se desentendem (−1 relação) |

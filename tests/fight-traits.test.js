@@ -68,3 +68,7 @@ test('Peacemaker: a truce lifts everyone, a win does not', () => {
   assert.deepEqual([s.cap, s.mate].map((id) => s.st.characters[id].mood), [6, 6]);
   const w = scene(['peacemaker'], 'one'); w.c.foes[0].life = 1; w.go({ attack: [w.cap] }); assert.equal(w.st.characters[w.cap].mood, 5);
 });
+test('Bulky: 1 more life on foot, and children can inherit it', () => {
+  assert.equal(scene(['bulky']).me.lifeMax, scene([]).me.lifeMax + 1);
+  assert.equal(content.traits.bulky.inheritable, true);
+});
