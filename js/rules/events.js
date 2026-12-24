@@ -12,7 +12,7 @@ import { pronoun } from './gender.js';
 import { imprison, free } from './captivity.js';
 import { precariousShip } from './inheritance.js';
 import { spendDays } from './travel.js';
-import { hasPower, settleMood, felt, changeMood } from './trait-powers.js';
+import { hasPower, settleMood, felt, changeMood, gainTrait } from './trait-powers.js';
 import { ADULT_LOVE } from './family.js';
 import { theShip } from './mutiny.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
@@ -391,7 +391,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
         const pool = (e.traits ?? [e.trait]).filter((t) => !c.traits.includes(t));
         if (!pool.length) return null;
         const t = e.traits ? random.pick(pool) : pool[0];
-        c.traits.push(t); return `${callName(c)} gains ${nameOf(t)}`;
+        const gone = gainTrait(c, content, t); return `${callName(c)} gains ${nameOf(t)}${gone.length ? ` and loses ${gone.map(nameOf).join(', ')}` : ''}`;
       }
       const lost = (e.traits ?? [e.trait]).filter((t) => c.traits.includes(t));
       if (!lost.length) return null;
@@ -451,8 +451,8 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       const berths = shipStats(state.ship, content).berths;
       const [lo, hi] = e.age ?? [18, 45];
       const c = createCharacter(random, content, { age: random.int(lo, hi), gender: e.gender }, state.date);
-      if (e.trait && !c.traits.includes(e.trait)) c.traits[0] = e.trait;
-      for (const t of e.traits ?? []) if (!c.traits.includes(t)) c.traits.push(t);
+      if (e.trait && !c.traits.includes(e.trait)) { c.traits.shift(); gainTrait(c, content, e.trait); }
+      for (const t of e.traits ?? []) if (!c.traits.includes(t)) gainTrait(c, content, t);
       Object.assign(c.attributes, e.attributes ?? {});
       if (e.mood != null) c.mood = e.mood;
       if (e.nickname === '') delete c.nickname; else if (e.nickname) c.nickname = e.nickname;

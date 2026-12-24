@@ -295,6 +295,7 @@ bonus: toughness +1 on shoot     ← repeatable; "on" one of: shoot, repair (shi
                                    or an option tag: "tech +2 on plants" counts in tests of options tagged plants
 clashes: Coward                 ← relations sour while both are aboard
 likes: Gambler                  ← relations improve while both are aboard
+never with: Frail               ← one person can't have both; writing it in one of the two traits is enough
 inheritable: yes                ← can children get it? (default yes). "no" = earned in life (scars,
                                    sequels): never inherited, never born with, new recruits never start with it
 birth chance: 10                ← % of newborns that get it fresh, besides inheriting it (default 5)

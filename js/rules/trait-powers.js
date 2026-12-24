@@ -7,6 +7,17 @@ export const sumPower = (c, content, field) => sheets(c, content).reduce((n, s) 
 export const maxPower = (c, content, field, base = 0) => Math.max(base, ...sheets(c, content).map((s) => s[field] ?? base));
 export const firstWith = (c, content, field) => sheets(c, content).find((s) => s[field]);
 
+// Traits one person can't have together ("never with: Frail"); saying it in one of the two is enough.
+const opposed = (content, a, b) => Boolean(content.traits[a]?.neverWith?.includes(b) || content.traits[b]?.neverWith?.includes(a));
+// The same traits, without any that can't go with one before it in the list.
+export const compatible = (content, traits) => traits.reduce((kept, t) => (kept.some((k) => opposed(content, k, t)) ? kept : [...kept, t]), []);
+// Gives someone a trait: it takes the place of any that can't go with it. Returns the ones that went.
+export function gainTrait(c, content, trait) {
+  const gone = c.traits.filter((t) => opposed(content, t, trait));
+  c.traits = [...c.traits.filter((t) => t !== trait && !gone.includes(t)), trait];
+  return gone;
+}
+
 // Mood stays 0..10, and never below a "mood floor" trait (Cheerful).
 export function settleMood(c, content) {
   c.mood = Math.max(0, Math.min(10, c.mood), Math.min(10, maxPower(c, content, 'moodFloor')));

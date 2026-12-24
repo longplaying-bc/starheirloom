@@ -1,5 +1,6 @@
 # Bulky
 life: +1
+never with: Frail
 birth chance: 2
 
 Built like a cargo door. Has been mistaken for one.

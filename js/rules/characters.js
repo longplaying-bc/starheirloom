@@ -1,6 +1,6 @@
 // People: creation, aging, death, children and how traits pass to them.
 import { ageOf } from '../core/time.js';
-import { hasPower, sumPower, maxPower, firstWith, settleMood, changeMood } from './trait-powers.js';
+import { hasPower, sumPower, maxPower, firstWith, settleMood, changeMood, compatible } from './trait-powers.js';
 import { childChance } from './family.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation, relationOf } from './relations.js';
@@ -26,7 +26,8 @@ export function createCharacter(random, content, { age, traits, parents = [], na
     // Recruits can come with any trait that is inherited, or that says "recruits: yes". Scars and
     // sequels (not inherited, no "recruits: yes") are earned in life: nobody starts with them.
     const pool = random.shuffle(Object.keys(content.traits).filter((t) => content.traits[t].recruits ?? content.traits[t].inheritable !== false));
-    chosen = pool.slice(0, random.int(2, 3));
+    const count = random.int(2, 3);
+    chosen = compatible(content, pool).slice(0, count);
   }
   const g = gender ?? rollGender(random);
   const bornMonth = random.int(1, 12);
@@ -47,17 +48,20 @@ export function createCharacter(random, content, { age, traits, parents = [], na
 
 // The child carries the dynasty's name when a parent does; otherwise the first parent's.
 export function makeChild(random, content, a, b, date, dynastyName) {
-  const traits = new Set();
+  let traits = new Set();
   for (const parent of [a, b]) {
     for (const t of parent.traits) {
       const sheet = content.traits[t];
       if (sheet && sheet.inheritable !== false && random.chance(sheet.alwaysInherited ? 1 : 0.5)) traits.add(t);
     }
   }
+  // One parent Bulky and the other Frail: the child takes after one of them, by chance.
+  if (compatible(content, [...traits]).length < traits.size) traits = new Set(compatible(content, random.shuffle([...traits])));
   // Each trait rolls its own birth chance: "birth chance: 8" means 8% of newborns get it fresh.
   for (const t of Object.values(content.traits)) {
     if (!traits.has(t.id) && t.inheritable !== false && random.chance((t.birthChance ?? 5) / 100)) traits.add(t.id);
   }
+  traits = new Set(compatible(content, [...traits])); // what is inherited comes first
   const gender = rollGender(random);
   const first = pickName(random, content.names, gender).split(' ')[0];
   const family = [a, b].map((p) => surname(p.name)).find((s) => dynastyName && s === dynastyName) || surname(a.name) || surname(b.name);
