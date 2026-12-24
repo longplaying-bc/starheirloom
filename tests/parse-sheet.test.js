@@ -9,7 +9,7 @@ test('trait sheet', () => {
   assert.deepEqual(sheet, {
     id: 'gunner', name: 'Gunner', description: 'Never misses twice.',
     bonuses: [{ attribute: 'toughness', value: 1, action: 'shoot' }, { attribute: 'tech', value: -1, action: 'any' }],
-    clashes: ['coward'], likes: ['reckless', 'gambler'], inheritable: false, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, interest: 0, shipBonuses: [], instigator: false, romance: 1, jealous: false, protective: false, navigator: false, cook: false, alwaysInherited: false, lateBloomer: false, giftedChildren: 0, tutor: false, unravels: false, trauma: false, sellPrice: 0, saveSpare: 0, recruits: null,
+    clashes: ['coward'], likes: ['reckless', 'gambler'], inheritable: false, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, interest: 0, shipBonuses: [], instigator: false, romance: 1, jealous: false, protective: false, navigator: false, cook: false, alwaysInherited: false, lateBloomer: false, giftedChildren: 0, tutor: false, unravels: false, trauma: false, numb: 0, sellPrice: 0, saveSpare: 0, recruits: null,
   });
 });
 test('trait defaults', () => {

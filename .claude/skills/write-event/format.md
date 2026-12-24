@@ -330,7 +330,7 @@ plot escape: 2                   ← in a ship: +2 to flee
 attack mood: -1                  ← on foot: mood −1 if they attack, once a fight
 finish off: 1                    ← on foot: +1 damage to a foe with half their life or less
 discord: yes                     ← on foot: when their interact works, one foe hits another
-life: -1                         ← on foot: 1 life less
+life: -1                         ← on foot: 1 life less (Frail); "life: +1" is 1 more (Bulky)
 loot: 20                         ← on foot: 20 credits after a win, if they are still standing
 truce mood: 1                    ← on foot: everyone's mood +1 if it ends in a truce
 instigator: yes                  ← every month two people aboard get −1 relation
@@ -344,7 +344,8 @@ late bloomer: yes                ← −1 to every test up to 25 years old, +1 a
 gifted children: 2               ← their children are born with +1 in 2 different attributes (Dormant)
 tutor: yes                       ← a child taught aboard for 12 months gains +1 in an attribute at 16, relation −2 with the parents
 unravels: yes                    ← once a year tries to undo someone else's trauma: gone (50%), another one (25%), passes to them (25%)
-trauma: yes                      ← marks a trait an Unraveler can undo (Nightmares, Resentful, Shell-Shocked)
+trauma: yes                      ← marks a trait an Unraveler can undo (Nightmares, Resentful, Shell-Shocked, Hollow)
+numb: 1                          ← every gain and loss of mood is 1 smaller (+2 becomes +1, −1 becomes nothing)
 sell price: 75                   ← with this person aboard, ship parts sell for 75% of their price (normally 50%)
 save spare: 25                   ← 25% chance that a repair costs no spare (at a stop: anyone aboard; in a fight: on the Repair post)
 

@@ -1,0 +1,6 @@
+# Hollow
+numb: 1
+trauma: yes
+inheritable: no
+
+Very calm since the school. Everyone agrees it's an improvement. Nobody says it twice.

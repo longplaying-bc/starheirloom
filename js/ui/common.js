@@ -91,6 +91,7 @@ export function traitItem(content, id) {
     t.alwaysInherited ? 'always passed on to children' : null,
     t.lateBloomer ? '−1 to every test up to 25 years old, +1 after 40' : null,
     t.giftedChildren ? `their children are born with +1 in ${t.giftedChildren} attributes` : null,
+    t.numb ? `every gain and loss of mood is ${t.numb} smaller` : null,
     t.tutor ? 'children taught for a year gain +1 in an attribute at 16, and drift from their parents (relation −2)' : null,
     t.unravels ? "once a year, tries to undo someone's trauma: it goes (50%), turns into another (25%) or passes to them (25%)" : null,
     t.sellPrice ? `ship parts sell for ${t.sellPrice}% of their price while aboard, not 50%` : null,

@@ -9,6 +9,9 @@ import { makeChild, passTime } from '../js/rules/characters.js';
 import { predictPost, rollCheck } from '../js/rules/checks.js';
 import { doAction, sellPrice } from '../js/rules/travel.js';
 import { startCombat, combatTurn } from '../js/rules/combat.js';
+import { callName } from '../js/rules/naming.js';
+import { parseEvent } from '../js/content/parse-event.js';
+import { chooseOption, previewOption } from '../js/rules/events.js';
 import { testState, fixedRandom } from './helpers.js';
 
 const content = await loadContent((p) => readFile(join(contentRoot, p), 'utf8'), buildIndex(contentRoot));
@@ -21,7 +24,7 @@ function setup(kara = [], pilotTraits = []) {
   return { st, pilot, kara: k };
 }
 const month = (st, random = fixedRandom()) => passTime(random, st, content, 4);
-const TRAUMAS = ['nightmares', 'resentful', 'shell_shocked'];
+const TRAUMAS = ['nightmares', 'resentful', 'shell_shocked', 'hollow'];
 
 test('Unraveler: half the time the trauma goes, and only once a year', () => {
   for (const n of [1, 2]) {
@@ -135,4 +138,39 @@ test('Scrapper: the same when they patch the hull in a ship fight', () => {
     combatTurn(fixedRandom(2, true), s.st, content, combat, { posts: { repair: [s[who].id] }, repair: 'hull' });
     assert.equal(s.st.resources.spares, spares, who);
   }
+});
+
+function choose(s, effects, tags = '') {
+  const { event, errors } = parseEvent(`# X\nplace: travel\n\nx\n\n* Go\n${tags}${effects.map((e) => `  - ${e}\n`).join('')}`, 'travel/x.txt');
+  assert.deepEqual(errors, []);
+  const picked = { event, bindings: { crew: s.kara.id } };
+  return { preview: previewOption(s.st, content, event, picked.bindings, 0), ...chooseOption(fixedRandom(), s.st, content, picked, 0) };
+}
+test('Hollow: every gain and loss of mood is 1 smaller, alone or in a group', () => {
+  for (const [delta, mood] of [['+3', 7], ['+1', 5], ['-1', 5], ['-3', 3]]) {
+    for (const who of ['{crew}', 'everyone', 'everyone with trait Hollow']) {
+      const s = setup(['hollow']);
+      choose(s, [`${who} mood ${delta}`]);
+      assert.equal(s.kara.mood, mood, `${who} ${delta}`);
+      if (who === 'everyone') assert.equal(s.pilot.mood, 5 + Number(delta), 'the others feel all of it');
+    }
+  }
+});
+test('Hollow: trait reactions and rest are felt less too', () => {
+  const s = setup(['hollow', 'gambler']);
+  choose(s, ['fuel +1'], '  tags: gamble\n'); // Gambler +2
+  assert.equal(s.kara.mood, 6);
+  doAction(fixedRandom(), s.st, content, 'rest');
+  assert.equal(s.kara.mood, 6); assert.equal(s.pilot.mood, 6);
+});
+test('Hollow: what the player reads matches what they feel', () => {
+  const s = setup(['hollow']);
+  const r = choose(s, ['everyone mood +1']);
+  assert.ok(!r.preview.likes.some((l) => l.includes(callName(s.kara))));
+  assert.ok(r.applied.some((l) => l.includes(`${callName(s.kara)} feels nothing`)));
+});
+test('Hollow: mood still drifts back to normal with time', () => {
+  const s = setup(['hollow']); s.kara.mood = 2; s.st.date.month = 2;
+  month(s.st);
+  assert.equal(s.kara.mood, 3);
 });

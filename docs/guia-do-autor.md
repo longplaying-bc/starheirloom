@@ -406,7 +406,7 @@ Tudo o que um traço pode ter:
 | `attack mood: -1` | a pé: perde 1 de humor se atacar, uma vez por luta (Coward) |
 | `finish off: 1` | a pé: 1 de dano a mais em quem está com metade da vida ou menos (Ruthless) |
 | `discord: yes` | a pé: quando o Interact dele dá certo, um adversário bate em outro (Instigator) |
-| `life: -1` | a pé: 1 de vida a menos (Frail) |
+| `life: +1` / `life: -1` | a pé: 1 de vida a mais (Bulky) ou a menos (Frail) |
 | `loot: 20` | a pé: 20 créditos se a luta for vencida e ele estiver de pé (Klepto, Sticky Fingers) |
 | `truce mood: 1` | a pé: se a luta acabar em trégua, todos a bordo ganham 1 de humor (Peacemaker) |
 | `instigator: yes` | todo mês, duas pessoas a bordo se desentendem (−1 relação) |
@@ -417,7 +417,8 @@ Tudo o que um traço pode ter:
 | `cook: yes` | a nave come 1 suprimento a menos por mês (nunca menos que 1); o humor tende a 6, não 5 |
 | `always inherited: yes` | todo filho de quem tem o traço nasce com ele (Noble); use com `birth chance: 0` e `recruits: no` |
 | `unravels: yes` | uma vez por ano, tenta desfazer o trauma de outra pessoa: some (50%), vira outro (25%) ou passa para ele (25%) (Unraveler) |
-| `trauma: yes` | marca um traço que o Unraveler pode desfazer (Nightmares, Resentful, Shell-Shocked) |
+| `trauma: yes` | marca um traço que o Unraveler pode desfazer (Nightmares, Resentful, Shell-Shocked, Hollow) |
+| `numb: 1` | cada ganho e cada perda de humor é 1 menor: +2 vira +1, −1 vira nada (Hollow) |
 | `tutor: yes` | a criança que passar 12 meses a bordo com ele ganha +1 em um atributo aos 16 e perde 2 de relação com os pais (Tutor) |
 | `sell price: 75` | peças da nave vendidas por 75% do preço, não 50% (Fence) |
 | `save spare: 25` | 25% de chance de um reparo não gastar peça; na luta, só se ele estiver em Repair (Scrapper) |
