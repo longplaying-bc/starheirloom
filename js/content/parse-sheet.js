@@ -21,7 +21,7 @@ const FIGHT_POWERS = { anger: 'anger', patch_up: 'patchUp', guard: 'guard', comm
   first_shot: 'firstShot', quick_shield: 'quickShield', free_patch: 'freePatch', head_start: 'headStart', plot_escape: 'plotEscape' };
 
 const KEYS = {
-  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator', 'romance', 'jealous', 'protective', 'navigator', 'cook', 'always_inherited', 'late_bloomer', 'gifted_children', 'tutor', 'unravels', 'trauma', 'sell_price', 'save_spare', ...Object.keys(FIGHT_POWERS)],
+  trait: ['bonus', 'clashes', 'likes', 'inheritable', 'birth_chance', 'loyal', 'when_chosen', 'when_refused', 'reroll', 'better_prices', 'mood_floor', 'mood_drifts_to', 'eats', 'leader', 'medic', 'sickly', 'lifespan', 'fertility', 'superstitious', 'recruits', 'interest', 'ship_bonus', 'instigator', 'romance', 'jealous', 'protective', 'navigator', 'cook', 'always_inherited', 'late_bloomer', 'gifted_children', 'tutor', 'unravels', 'trauma', 'numb', 'sell_price', 'save_spare', ...Object.keys(FIGHT_POWERS)],
   part: ['slot', 'effect', 'bonus', 'risk', 'price', 'escape_pod'],
   place: ['type', 'actions', 'names'],
   enemy: ['hull', 'damage', 'shield', 'intents', 'reward', 'negotiable', 'defeat', 'interact', 'distance', 'talk'],
@@ -54,7 +54,7 @@ export function parseSheet(text, file, kind) {
   const name = lines[i++].content.replace(/^#+\s*/, '');
   const id = key(name); // events refer to sheets by name, e.g. "Unstable Reactor" -> unstable_reactor
   const defaults = {
-    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, interest: 0, shipBonuses: [], instigator: false, romance: 1, jealous: false, protective: false, navigator: false, cook: false, alwaysInherited: false, lateBloomer: false, giftedChildren: 0, tutor: false, unravels: false, trauma: false, sellPrice: 0, saveSpare: 0 },
+    trait: { bonuses: [], clashes: [], likes: [], inheritable: true, birthChance: 5, loyal: false, reactions: [], reroll: false, betterPrices: 0, moodFloor: 0, moodTarget: null, eats: 1, leader: false, medic: false, sickly: 0, lifespan: 0, fertility: 1, superstitious: false, recruits: null, interest: 0, shipBonuses: [], instigator: false, romance: 1, jealous: false, protective: false, navigator: false, cook: false, alwaysInherited: false, lateBloomer: false, giftedChildren: 0, tutor: false, unravels: false, trauma: false, numb: 0, sellPrice: 0, saveSpare: 0 },
     part: { slot: null, effects: [], bonuses: [], risk: null, price: 100, escapePod: false },
     place: { type: id, actions: [], names: [] },
     enemy: { hull: 4, damage: 1, shield: 0, intents: ['shoot'], reward: [], negotiable: false, defeat: { type: 'death' }, interact: null, distance: 1, talk: '', options: [], refs: [] },
@@ -115,6 +115,7 @@ export function parseSheet(text, file, kind) {
       case 'trait.gifted_children': sheet.giftedChildren = whole(); break;
       case 'trait.tutor': sheet.tutor = yes(v); break;
       case 'trait.unravels': sheet.unravels = yes(v); break;
+      case 'trait.numb': sheet.numb = whole(); break;
       case 'trait.trauma': sheet.trauma = yes(v); break;
       case 'trait.sell_price': case 'trait.save_spare': {
         const n = Number(v.replace('%', ''));

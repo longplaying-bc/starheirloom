@@ -5,7 +5,7 @@ import { shipStats, repairHull, partRisks, savesSpare } from './ship.js';
 import { distanceBetween, revealClue } from './world.js';
 import { pickEvent } from './events.js';
 import { rollDesertion } from './happenings.js';
-import { hasPower, appetite, maxPower } from './trait-powers.js';
+import { hasPower, appetite, maxPower, changeMood } from './trait-powers.js';
 import { callName, fullName } from './naming.js';
 
 export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
@@ -167,7 +167,7 @@ export function doAction(random, state, content, action, args = {}) {
       const healed = [];
       const medic = aboard(state).some((m) => hasPower(m, content, 'medic'));
       for (const c of aboard(state)) {
-        c.mood = Math.min(10, c.mood + 1);
+        changeMood(c, content, 1);
         if (c.wounded && (medic || random.chance(0.5))) { c.wounded = false; healed.push(callName(c)); }
       }
       return { text: healed.length ? `Rested. ${healed.join(', ')} recovered.` : 'Rested a week.', ok: true, messages: spendWeek(random, state, content) };

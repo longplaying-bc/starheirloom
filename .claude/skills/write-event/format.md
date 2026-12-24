@@ -344,7 +344,8 @@ late bloomer: yes                ← −1 to every test up to 25 years old, +1 a
 gifted children: 2               ← their children are born with +1 in 2 different attributes (Dormant)
 tutor: yes                       ← a child taught aboard for 12 months gains +1 in an attribute at 16, relation −2 with the parents
 unravels: yes                    ← once a year tries to undo someone else's trauma: gone (50%), another one (25%), passes to them (25%)
-trauma: yes                      ← marks a trait an Unraveler can undo (Nightmares, Resentful, Shell-Shocked)
+trauma: yes                      ← marks a trait an Unraveler can undo (Nightmares, Resentful, Shell-Shocked, Hollow)
+numb: 1                          ← every gain and loss of mood is 1 smaller (+2 becomes +1, −1 becomes nothing)
 sell price: 75                   ← with this person aboard, ship parts sell for 75% of their price (normally 50%)
 save spare: 25                   ← 25% chance that a repair costs no spare (at a stop: anyone aboard; in a fight: on the Repair post)
 

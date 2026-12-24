@@ -2,6 +2,7 @@
 // "anger: 2" or "loot: 20" (see FIGHT_POWERS in content/parse-sheet.js).
 import { aboard } from './characters.js';
 import { callName } from './naming.js';
+import { changeMood } from './trait-powers.js';
 
 const sheets = (content, c) => c.traits.map((t) => content.traits[t]).filter((s) => s?.fight);
 export const fightPower = (content, c, power) => sheets(content, c).reduce((sum, s) => sum + (s.fight[power] ?? 0), 0);
@@ -40,8 +41,8 @@ export function regrets(state, content, combat, ids) {
     const who = whoHas(state, content, [f.id], 'attackMood');
     if (!who) return [];
     f.regrets = true;
-    shift(state.characters[f.id], who.value);
-    return [`${who.label} hated that: mood ${who.value > 0 ? '+' : '−'}${Math.abs(who.value)}`];
+    const d = changeMood(state.characters[f.id], content, who.value);
+    return d ? [`${who.label} hated that: mood ${d > 0 ? '+' : '−'}${Math.abs(d)}`] : [];
   });
 }
 
@@ -59,8 +60,6 @@ export function loot(state, content, ids) {
 export function truceMood(state, content, ids) {
   const who = whoHas(state, content, ids, 'truceMood');
   if (!who) return [];
-  for (const c of aboard(state)) shift(c, who.value);
+  for (const c of aboard(state)) changeMood(c, content, who.value);
   return [`${who.label} is glad nobody else got hurt. Everyone: mood +${who.value}`];
 }
-
-const shift = (c, delta) => { c.mood = Math.max(0, Math.min(10, c.mood + delta)); };

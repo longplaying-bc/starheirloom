@@ -417,7 +417,8 @@ Tudo o que um traço pode ter:
 | `cook: yes` | a nave come 1 suprimento a menos por mês (nunca menos que 1); o humor tende a 6, não 5 |
 | `always inherited: yes` | todo filho de quem tem o traço nasce com ele (Noble); use com `birth chance: 0` e `recruits: no` |
 | `unravels: yes` | uma vez por ano, tenta desfazer o trauma de outra pessoa: some (50%), vira outro (25%) ou passa para ele (25%) (Unraveler) |
-| `trauma: yes` | marca um traço que o Unraveler pode desfazer (Nightmares, Resentful, Shell-Shocked) |
+| `trauma: yes` | marca um traço que o Unraveler pode desfazer (Nightmares, Resentful, Shell-Shocked, Hollow) |
+| `numb: 1` | cada ganho e cada perda de humor é 1 menor: +2 vira +1, −1 vira nada (Hollow) |
 | `tutor: yes` | a criança que passar 12 meses a bordo com ele ganha +1 em um atributo aos 16 e perde 2 de relação com os pais (Tutor) |
 | `sell price: 75` | peças da nave vendidas por 75% do preço, não 50% (Fence) |
 | `save spare: 25` | 25% de chance de um reparo não gastar peça; na luta, só se ele estiver em Repair (Scrapper) |

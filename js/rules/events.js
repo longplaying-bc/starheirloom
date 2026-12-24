@@ -12,7 +12,7 @@ import { pronoun } from './gender.js';
 import { imprison, free } from './captivity.js';
 import { precariousShip } from './inheritance.js';
 import { spendDays } from './travel.js';
-import { hasPower, settleMood } from './trait-powers.js';
+import { hasPower, settleMood, felt, changeMood } from './trait-powers.js';
 import { ADULT_LOVE } from './family.js';
 import { theShip } from './mutiny.js';
 import { activeSides, endMutiny, mutineersLeave, mutineersDie, forgiveMutineers, retakeShip, loseShip } from './mutiny.js';
@@ -275,6 +275,13 @@ export function destroyShip(state, cause = 'went down with the ship', random = n
   return `The escape pod fires. ${callName(pilot)} drifts away alone, hurt, and is picked up days later by a scrap tug that sells ${pilot.gender === 'woman' ? 'her' : 'him'} ${theShip(state.ship.name)}`;
 }
 
+// A change of mood for a group, and the line about it: whoever is too numb for it to be the same is named apart.
+function shiftGroup(content, who, delta, line) {
+  const odd = who.map((c) => [c, changeMood(c, content, delta)]).filter(([, d]) => d !== delta);
+  return [line, ...odd.map(([c, d]) => moodLine(c, d))].join('. ');
+}
+const moodLine = (c, d) => (d ? `${callName(c)}: mood ${signed(d)}` : `${callName(c)} feels nothing`);
+
 // Who an "everyone with trait X ... mood" effect touches.
 // Those an "everyone with trait …" effect is about ("Ace and Jealous" asks for both).
 const hasGroupTraits = (c, e) => (e.traits ?? []).length > 0 && (e.allTraits ? e.traits.every((t) => c.traits.includes(t)) : c.traits.some((t) => e.traits.includes(t)));
@@ -301,6 +308,7 @@ export function previewOption(state, content, event, given, index) {
     const m = mood.get(c.id) ?? { delta: 0, reasons: new Map() };
     m.delta += delta; if (reason) m.reasons.set(reason, (m.reasons.get(reason) ?? 0) + delta); mood.set(c.id, m);
   };
+  const feelMood = (c, delta, reason) => { if (c) feel(c, felt(c, content, delta), reason); };
   const traitName = (c, traits) => content.traits[c.traits.find((t) => traits.includes(t))]?.name;
   for (const e of sure) {
     switch (e.type) {
@@ -316,9 +324,9 @@ export function previewOption(state, content, event, given, index) {
       case 'enemyStat': costs.push(`enemy ${e.field} ${signed(e.delta)}`); break;
       case 'shipShield': costs.push(`shield ${signed(e.delta)}`); break;
       case 'recruit': costs.push('someone joins the crew'); break;
-      case 'stat': if (e.field === 'mood') feel(state.characters[whoId(e.who)], e.delta); break;
-      case 'everyoneMood': for (const c of aboard(state)) if (!e.adults || ageOf(c, state.date) >= 16) feel(c, e.delta); break;
-      case 'groupMood': for (const c of groupMoodWho(state, e, whoId)) feel(c, e.delta, e.without ? null : traitName(c, e.traits)); break;
+      case 'stat': if (e.field === 'mood') feelMood(state.characters[whoId(e.who)], e.delta); break;
+      case 'everyoneMood': for (const c of aboard(state)) if (!e.adults || ageOf(c, state.date) >= 16) feelMood(c, e.delta); break;
+      case 'groupMood': for (const c of groupMoodWho(state, e, whoId)) feelMood(c, e.delta, e.without ? null : traitName(c, e.traits)); break;
       // How people feel about the captain counts too.
       case 'groupRelation': if (whoId(e.who) === state.pilotId) for (const c of aboard(state)) {
         if (c.id !== state.pilotId && hasGroupTraits(c, e) !== Boolean(e.without) && (!e.adults || ageOf(c, state.date) >= 16)) feel(c, e.delta, e.without ? null : traitName(c, e.traits));
@@ -338,7 +346,7 @@ export function previewOption(state, content, event, given, index) {
     for (const t of c.traits) {
       const s = content.traits[t];
       const d = (s?.reactions ?? []).reduce((sum, r) => sum + (r.when === 'chosen' ? (chosen.has(r.tag) ? r.delta : 0) : (offered.has(r.tag) && !chosen.has(r.tag) ? r.delta : 0)), 0);
-      feel(c, d, s?.name);
+      feelMood(c, d, s?.name);
     }
   }
   // Only the traits that pull the way the person ends up feeling.
@@ -372,7 +380,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     case 'stat': {
       const c = person(e.who); if (!alive(c)) return null;
       if (ATTRIBUTES.includes(e.field)) c.attributes[e.field] = Math.max(1, Math.min(5, c.attributes[e.field] + e.delta));
-      else c[e.field] = Math.max(0, Math.min(10, c[e.field] + e.delta));
+      else return moodLine(c, changeMood(c, content, e.delta));
       return `${callName(c)}: ${e.field} ${e.delta > 0 ? '+' : '−'}${Math.abs(e.delta)}`;
     }
     case 'trait': {
@@ -428,7 +436,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       else delete state.memories[e.key];
       return null;
     case 'promise': return makePromise(state, bindings.crew, e.key, e.months);
-    case 'keepPromise': return keepPromise(state, bindings.crew, e.key);
+    case 'keepPromise': return keepPromise(state, bindings.crew, e.key, content);
     case 'imprison': return imprison(state, content, e.captor);
     case 'freed': return free(state);
     case 'retakeShip': return retakeShip(state);
@@ -462,8 +470,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
     case 'breakPart': { if (!state.ship) return null; const n = breakPart(random, state.ship, content); return n ? `${n} breaks` : null; }
     case 'groupMood': {
       const who = groupMoodWho(state, e, whoId);
-      for (const c of who) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
-      return who.length ? `${who.map((c) => callName(c)).join(', ')}: mood ${signed(e.delta)}` : null;
+      return who.length ? shiftGroup(content, who, e.delta, `${who.map((c) => callName(c)).join(', ')}: mood ${signed(e.delta)}`) : null;
     }
     case 'groupRelation': {
       const other = whoId(e.who);
@@ -478,8 +485,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       return `${callName(c)} recovers`;
     }
     case 'everyoneMood': {
-      for (const c of aboard(state).filter((p) => !e.adults || ageOf(p, state.date) >= 16)) c.mood = Math.max(0, Math.min(10, c.mood + e.delta));
-      return `Everyone's mood ${signed(e.delta)}`;
+      return shiftGroup(content, aboard(state).filter((p) => !e.adults || ageOf(p, state.date) >= 16), e.delta, `Everyone's mood ${signed(e.delta)}`);
     }
     case 'relationAll': {
       const people = aboard(state);
@@ -502,9 +508,9 @@ function traitReactions(state, content, event, bindings, index) {
   for (const c of aboard(state)) {
     for (const t of c.traits) {
       const s = content.traits[t];
-      const delta = (s?.reactions ?? []).reduce((sum, r) => sum + (r.when === 'chosen' ? (chosen.has(r.tag) ? r.delta : 0) : (offered.has(r.tag) && !chosen.has(r.tag) ? r.delta : 0)), 0);
+      const wanted = (s?.reactions ?? []).reduce((sum, r) => sum + (r.when === 'chosen' ? (chosen.has(r.tag) ? r.delta : 0) : (offered.has(r.tag) && !chosen.has(r.tag) ? r.delta : 0)), 0);
+      const delta = changeMood(c, content, wanted);
       if (!delta) continue;
-      c.mood = Math.max(0, Math.min(10, c.mood + delta));
       lines.push(`${callName(c)} (${s.name}) ${delta > 0 ? 'liked that' : 'hated that'}: mood ${signed(delta)}`);
     }
   }
@@ -545,7 +551,7 @@ export function chooseOption(random, state, content, { event, bindings: given },
   if (check) {
     for (const c of aboard(state)) {
       if (c.id === check.whoId || !hasPower(c, content, 'superstitious')) continue;
-      c.mood += check.success ? 1 : -1;
+      if (!changeMood(c, content, check.success ? 1 : -1)) continue;
       applied.push(`${callName(c)} (superstitious) took it as a ${check.success ? 'good' : 'bad'} omen: mood ${check.success ? '+1' : '−1'}`);
     }
   }

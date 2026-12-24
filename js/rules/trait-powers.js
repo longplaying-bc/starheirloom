@@ -11,5 +11,16 @@ export const firstWith = (c, content, field) => sheets(c, content).find((s) => s
 export function settleMood(c, content) {
   c.mood = Math.max(0, Math.min(10, c.mood), Math.min(10, maxPower(c, content, 'moodFloor')));
 }
+// What a change of mood comes to for this person: Hollow ("numb: 1") feels every gain and loss 1 less.
+export function felt(c, content, delta) {
+  return Math.sign(delta) * Math.max(0, Math.abs(delta) - sumPower(c, content, 'numb')) || 0;
+}
+// Changes someone's mood (0..10) and returns the change they felt. The slow drift back to normal
+// (characters.js) doesn't go through here, or a numb person's mood would never settle.
+export function changeMood(c, content, delta) {
+  const d = felt(c, content, delta);
+  c.mood = Math.max(0, Math.min(10, c.mood + d));
+  return d;
+}
 // How much a person eats: 1, or the product of their "eats:" traits (Glutton 2, Light Eater 0.5).
 export const appetite = (c, content) => sheets(c, content).reduce((n, s) => n * (s.eats ?? 1), 1);

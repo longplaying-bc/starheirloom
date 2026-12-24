@@ -1,6 +1,6 @@
 // People: creation, aging, death, children and how traits pass to them.
 import { ageOf } from '../core/time.js';
-import { hasPower, sumPower, maxPower, firstWith, settleMood } from './trait-powers.js';
+import { hasPower, sumPower, maxPower, firstWith, settleMood, changeMood } from './trait-powers.js';
 import { childChance } from './family.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { adjustRelation, relationOf } from './relations.js';
@@ -147,7 +147,7 @@ function monthTick(random, state, content, messages) {
     const target = firstWith(c, content, 'moodTarget')?.moodTarget ?? (cookAboard ? 6 : 5);
     c.mood += Math.sign(target - c.mood);
   }
-  messages.push(...checkPromises(state));
+  messages.push(...checkPromises(state, content));
   const people = aboard(state);
   for (const c of people) {
     // Illness that comes on its own (Sickly).
@@ -169,7 +169,7 @@ function monthTick(random, state, content, messages) {
     const loves = Object.entries(c.bonds ?? {}).filter(([, b]) => b === 'romance' || b === 'married').map(([id]) => id);
     const rival = people.find((o) => o.id !== c.id && !loves.includes(o.id) && loves.some((l) => relationOf(state, l, o.id) >= 6));
     if (!rival) continue;
-    c.mood = Math.max(0, c.mood - 1); adjustRelation(state, c.id, rival.id, -1);
+    changeMood(c, content, -1); adjustRelation(state, c.id, rival.id, -1);
     messages.push(`${callName(c)} is jealous of ${callName(rival)}.`);
   }
   // A natural leader brings two people aboard a little closer every month.
@@ -246,7 +246,7 @@ export function wound(state, content, c, messages = []) {
   c.wounded = true;
   for (const p of aboard(state)) {
     if (!c.parents?.includes(p.id) || !hasPower(p, content, 'protective')) continue;
-    p.mood = Math.max(0, p.mood - 3);
+    changeMood(p, content, -3);
     messages.push(`${callName(p)} is beside ${p.gender === 'woman' ? 'herself' : p.gender === 'man' ? 'himself' : 'themself'} with worry.`);
   }
   return messages;

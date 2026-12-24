@@ -4,8 +4,7 @@ import { aboardCrew, alive } from '../content/conditions.js';
 import { adjustRelation } from './relations.js';
 import { log } from './characters.js';
 import { callName } from './naming.js';
-
-const clampMood = (v) => Math.max(0, Math.min(10, v));
+import { changeMood } from './trait-powers.js';
 
 export function makePromise(state, id, key, months) {
   const c = state.characters[id];
@@ -15,17 +14,17 @@ export function makePromise(state, id, key, months) {
   return `Promised ${callName(c)}: ${key.replace(/_/g, ' ')}`;
 }
 
-export function keepPromise(state, id, key) {
+export function keepPromise(state, id, key, content) {
   const c = state.characters[id];
   if (!alive(c) || !c.promises?.[key]) return null;
   delete c.promises[key];
   adjustRelation(state, id, state.pilotId, 3);
-  c.mood = clampMood(c.mood + 2);
+  changeMood(c, content, 2);
   return `Kept a promise to ${callName(c)}`;
 }
 
 // Monthly: promises past their month are broken. Promises to people no longer aboard just lapse.
-export function checkPromises(state) {
+export function checkPromises(state, content) {
   const messages = [];
   const aboard = new Set(aboardCrew(state).map((c) => c.id));
   for (const c of Object.values(state.characters)) {
@@ -34,7 +33,7 @@ export function checkPromises(state) {
       if (monthsBetween(p.due, state.date) <= 0) continue;
       delete c.promises[key];
       adjustRelation(state, c.id, state.pilotId, -3);
-      c.mood = clampMood(c.mood - 2);
+      changeMood(c, content, -2);
       c.brokenPromises = [...(c.brokenPromises ?? []), key];
       log(state, `Broke a promise to ${callName(c)}.`, 'chronicle');
       messages.push(`You broke your promise to ${callName(c)}.`);
