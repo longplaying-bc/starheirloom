@@ -29,7 +29,7 @@ export function beginFight(random, state, content, next, story) {
   const foot = next.type === 'fight';
   const known = enemyOf(content, { foot, enemyId: next.id });
   if (!known || (!foot && !state.ship)) return { ending: settled(state, silent(story.bindings)) };
-  const combat = foot ? startFight(random, state, content, { ...next, bindings: story.bindings }) : startCombat(next.id, content, state);
+  const combat = foot ? startFight(random, state, content, { ...next, bindings: story.bindings }) : startCombat(next.id, content, state, next);
   if (!combat) return { ending: concludeFight(random, state, content, { story }, 'victory') };
   combat.story = story;
   return { combat };

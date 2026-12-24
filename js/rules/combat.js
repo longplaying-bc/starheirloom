@@ -20,7 +20,7 @@ const plus = (n) => `(+${n})`;
 
 function intentOf(enemy, combat, type) {
   const damage = Math.max(0, enemy.damage + combat.damageBonus);
-  const value = type === 'shoot' ? damage * (combat.charged ? 2 : 1) : type === 'repair' ? 2 : 0;
+  const value = type === 'shoot' ? Math.max(0, damage * (combat.charged ? 2 : 1) + (combat.nextHit ?? 0)) : type === 'repair' ? 2 : 0;
   return { type, value };
 }
 
@@ -40,10 +40,11 @@ export function describeIntent(intent) {
 
 export const shipShieldMax = (state, content) => BASE_SHIELD + shipStats(state.ship, content).shield;
 
-export function startCombat(enemyId, content, state) {
+export function startCombat(enemyId, content, state, { damage = 0 } = {}) {
   const e = content.enemies[enemyId];
   const combat = { enemyId, name: e.name, hull: e.hull, hullMax: e.hull, shield: e.shield, turn: 0, charged: false, log: [] };
   upgradeCombat(combat, state, content);
+  combat.damageBonus += damage;
   combat.intent = intentOf(e, combat, e.intents[0]);
   return combat;
 }
@@ -143,7 +144,8 @@ const DO = {
     if (!check.success) return [`${who} missed.`];
     const first = whoStillHas(state, content, combat, ids, 'firstShot');
     if (first) spend(combat, 'firstShot');
-    const damage = shipStats(state.ship, content).damage + check.extra + (first?.value ?? 0);
+    const damage = shipStats(state.ship, content).damage + check.extra + (first?.value ?? 0) + (combat.nextShot ?? 0);
+    combat.nextShot = 0; // "next shot +1" waits for a shot that lands
     const hit = throughShield(combat, 'shield', damage);
     combat.hull = Math.max(0, combat.hull - hit);
     if (!hit) return [`${who} hit the ${enemy.name}, but its shield took it all.`];
@@ -230,6 +232,7 @@ export function enemyTurn(random, state, content, combat) {
     lines.push(`The ${enemy.name} loses its chance to act.`);
   } else if (intent.type === 'shoot') {
     combat.charged = false;
+    combat.nextHit = 0;
     const hit = throughShield(combat, 'shipShield', intent.value);
     state.ship.hull = Math.max(0, state.ship.hull - hit);
     lines.push(hit ? `The ${enemy.name} hits you for ${hit}${hit < intent.value ? ` (your shield took ${intent.value - hit})` : ''}.` : `Your shield absorbs the ${enemy.name}'s shot.`);

@@ -1,0 +1,72 @@
+# Scarred Leviathan
+place: travel
+condition: remembers hunted_the_whale
+
+Ahead of you, the stars go out one by one.
+
+Then you see the scar: a long line of light down her flank, where your shot went in. The void whale has crossed half the sector, following the sound of your engines. She isn't singing this time.
+
+* Attack her
+  - everyone with trait Ruthless or Resentful or Gunner mood +1
+  - everyone with trait Zoologist mood -2
+  - everyone with trait Stargazer mood -1
+  success: You hurt her once. She remembers how it goes. → combat: Scarred Leviathan
+
+* Give her back the ivory lance
+  if: has part Whale Ivory Lance
+  - lose part Whale Ivory Lance
+  - everyone without trait Obsessive or Resentful or Ruthless or Gunner mood +1
+  - relation {pilot} everyone with trait Zoologist +1
+  - forget: hunted_the_whale
+  success: The lance tumbles out of the airlock, humming. She curls her tail around it, the rib of one of her own, and holds it there a while. Then she carries it away into the dark. The stars come back on.
+
+* {crew} cuts the harpoon out of her  [test: Tech 4]
+  if: crew has trait Medic or Zoologist or Reckless
+  success: A piece of your shot is still in there, and it has been hurting her all this time. {crew} walks out along her flank with a cutting torch, and pulls. The whale shudders, goes still, and sinks away into the dark, slowly, like someone finally falling asleep.
+    - everyone mood +2
+    - 25% chance: {crew} gets a nickname: "Splinter"
+    - forget: hunted_the_whale
+  failure: {crew} gets one hand on it before she rolls over. The line snaps tight, and {crew:he} {crew:is} thrown against the hull. → combat: Scarred Leviathan
+    - {crew} wounded
+
+* Play dead  [test: Tech 4]
+  if: someone in the crew has trait Coward or Strategist
+  success: Engines off, lights off, one airlock hanging open for effect. She nudges you with her snout. Once. Twice. Then she loses interest, and drifts off to look for someone livelier.
+    - everyone with trait Coward mood +1
+    - relation {pilot} everyone with trait Coward +1
+  failure: It was going so well until the kettle whistled. → combat: Scarred Leviathan
+    - hull -1
+
+* {crew} leads her into the rocks  [test: Piloting 4]
+  if: crew has trait Ace or Daredevil Pilot
+  success: {crew} threads the ship through a gap that isn't really there. The whale tries to follow. Behind you, half an asteroid field closes on her like a fist. It won't hold her forever.
+    - {crew} mood +2
+    - everyone with trait Coward mood +1
+    - relation {crew} everyone with trait Coward +1
+  failure: There were two gaps. {crew} took the other one. → combat: Scarred Leviathan
+    - hull -2
+
+* {crew} looks for the thread  [test: Charm 3]
+  if: crew has trait Unraveler
+  success: {crew} puts a hand on the cold glass and breathes slowly until the whale is breathing with {crew:him}. Then {crew:he} {crew:is} murmuring, and pulling at something nobody else can see. The anger comes loose. The whale blinks, as if she'd forgotten why she came, and swims away. Nobody asks {crew} where {crew:he} learned that.
+    - forget: hunted_the_whale
+  failure: {crew} finds the thread, and pulls. Something at the other end pulls back. → event: the-other-end
+
+* Outrun her  [test: Piloting 3]
+  if: fuel >= 2
+  - fuel -2
+  success: You weave, you dive, you cut the engines and coast. By the time she works out which way you went, you have gone another. She'll work it out again.
+  failure: Her tail clips you on the way past. It was only the tip. → combat: Scarred Leviathan
+    - hull -1
+
+* Burn everything and run
+  if: fuel >= 4
+  - fuel -4
+  success: You open the throttle until the gauges give up. She shrinks behind you to a dot, then to a feeling. She'll be back.
+
+* Launch a decoy  [test: Tech 3]
+  if: spares >= 2
+  - spares -2
+  success: She has been following the sound of your engines, so you record it, bolt it to a probe, and send it the other way. The whale turns and thunders after it. She is going to be so angry when she catches it.
+  failure: The probe putters off, sounding exactly like your engines. She doesn't even look at it. → combat: Scarred Leviathan
+    - hull -1

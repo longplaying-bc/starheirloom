@@ -1,0 +1,56 @@
+# Scarred Leviathan
+hull: 20
+damage: 4
+intents: charge, shoot, shoot, repair
+reward: credits +300, cargo +3, forget: hunted_the_whale
+interact: 3
+distance: 3
+defeat: death
+
+Vast as a small moon, with a scar of light down one flank. You put it there.
+
+talk: One enormous eye rolls toward your bridge, and stays there. She is listening. She is also still coming.
+
+* {crew} sings her song over the radio, asking for forgiveness  [test: Charm 3]
+  if: crew has trait Zoologist or Multilingual
+  success: {crew} sings it badly, and means every note. The whale slows. Something vast and sore goes quiet in the dark. She sings one note back, turns, and is gone.
+    - everyone with trait Zoologist or Multilingual or Peacemaker or Gentle mood +2
+    - forget: hunted_the_whale
+    - end fight
+  failure: It comes out as something else. By the way she bellows, something about her mother.
+
+* Explain that this was all a misunderstanding  [test: Charm 4]
+  success: The harpoon was a greeting. The scar was an accident. The credits were a coincidence. She looks at you for a very long time, and leaves, because you are clearly not worth the trouble.
+    - everyone with trait Coward or Peacemaker mood +1
+    - forget: hunted_the_whale
+    - end fight
+  failure: You get as far as "with respect, madam". She is not interested in the rest.
+
+* Give her the ivory trophy
+  if: remembers whale_trophy
+  result: The little ivory whale drifts out of the airlock. She swallows it, gently, the way you'd pick up a child. Then she closes her mouth, and her eye, and goes.
+  - everyone with trait Melancholic or Pious mood +1
+  - forget: whale_trophy
+  - forget: golden_whale_trophy
+  - forget: hunted_the_whale
+  - end fight
+
+* Give her the ivory lance
+  if: has part Whale Ivory Lance
+  result: You unbolt it and let it go. She takes the lance between her jaws. The rib of one of her own, carved into a gun. It snaps like a twig, and she leaves you there with your hands empty.
+  - lose part Whale Ivory Lance
+  - everyone with trait Zoologist mood +1
+  - everyone with trait Obsessive or Gunner mood -1
+  - forget: hunted_the_whale
+  - end fight
+
+* Confuse her with the sonar  [test: Tech 2]
+  success: Suddenly there are nine of you out there, all of them pinging. She will have to guess.
+    - enemy next hit -1
+  failure: The sonar pings once, politely, and tells her exactly where you are. She knew.
+
+* Look for weak points  [test: Piloting 2]
+  success: One slow pass along her flank, close enough to touch. There: where the scar never closed.
+    - next shot +1
+    - everyone with trait Strategist mood +1
+  failure: One slow pass along her flank. It's all whale.

@@ -3,7 +3,7 @@ import { truceMood } from './fight-traits.js';
 import { COMBAT_EFFECTS } from '../content/effects.js';
 import { alive } from '../content/conditions.js';
 import { aboard } from './characters.js';
-import { predictPost } from './checks.js';
+import { predictPost, rollPost } from './checks.js';
 import { chooseOption, fillText, previewOption, visibleOptions } from './events.js';
 import { enemyTurn, finishVictory, refreshIntent, shipShieldMax } from './combat.js';
 import { foesTurn, hurt, refreshHits, standing, winFight } from './foot.js';
@@ -26,7 +26,7 @@ export function interactionsOf(state, content, combat) {
 // Why this option can't be paid for right now, or null.
 function shortOf(state, option) {
   const bill = {};
-  for (const e of [...option.effects, ...(option.random ? [] : option.success?.effects ?? [])]) {
+  for (const e of [...option.effects, ...(option.random || option.test ? [] : option.success?.effects ?? [])]) {
     if (e.type === 'resource' && e.resource !== 'hull') bill[e.resource] = (bill[e.resource] ?? 0) - e.delta;
   }
   const short = Object.entries(bill).find(([r, cost]) => cost > 0 && cost > state.resources[r]);
@@ -62,7 +62,9 @@ export function parleyOptions(state, content, combat, ids) {
     if (!who) return [];
     const { costs, likes, dislikes } = previewOption(state, content, event, { crew: who.crew, shown }, index);
     const reason = shortOf(state, option);
-    return [{ index, crew: who.crew, text: fillText(option.text, state, { crew: who.crew }), costs, likes, dislikes,
+    // A test here is shared by everyone on Interact, like the roll that got them listened to.
+    const test = option.test && { ...option.test, chance: predictPost(state, content, { ids, ...option.test, action: 'interact', foot: combat.foot ? combat : null }).chance };
+    return [{ index, crew: who.crew, text: fillText(option.text, state, { crew: who.crew }), costs, likes, dislikes, test,
       surprise: Boolean(option.random) || option.effects.some((e) => e.type === 'chance'), open: !reason, reason }];
   });
 }
@@ -81,6 +83,8 @@ function combatEffect(random, state, content, combat, outcome, e) {
       if (e.field === 'damage') { combat.damageBonus += e.delta; refreshIntent(content, combat); }
       else combat[e.field] = Math.max(0, Math.min(e.field === 'hull' ? combat.hullMax : Infinity, combat[e.field] + e.delta));
       return `${name}: ${e.field} ${signed(e.delta)}`;
+    case 'nextHit': combat.nextHit = (combat.nextHit ?? 0) + e.delta; refreshIntent(content, combat); return `${name}: next hit ${signed(e.delta)}`;
+    case 'nextShot': combat.nextShot = (combat.nextShot ?? 0) + e.delta; return `Your next shot: ${signed(e.delta)} damage`;
     case 'shipShield':
       if (!state.ship) return '';
       combat.shipShield = Math.max(0, Math.min(shipShieldMax(state, content), combat.shipShield + e.delta));
@@ -117,14 +121,16 @@ export function chooseParley(random, state, content, combat, index) {
     const option = parleyOptions(state, content, combat, combat.parley?.ids ?? []).find((o) => o.index === index);
     if (!option?.open) throw new Error(option?.reason ?? "That can't be done now.");
     const event = interactionsOf(state, content, combat);
+    const ids = combat.parley.ids;
+    const roll = (test) => ({ ...rollPost(random, state, content, { ids, ...test, action: 'interact', foot: combat.foot ? combat : null }), ...test });
     told = chooseOption(random, state, content, { event, bindings: { crew: option.crew, shown: unused(event, combat) } }, index, null,
-      (e) => combatEffect(random, state, content, combat, outcome, e));
+      (e) => combatEffect(random, state, content, combat, outcome, e), roll);
     combat.used.push(index);
   }
   combat.parley = null;
-  const { text, next, bindings } = told;
+  const { text, next, bindings, check = null } = told;
   const applied = told.applied.filter(Boolean);
-  const done = (end, lines = []) => { combat.log.push(...[text, ...applied, ...lines].filter(Boolean)); return { text, applied, lines, end, next, bindings }; };
+  const done = (end, lines = []) => { combat.log.push(...[text, ...applied, ...lines].filter(Boolean)); return { text, applied, lines, end, next, bindings, check }; };
   // An escape pod leaves the captain in another ship: that fight is over too.
   if (state.ship !== ship || !alive(state.characters[state.pilotId]) || (state.captivity && !wasCaptive)) return done('over');
   if (combat.foot) {

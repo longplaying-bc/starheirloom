@@ -4,7 +4,7 @@ import { evaluate, aboardCrew, alive } from '../content/conditions.js';
 import { ATTRIBUTES } from '../content/effects.js';
 import { createCharacter, passTime, kill, log, aboard, ageOf, leaveCrew, wound } from './characters.js';
 import { adjustRelation, setBond, areRelatives, relationOf } from './relations.js';
-import { breakPart, shipStats } from './ship.js';
+import { breakPart, losePart, shipStats } from './ship.js';
 import { predictChance, rollCheck } from './checks.js';
 import { revealClue } from './world.js';
 import { makePromise, keepPromise } from './promises.js';
@@ -322,6 +322,9 @@ export function previewOption(state, content, event, given, index) {
       case 'endFight': costs.push('the fight ends'); break;
       case 'enemyLosesTurn': costs.push('they lose this turn'); break;
       case 'enemyStat': costs.push(`enemy ${e.field} ${signed(e.delta)}`); break;
+      case 'nextHit': costs.push(`their next hit ${signed(e.delta)}`); break;
+      case 'nextShot': costs.push(`your next shot ${signed(e.delta)}`); break;
+      case 'losePart': costs.push(`you lose the ${content.parts[e.part]?.name ?? e.part}`); break;
       case 'shipShield': costs.push(`shield ${signed(e.delta)}`); break;
       case 'recruit': costs.push('someone joins the crew'); break;
       case 'stat': if (e.field === 'mood') feelMood(state.characters[whoId(e.who)], e.delta); break;
@@ -467,6 +470,7 @@ export function applyEffect(random, state, content, e, bindings, source = 'an ev
       state.ship.hold.push(e.part);
       return `Gained ${content.parts[e.part]?.name ?? e.part}`;
     }
+    case 'losePart': return state.ship && losePart(state.ship, e.part) ? `Lost ${content.parts[e.part]?.name ?? e.part}` : null;
     case 'breakPart': { if (!state.ship) return null; const n = breakPart(random, state.ship, content); return n ? `${n} breaks` : null; }
     case 'groupMood': {
       const who = groupMoodWho(state, e, whoId);
@@ -518,23 +522,25 @@ function traitReactions(state, content, event, bindings, index) {
 }
 
 // `onEffect` gets each effect first: it returns a line (or '') when it took care of it (see parley.js).
-export function chooseOption(random, state, content, { event, bindings: given }, index, whoId = null, onEffect = null) {
+export function chooseOption(random, state, content, { event, bindings: given }, index, whoId = null, onEffect = null, roll = null) {
   const option = event.options[index];
   let bindings = optionBindings(event, state, given, content, index);
   if (option.test && whoId && option.text.includes('{crew}') && whoId !== bindings.crew
     && namedTesters(event, state, given, content, index).some((c) => c.id === whoId)) bindings = { ...bindings, crew: whoId };
   const applied = traitReactions(state, content, event, bindings, index);
+  const ship = state.ship;
   let next = null, text = '', check = null;
   const run = (effects, b = bindings) => {
     for (const e of effects) {
-      if (e.type === 'goCombat') { next = { type: 'combat', id: e.id }; continue; }
+      if (e.type === 'goCombat') { next = { type: 'combat', id: e.id, ...(e.damage ? { damage: e.damage } : {}) }; continue; }
       if (e.type === 'goFight') { next = { type: 'fight', id: e.id, with: e.with }; continue; }
       if (e.type === 'goEvent') { next = { type: 'event', id: e.id }; continue; }
       const line = onEffect?.(e) ?? applyEffect(random, state, content, e, b, event.title);
       if (line) applied.push(line);
     }
   };
-  if (option.test) {
+  if (option.test && roll) check = roll(option.test); // in a fight, everyone on the post shares it
+  else if (option.test) {
     const tags = option.tags ?? [];
     const help = option.help ?? [];
     const named = option.text.includes('{crew}') ? bindings.crew : option.text.includes('{pilot}') ? state.pilotId : null;
@@ -550,12 +556,14 @@ export function chooseOption(random, state, content, { event, bindings: given },
   // The superstitious read omens in other people's tests.
   if (check) {
     for (const c of aboard(state)) {
-      if (c.id === check.whoId || !hasPower(c, content, 'superstitious')) continue;
+      if (c.id === check.whoId || check.people?.some((p) => p.id === c.id) || !hasPower(c, content, 'superstitious')) continue;
       if (!changeMood(c, content, check.success ? 1 : -1)) continue;
       applied.push(`${callName(c)} (superstitious) took it as a ${check.success ? 'good' : 'bad'} omen: mood ${check.success ? '+1' : '−1'}`);
     }
   }
   for (const c of aboard(state)) settleMood(c, content);
+  // The ship was lost on the way to the fight: there is nobody left to fight in it.
+  if (next?.type === 'combat' && (state.ship !== ship || !alive(state.characters[state.pilotId]))) next = null;
   // Not in the middle of a fight, nor before one: the mutiny waits for it (see endings.js).
   if (!next && !onEffect) { const line = settleMutiny(state); if (line) applied.push(line); }
   const { shown, optionCrew, optionTarget, ...passOn } = resultBindings; // the next event picks its own

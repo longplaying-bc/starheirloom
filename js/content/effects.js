@@ -66,6 +66,7 @@ const rules = [
   [/^recruit$/i, () => ({ type: 'recruit' })],
   [/^recruit(?:\s+a\s+(man|woman)|\s+someone\s+(nonbinary))?\s*(,.*)?$/i, (m) => recruitDetails(m)],
   [/^gain part\s+"?([^"]+)"?$/i, (m) => ({ type: 'gainPart', part: key(m[1]) })],
+  [/^lose part\s+"?([^"]+)"?$/i, (m) => ({ type: 'losePart', part: key(m[1]) })],
   [/^break random part$/i, () => ({ type: 'breakPart' })],
   [/^time\s+\+?(\d+)\s+days?$/i, (m) => ({ type: 'time', days: Number(m[1]) })],
   [/^everyone\s+mood\s+([+-]\d+)$/i, (m) => ({ type: 'everyoneMood', delta: Number(m[1]) })],
@@ -75,21 +76,25 @@ const rules = [
     const who = m[2] ? m[2].split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).map((w) => w.match(/^\{(pilot|crew|target)\}$/i)?.[1].toLowerCase()) : null;
     return who?.includes(undefined) ? { error: `didn't understand who fights in "with ${m[2]}": write it like with {crew} and {pilot}` } : { type: 'goFight', id: key(m[1]), with: who };
   }],
+  // "→ combat: Leviathan, enemy damage -1": the whole fight starts with it.
+  [new RegExp(`^(?:→|->)\\s*combat:\\s*(.+?)\\s*,\\s*enemy damage\\s+${N}$`, 'i'), (m) => ({ type: 'goCombat', id: key(m[1]), damage: Number(m[2]) })],
   [/^(?:→|->)\s*(combat|event):\s*(.+)$/i, (m) => ({ type: m[1].toLowerCase() === 'combat' ? 'goCombat' : 'goEvent', id: key(m[2]) })],
 ];
 
 // Effects on the fight itself: only an enemy's options can have them. Some only make sense
 // against a ship, others only on foot.
-export const COMBAT_EFFECTS = new Set(['endFight', 'enemyLosesTurn', 'enemyStat', 'shipShield']);
+export const COMBAT_EFFECTS = new Set(['endFight', 'enemyLosesTurn', 'enemyStat', 'shipShield', 'nextHit', 'nextShot']);
 const combatRules = [
   [/^end fight$/i, () => ({ type: 'endFight' })],
   [/^enemy loses (?:a |the |its |their )?turn$/i, () => ({ type: 'enemyLosesTurn' })],
   [new RegExp(`^enemy (damage|shield|hull|life)\\s+${N}$`, 'i'), (m) => ({ type: 'enemyStat', field: m[1].toLowerCase(), delta: Number(m[2]) })],
+  [new RegExp(`^enemy next hit\\s+${N}$`, 'i'), (m) => ({ type: 'nextHit', delta: Number(m[1]) })],
+  [new RegExp(`^next shot\\s+${N}$`, 'i'), (m) => ({ type: 'nextShot', delta: Number(m[1]) })],
   [new RegExp(`^shield\\s+${N}$`, 'i'), (m) => ({ type: 'shipShield', delta: Number(m[1]) })],
 ];
 
 const wrongFight = (e, combat) => (combat === 'foot'
-  ? (e.type === 'shipShield' ? "there are no shields on foot" : ['hull', 'shield'].includes(e.field) ? `on foot there is no enemy ${e.field}: use "enemy life -2"` : null)
+  ? (e.type === 'shipShield' ? "there are no shields on foot" : ['nextHit', 'nextShot'].includes(e.type) ? '"enemy next hit" and "next shot" only work in ship fights' : ['hull', 'shield'].includes(e.field) ? `on foot there is no enemy ${e.field}: use "enemy life -2"` : null)
   : e.field === 'life' ? 'ships have no life: use "enemy hull -2"' : null);
 
 // `combat`: 'ship' (or true) for the options of a ship's crew, 'foot' for those of people on foot.

@@ -268,7 +268,7 @@ interactions, so the option never shows up for them at all.
 | `chronicle: Paid an old debt.` | a line for this life's chronicle |
 | `recruit` / `recruit with trait Gambler` | a new crew member joins (if there's a berth) |
 | `recruit a man, age 26-50, tech 4, trait "Bad Leg", relation everyone +3, mood 2, nicknamed "Doc"` | a recruit with details; every part is optional (`no nickname` forbids one) (`a woman`, `someone nonbinary`; any attribute 1–5) |
-| `gain part Old Cannon` / `break random part` | |
+| `gain part Old Cannon` / `lose part Old Cannon` / `break random part` | `lose part` takes it from the hold, else from its slot (use with `if: has part …`) |
 | `time +2 months` / `time +3 weeks` / `time +2 days` | days add up into weeks and months like travel does |
 | `everyone mood +1` | everyone aboard (0..10) |
 | `everyone with trait Pious or Blessed mood +2` | everyone aboard with one of the traits, captain included |
@@ -412,13 +412,17 @@ talk: "Talk fast."              ← shown when the Interact post succeeds (optio
     - enemy damage +1
 ```
 **Interactions** are written like event options. They show only after the Interact post (pooled Charm)
-succeeds; the one picked simply works, once per fight. "Back to the fight" is always added.
+succeeds; the one picked simply works (unless it has a test), once per fight. "Back to the fight" is always added.
 - `result:` is the text told afterwards; `random:`, `if:` and `tags:` work as in events.
 - `if: crew has trait X` looks only at the people on Interact; that person becomes `{crew}`.
 - `{target}` needs an `if:` about a target.
-- Only here: `end fight` (no reward), `enemy loses turn`, `enemy damage/shield/hull +N/-N`, `shield +N`.
+- Only here: `end fight` (no reward), `enemy loses turn`, `enemy damage/shield/hull +N/-N`, `shield +N`,
+  `enemy next hit -1` (their next hit only), `next shot +1` (your next shot that lands); the last two not on foot.
+- An option may have a `[test: Charm 4]` with `success:`/`failure:` (instead of `result:`): everyone on Interact shares
+  the roll, on top of the one that got them listened to. Example: `content/enemies/scarred-leviathan.txt`.
+- From an event, `→ combat: Thug, enemy damage -1` starts the fight with a weaker (or stronger) enemy.
 - All other effects work. `→ event: x` ends the fight. A cost the player can't pay closes the option.
-- Not here: `[test: ...]`, `success:`, `failure:`, `help:`, `→ combat:`, `→ fight:`.
+- Not here: `help:`, `→ combat:`, `→ fight:`.
 - Without options: `negotiable: yes` (or someone aboard with a bonus `on interact`) offers only a truce,
   difficulty 5.
 

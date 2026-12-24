@@ -13,7 +13,7 @@ const list = (lines) => (lines?.length ? el('ul', { class: 'log' }, lines.map((l
 export function turnReport(st, c, last) {
   if (!last?.results) return null; // nothing yet, or a turn saved by the old version
   return el('div', { class: 'box turn-result' },
-    last.results.map((r) => el('div', {}, r.check ? postSummary(st, LABEL[r.post], r.check) : null, list(r.lines))),
+    last.results.map((r) => el('div', {}, r.check ? postSummary(st, r.label ?? LABEL[r.post], r.check) : null, list(r.lines))),
     last.text ? el('p', { class: 'story' }, last.text) : null,
     last.applied?.length ? el('ul', { class: 'applied' }, last.applied.map((l) => el('li', {}, l))) : null,
     list(last.lines));

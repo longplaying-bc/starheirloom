@@ -70,6 +70,7 @@ A void whale glides alongside the ship. A living one, vast as a small moon. One 
   - relation {pilot} everyone with trait Zoologist or Pious or Gentle -3
   success: It takes everything the ship has. She dives away wounded, trailing light, and leaves behind a slab of ivory that will sell for a small fortune. Nobody aboard sleeps well that night.
     - credits +200
+    - remember: hunted_the_whale
   failure: Her tail comes around like a closing door. The hull buckles, the lights die, and in the mess, the little ivory whale shatters on the floor.
     - hull -3
     - forget: whale_trophy
@@ -82,6 +83,7 @@ A void whale glides alongside the ship. A living one, vast as a small moon. One 
   - relation {pilot} everyone with trait Zoologist or Pious or Gentle -3
   success: The lance hums as it fires, and the hum is the same song. The whale hears her own kind coming at her and screams, a sound that goes on in the hull for hours. She dives away wounded, trailing light and ivory. Nobody aboard sleeps well that night.
     - credits +200
+    - remember: hunted_the_whale
   failure: The lance sings, and she knows the song. Her tail comes around before the shot lands. The hull buckles, and in the mess, the little ivory whale shatters on the floor.
     - hull -3
     - forget: whale_trophy

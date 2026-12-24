@@ -108,7 +108,8 @@ test('an enemy with interactions', () => {
 test("what an enemy's options can't have", () => {
   const head = '# Thug\nhull: 4\n\nA gun.\n\n';
   for (const [body, message, line] of [
-    ['* Bluff [test: Charm 4]\n  - end fight', /tests/, 6],
+    ['* Bluff [test: Charm 4]\n  - end fight', /success:/, 6],
+    ['* Bluff [test: Charm 4]\n  result: Yes.', /not result/, 7],
     ['* Bluff\n  success: Yes.', /success/, 7],
     ['* Bluff\n  failure: No.', /failure/, 7],
     ['* Bluff\n  help: Gunner +1\n  - end fight', /help/, 7],

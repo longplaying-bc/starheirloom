@@ -9,8 +9,8 @@ const isFight = (e) => e.type === 'goFight' || e.type === 'goCombat';
 export const fightsOf = (o) => [o.effects, o.success?.effects, o.failure?.effects, ...(o.random ?? []).map((b) => b.effects)].flatMap((l) => (l ?? []).filter(isFight));
 const usesTarget = (o) => JSON.stringify({ ...o, showIf: null }).match(/\{target[}:]|"(who|a|b)":"target"/);
 
-// With `combat`, these are an enemy's interactions: no tests, no success:/failure:/help:, but
-// "result:" (what is told afterwards) and the combat effects ("end fight").
+// With `combat`, these are an enemy's interactions: no help:, success:/failure: only with a test,
+// "result:" without one (what is told afterwards) and the combat effects ("end fight").
 export function parseOptions(lines, start, { err, ref, combat = false }) {
   const options = [];
   let option = null, result = null;
@@ -58,7 +58,6 @@ export function parseOptions(lines, start, { err, ref, combat = false }) {
       if (!tm && /\[\s*test/i.test(t)) err(l.number, 'didn\'t understand the test: write it like [test: Charm 4]');
       option = { text: '', line: l.number, showIf: [], tags: [], help: [], test, effects: [], success: null, failure: null, resultIndent: null };
       option.text = splitArrow(l, t, option.effects);
-      if (combat && tm) err(l.number, "an enemy's options have no tests: the Interact roll was the test");
       result = null;
       continue;
     }
@@ -84,10 +83,11 @@ export function parseOptions(lines, start, { err, ref, combat = false }) {
       result = { block, indent: l.indent };
       continue;
     }
-    const refused = combat && l.content.match(/^(success|failure|help|victory|defeat|escape|truce)\s*:/i);
+    const refused = combat && !(option.test && /^(success|failure)\s*:/i.test(l.content)) && l.content.match(/^(success|failure|help|victory|defeat|escape|truce)\s*:/i);
     if (refused) { err(l.number, `"${refused[1].toLowerCase()}:" doesn't work in an enemy's options (write what happens as "result:" or "random:")`); continue; }
     const said = combat && l.content.match(/^result\s*:\s*(.*)$/i);
     if (said) {
+      if (option.test) { err(l.number, 'an option with a test needs success: and failure:, not result:'); continue; }
       if (option.random) err(l.number, "result: can't be mixed with random: in the same option — each random: has its own text");
       option.success = { text: '', effects: [] };
       option.success.text = splitArrow(l, said[1], option.success.effects);

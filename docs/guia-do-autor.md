@@ -164,7 +164,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `rude` | ser grosseiro, recusar com desdém | Gentle |
 
 **Continuar em outra coisa:**
-- `→ combat: thug` começa um combate de naves;
+- `→ combat: thug` começa um combate de naves (`→ combat: Thug, enemy damage -1` já começa com o inimigo mais fraco);
 - `→ fight: Dockhands, with {crew}` começa uma luta a pé (seção 5.5);
 - `→ event: old-debt-returns` emenda outro evento.
 
@@ -309,7 +309,7 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 
 | Efeito | Significa |
 |---|---|
-| `gain part Old Cannon` / `break random part` | |
+| `gain part Old Cannon` / `lose part Old Cannon` / `break random part` | `lose part` tira a peça do porão ou, se estiver instalada, da nave (use com `if: has part …`) |
 | `time +2 days` / `time +3 weeks` / `time +2 months` | o tempo passa |
 | `clue` | encontra a próxima pista do tesouro |
 
@@ -535,13 +535,16 @@ Vêm depois da descrição, como as opções de um evento. O jogador só as vê 
 |---|---|
 | `end fight` | a luta acaba, sem recompensa (se houver prêmio, escreva: `credits +50`) |
 | `enemy loses turn` | ele não faz o que anunciou |
+| `enemy next hit -1` / `next shot +1` | só o próximo golpe dele / só o próximo tiro de vocês que acertar (combate de naves) |
 | `enemy damage +1` / `-1` | muda o dano dele até o fim da luta |
 | `enemy shield -1` / `enemy hull -2` | muda o escudo ou o casco dele; casco 0 é vitória |
 | `shield +2` | muda o escudo da sua nave |
 
 Os outros efeitos dos eventos também valem (créditos, humor, traços, memórias, `10% chance: …`). `→ event: nome` encerra a luta e abre o evento. Se a opção custa mais do que o jogador tem, ela aparece fechada.
 
-**Não valem aqui:** `[test: …]`, `success:`, `failure:`, `help:` e `→ combat:`. O verificador avisa.
+**Teste dentro da interação:** `* Explain yourself [test: Charm 4]`, com `success:` e `failure:` no lugar de `result:`. Quem está no posto Interact soma forças nesse teste, que vem depois do teste para ser ouvido. Ex.: `content/enemies/scarred-leviathan.txt`.
+
+**Não valem aqui:** `help:` e `→ combat:`. O verificador avisa.
 
 **Inimigo sem opções:** com `negotiable: yes`, ou com alguém a bordo que tenha bônus `on interact`, aparece só "Negotiate a truce" (dificuldade 5). Sem isso, ele não conversa.
 

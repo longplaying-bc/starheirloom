@@ -26,6 +26,15 @@ export function breakPart(random, ship, content) {
   return content.parts[ship.slots[slot].part]?.name ?? ship.slots[slot].part;
 }
 
+// Takes one of this part off the ship: from the hold if there is one there, else out of its slot.
+export function losePart(ship, partId) {
+  const at = ship.hold.indexOf(partId);
+  if (at !== -1) { ship.hold.splice(at, 1); return true; }
+  const slot = SLOT_NAMES.find((s) => ship.slots[s]?.part === partId);
+  if (slot) ship.slots[slot] = null;
+  return Boolean(slot);
+}
+
 // Scrapper: with one of these people on the job, a repair sometimes costs no spare. Returns who saved it, or null.
 export function savesSpare(random, content, people) {
   const chance = (c) => maxPower(c, content, 'saveSpare');

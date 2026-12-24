@@ -1,0 +1,10 @@
+# The Other End
+place: chained
+same crew: yes
+
+{crew} steps back from the glass. Outside, the whale opens her mouth, and all the stars behind her disappear.
+
+* Brace for it
+  random: Some of the anger came loose after all. It's in {crew} now. You can see it in {crew:his} eyes, old and patient and much too big for one person. The whale looks a little lighter. → combat: Scarred Leviathan, enemy damage -1
+    - {crew} gains trait "Resentful"
+  random: Nothing came loose. She is exactly as angry as before, and a good deal closer. → combat: Scarred Leviathan
