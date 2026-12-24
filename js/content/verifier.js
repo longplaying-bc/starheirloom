@@ -68,7 +68,7 @@ export function checkReferences(content, parsedEvents = [], eventIds = new Set(O
     }
   }
   for (const t of Object.values(content.traits)) {
-    for (const id of [...t.clashes, ...t.likes]) {
+    for (const id of [...t.clashes, ...t.likes, ...(t.neverWith ?? [])]) {
       if (!content.traits[id]) errors.push({ file: t.file, line: 1, message: missing('trait', id) });
     }
   }

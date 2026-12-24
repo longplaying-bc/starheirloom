@@ -1,5 +1,6 @@
 # Cheerful
 mood floor: 3
+never with: Melancholic
 clashes: Grump
 birth chance: 2
 

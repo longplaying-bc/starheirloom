@@ -1,5 +1,6 @@
 # Glutton
 eats: 2
+never with: Light Eater
 birth chance: 2
 
 Eats for two. Sometimes for three, if nobody is watching the galley.

@@ -363,6 +363,7 @@ Tudo o que um traço pode ter:
 | `bonus: tech +2 on plants` | só em testes de opções com essa tag |
 | `likes: Gambler` | a relação melhora quando os dois estão a bordo |
 | `clashes: Coward` | a relação piora quando os dois estão a bordo |
+| `never with: Frail` | a mesma pessoa não pode ter os dois; basta escrever em um deles (Bulky e Frail, Glutton e Light Eater, Cheerful e Melancholic, Gentle e Ruthless) |
 | `loyal: yes` | nunca rouba, deserta nem se amotina |
 
 **Herança**
