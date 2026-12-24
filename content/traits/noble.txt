@@ -6,4 +6,4 @@ always inherited: yes
 birth chance: 0
 recruits: no
 
-Old blood, old name, old debts. The Houses never forget a relative, especially one who owes them money.
+Old blood, old name, old debts. Once a family is noble, it stays noble.

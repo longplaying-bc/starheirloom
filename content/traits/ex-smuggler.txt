@@ -5,4 +5,4 @@ likes: Gambler
 inheritable: no
 recruits: yes
 
-Knows every back channel between here and the Rim. Also owes money on most of them, usually to the Halden Syndicate.
+Knows every back channel between here and the Rim. Also owes money on most of them.

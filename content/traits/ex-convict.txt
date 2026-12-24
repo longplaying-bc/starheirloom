@@ -7,4 +7,4 @@ when chosen: defy +1
 inheritable: no
 recruits: yes
 
-Did the Throne's time. Doesn't talk about the crime.
+Did the time. Doesn't talk about the crime.

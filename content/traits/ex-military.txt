@@ -7,4 +7,4 @@ clashes: Ex-Convict
 inheritable: no
 recruits: yes
 
-Served in the Throne's navy. Still makes the bed every morning. Still salutes by accident.
+Still makes the bed every morning. Still salutes by accident.
