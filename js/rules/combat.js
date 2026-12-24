@@ -2,7 +2,7 @@
 // posts, and everyone on a post shares one roll (see checks.js). The posts act in order, then the enemy.
 // Getting through to the enemy opens its interactions instead (see parley.js).
 import { rollPost } from './checks.js';
-import { shipStats, breakPart, repairHull, partRisks } from './ship.js';
+import { shipStats, breakPart, repairHull, partRisks, savesSpare } from './ship.js';
 import { applyEffect, destroyShip, namesList, testers } from './events.js';
 import { aboard, log } from './characters.js';
 import { imprison } from './captivity.js';
@@ -156,9 +156,10 @@ const DO = {
     if (hull) {
       const before = state.ship.hull;
       const free = whoStillHas(state, content, combat, ids, 'freePatch');
-      if (free) spend(combat, 'freePatch'); else state.resources.spares -= 1;
+      const saver = free ? null : savesSpare(random, content, ids.map((id) => state.characters[id]));
+      if (free) spend(combat, 'freePatch'); else if (!saver) state.resources.spares -= 1;
       repairHull(state.ship, amount);
-      return [`${who} patched the hull ${plus(state.ship.hull - before)}, using ${free ? `no spare, thanks to ${free.label}` : '1 spare'}.`];
+      return [`${who} patched the hull ${plus(state.ship.hull - before)}, using ${free ? `no spare, thanks to ${free.label}` : saver ? `no spare: ${callName(saver)} made do` : '1 spare'}.`];
     }
     const before = combat.shipShield;
     const max = shipShieldMax(state, content);

@@ -1,0 +1,6 @@
+# Tutor
+tutor: yes
+inheritable: no
+recruits: yes
+
+Teaches children to breathe, listen and wait. Won't say who taught them.

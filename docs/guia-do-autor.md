@@ -159,8 +159,8 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `study` | estudar, ler, pesquisar | Academic |
 | `beauty` | apreciar algo belo, arte | Artist |
 | `plants` | plantas, ervas, jardins | Botanist (Tech +2 nos testes dessas opções) |
-| `obey` | pagar, cooperar ou se curvar ao Trono | Ex-Military, Noble gostam; Anarchist não |
-| `defy` | sonegar, fugir ou enfrentar o Trono | Anarchist, Ex-Convict gostam |
+| `obey` | pagar, cooperar ou se curvar ao Trono | Ex-Military, Noble, Loyalist gostam; Anarchist não |
+| `defy` | sonegar, fugir ou enfrentar o Trono | Anarchist, Ex-Convict gostam; Loyalist não |
 | `rude` | ser grosseiro, recusar com desdém | Gentle |
 
 **Continuar em outra coisa:**
@@ -397,6 +397,7 @@ Tudo o que um traço pode ter:
 | `patch up: 1` | a pé: ao socorrer, devolve 1 de vida a mais (Medic) |
 | `guard: 1` | a pé: ao proteger, anula 1 golpe a mais (Strategist) |
 | `command: 1` | a pé e na nave: cada outra pessoa no mesmo posto soma +1 (Natural Leader) |
+| `side by side: 1` | a pé e na nave: ele ganha +1 se houver mais alguém no mesmo posto (Loyalist) |
 | `first shot: 1` | na nave: o primeiro tiro dele que acertar na luta tira 1 a mais (Gunner) |
 | `quick shield: 1` | na nave: o primeiro escudo que ele levanta na luta vale +1 (Tinkerer) |
 | `free patch: yes` | na nave: o primeiro remendo de casco dele na luta não gasta peça (Obsessive) |
@@ -415,6 +416,11 @@ Tudo o que um traço pode ter:
 | `navigator: yes` | uma viagem em cada três gasta 1 combustível a menos |
 | `cook: yes` | a nave come 1 suprimento a menos por mês (nunca menos que 1); o humor tende a 6, não 5 |
 | `always inherited: yes` | todo filho de quem tem o traço nasce com ele (Noble); use com `birth chance: 0` e `recruits: no` |
+| `unravels: yes` | uma vez por ano, tenta desfazer o trauma de outra pessoa: some (50%), vira outro (25%) ou passa para ele (25%) (Unraveler) |
+| `trauma: yes` | marca um traço que o Unraveler pode desfazer (Nightmares, Resentful, Shell-Shocked) |
+| `tutor: yes` | a criança que passar 12 meses a bordo com ele ganha +1 em um atributo aos 16 e perde 2 de relação com os pais (Tutor) |
+| `sell price: 75` | peças da nave vendidas por 75% do preço, não 50% (Fence) |
+| `save spare: 25` | 25% de chance de um reparo não gastar peça; na luta, só se ele estiver em Repair (Scrapper) |
 
 **Corpo e família**
 
@@ -424,6 +430,8 @@ Tudo o que um traço pode ter:
 | `sickly: 4` | 4% de chance por mês de adoecer |
 | `lifespan: +10` / `lifespan: -10` | a velhice chega 10 anos depois ou antes |
 | `fertility: 3` | o casal tem filhos 3× mais vezes |
+| `late bloomer: yes` | −1 em todos os testes até os 25 anos, +1 depois dos 40 (Late Bloomer) |
+| `gifted children: 2` | os filhos nascem com +1 em 2 atributos diferentes (Dormant) |
 
 Se você quiser um efeito que não está na lista, descreva. Eu programo a regra nova.
 

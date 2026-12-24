@@ -1,0 +1,6 @@
+# Unraveler
+unravels: yes
+inheritable: no
+recruits: yes
+
+Knows which thread to pull. Has been wrong before.

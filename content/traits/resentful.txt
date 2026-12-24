@@ -1,6 +1,7 @@
 # Resentful
 bonus: charm -1
 inheritable: no
+trauma: yes
 when chosen: revenge +2
 when refused: revenge -2
 

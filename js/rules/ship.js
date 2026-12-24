@@ -1,4 +1,6 @@
 // The ship: slots with parts, the hold, hull, and the stats parts add up to.
+import { maxPower } from './trait-powers.js';
+
 const BASE = { damage: 1, shield: 0, engine: 1, berths: 3, cargo: 10 };
 export const SLOT_NAMES = ['weapon1', 'weapon2', 'engine', 'shield', 'utility1', 'utility2'];
 export const slotType = (slot) => slot.replace(/\d+$/, '');
@@ -22,6 +24,13 @@ export function breakPart(random, ship, content) {
   const slot = random.pick(working);
   ship.slots[slot].broken = true;
   return content.parts[ship.slots[slot].part]?.name ?? ship.slots[slot].part;
+}
+
+// Scrapper: with one of these people on the job, a repair sometimes costs no spare. Returns who saved it, or null.
+export function savesSpare(random, content, people) {
+  const chance = (c) => maxPower(c, content, 'saveSpare');
+  const best = [...people].sort((a, b) => chance(b) - chance(a))[0];
+  return best && chance(best) && random.chance(chance(best) / 100) ? best : null;
 }
 
 export function repairHull(ship, amount) {

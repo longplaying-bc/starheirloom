@@ -1,0 +1,10 @@
+# Loyalist
+side by side: 1
+when chosen: obey +2, defy -2
+when refused: obey -1
+likes: Ex-Military, Noble
+clashes: Anarchist
+inheritable: no
+recruits: yes
+
+Keeps a portrait of the Emperor over the bunk. It might be of someone else.

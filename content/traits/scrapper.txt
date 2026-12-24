@@ -1,0 +1,6 @@
+# Scrapper
+save spare: 25
+inheritable: no
+recruits: yes
+
+Has never bought a part. Has never said where they come from.

@@ -19,8 +19,8 @@ export function whoHas(state, content, ids, power) {
 export const whoStillHas = (state, content, combat, ids, power) => (combat.spent?.includes(power) ? null : whoHas(state, content, ids, power));
 export const spend = (combat, power) => { (combat.spent ??= []).push(power); };
 
-// Modifiers of one person on a post: anger after a blow, a route plotted, and someone in command
-// beside them. `combat` is the fight, when it is one on foot.
+// Modifiers of one person on a post: anger after a blow, a route plotted, someone in command
+// beside them, and not being alone there. `combat` is the fight, when it is one on foot.
 export function fightModifiers(state, content, combat, { whoId, action, ids }) {
   const mods = [];
   const route = !combat && action === 'flee' && whoHas(state, content, [whoId], 'plotEscape');
@@ -29,6 +29,8 @@ export function fightModifiers(state, content, combat, { whoId, action, ids }) {
   if (angry) mods.push({ source: angry.label.replace(/\)$/, ', angry)'), value: angry.value });
   const chief = whoHas(state, content, ids.filter((id) => id !== whoId), 'command');
   if (chief) mods.push({ source: `with ${chief.label}`, value: chief.value });
+  const beside = ids.length > 1 && whoHas(state, content, [whoId], 'sideBySide');
+  if (beside) mods.push({ source: beside.label.replace(/\)$/, ', not alone)'), value: beside.value });
   return mods;
 }
 

@@ -321,6 +321,7 @@ anger: 2                         ← fights on foot: +2 on attack after being hi
 patch up: 1                      ← on foot: heals 1 more when patching up
 guard: 1                         ← on foot: stops 1 more blow when guarding
 command: 1                       ← any fight: +1 to each other person on the same post
+side by side: 1                  ← any fight: +1 to them when someone else is on the same post (Loyalist)
 first shot: 1                    ← in a ship: the first shot they land does 1 more damage
 quick shield: 1                  ← in a ship: the first shield they raise is 1 stronger
 free patch: yes                  ← in a ship: the first hull they patch costs no spare
@@ -339,6 +340,13 @@ protective: yes                  ← +1 to every test while a child of theirs is
 navigator: yes                   ← one trip in three costs 1 fuel less
 cook: yes                        ← the ship eats 1 supply less a month (never under 1); moods settle at 6, not 5
 always inherited: yes            ← every child of someone with it gets it (Noble); use with birth chance: 0 and recruits: no
+late bloomer: yes                ← −1 to every test up to 25 years old, +1 after 40
+gifted children: 2               ← their children are born with +1 in 2 different attributes (Dormant)
+tutor: yes                       ← a child taught aboard for 12 months gains +1 in an attribute at 16, relation −2 with the parents
+unravels: yes                    ← once a year tries to undo someone else's trauma: gone (50%), another one (25%), passes to them (25%)
+trauma: yes                      ← marks a trait an Unraveler can undo (Nightmares, Resentful, Shell-Shocked)
+sell price: 75                   ← with this person aboard, ship parts sell for 75% of their price (normally 50%)
+save spare: 25                   ← 25% chance that a repair costs no spare (at a stop: anyone aboard; in a fight: on the Repair post)
 
 Talks to the cannons. The cannons seem to listen.
 ```

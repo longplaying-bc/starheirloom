@@ -1,0 +1,7 @@
+# Late Bloomer
+late bloomer: yes
+always inherited: yes
+birth chance: 0
+recruits: yes
+
+Everyone in the family starts slow. Someone, somewhere, was in no hurry.
