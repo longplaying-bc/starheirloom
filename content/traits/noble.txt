@@ -1,6 +1,7 @@
 # Noble
 bonus: charm +1
 clashes: Ex-Convict
+when chosen: obey +1, rude -1
 always inherited: yes
 birth chance: 0
 recruits: no

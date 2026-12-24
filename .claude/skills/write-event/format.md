@@ -92,7 +92,8 @@ that names only `{pilot}` is always tried by the captain. An option with a test 
 ### Tags: options that go with or against a trait
 Give an option `tags:` and the crew with matching traits react (see `when chosen` / `when refused`
 in Traits). Tags in use: `gamble`, `kind`, `cruel`, `violent`, `betrayal`, `revenge`, `careful`,
-`risky`, `tinker`, `greed`, `lie`, `faith`, `theft`, `drink`, `fire`, `creature`, `study`, `beauty`, `plants` (Botanist: Tech +2 in tests of those options), `rude`. A tag no trait reacts to gets a note from the checker.
+`risky`, `tinker`, `greed`, `lie`, `faith`, `theft`, `drink`, `fire`, `creature`, `study`, `beauty`, `plants` (Botanist: Tech +2 in tests of those options), `rude`,
+`obey` (pay, cooperate with or bow to the Throne), `defy` (dodge, refuse or fight it). A tag no trait reacts to gets a note from the checker.
 
 ```
 * Bet the week's pay

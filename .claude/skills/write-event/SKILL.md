@@ -40,7 +40,8 @@ Portuguese), but **everything you write into the game is in English**.
      "com cuidado" → `tags: careful`; "arriscado" → `tags: risky`; "mexer na máquina" → `tags: tinker`;
      "ganância / lucro" → `tags: greed`; "mentir / blefar" → `tags: lie`; "rezar / fé" → `tags: faith`; "roubar" → `tags: theft`; "beber / álcool" → `tags: drink`;
      "fogo / explodir / queimar" → `tags: fire`; "animais / criaturas" → `tags: creature`; "estudar / ler / pesquisar" → `tags: study`;
-     "apreciar algo belo / arte / festa" → `tags: beauty`; "plantas / ervas / jardim" → `tags: plants`
+     "apreciar algo belo / arte / festa" → `tags: beauty`; "plantas / ervas / jardim" → `tags: plants`;
+     "obedecer / pagar o Trono / cooperar com a polícia" → `tags: obey`; "desafiar / sonegar / fugir do Trono" → `tags: defy`
    - "se estiver triste / de mau humor" → `condition: crew mood <= 3`; "tripulação animada" → `condition: ship mood >= 7`
    - "todos com o traço X ganham humor" → `- everyone with trait X mood +N`; "X fica irritado com o capitão" →
      `- relation {pilot} everyone with trait X -1`; "só se tiver X a bordo (sem nomear)" → `if: someone aboard has trait X`;
