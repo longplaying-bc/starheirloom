@@ -159,6 +159,8 @@ Quem tem um traço que gosta ou não gosta daquilo ganha ou perde humor.
 | `study` | estudar, ler, pesquisar | Academic |
 | `beauty` | apreciar algo belo, arte | Artist |
 | `plants` | plantas, ervas, jardins | Botanist (Tech +2 nos testes dessas opções) |
+| `obey` | pagar, cooperar ou se curvar ao Trono | Ex-Military, Noble gostam; Anarchist não |
+| `defy` | sonegar, fugir ou enfrentar o Trono | Anarchist, Ex-Convict gostam |
 | `rude` | ser grosseiro, recusar com desdém | Gentle |
 
 **Continuar em outra coisa:**

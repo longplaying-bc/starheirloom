@@ -3,7 +3,8 @@ bonus: toughness +1
 bonus: charm -1
 likes: Ex-Smuggler
 clashes: Ex-Military, Noble
+when chosen: defy +1
 inheritable: no
 recruits: yes
 
-Did the time. Doesn't talk about the crime.
+Did the Throne's time. Doesn't talk about the crime.

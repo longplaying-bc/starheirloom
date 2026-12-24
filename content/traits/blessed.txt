@@ -1,5 +1,7 @@
 # Blessed
 reroll: yes
+likes: Pious
+when chosen: faith +2
 inheritable: no
 
 A prophet laid hands on them once. Something stuck.

@@ -1,7 +1,7 @@
 # Anarchist
 clashes: Noble, Ex-Military
-when chosen: greed -2
+when chosen: greed -2, defy +2, obey -2
 inheritable: no
 recruits: yes
 
-No gods, no masters, no docking fees.
+No gods, no emperors, no docking fees.

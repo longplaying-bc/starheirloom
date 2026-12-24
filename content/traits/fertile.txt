@@ -2,4 +2,4 @@
 fertility: 3
 birth chance: 2
 
-Comes from a family so big it has its own ship.
+Comes from a family so big it has its own ship. Someone in grey keeps asking for the family tree.
