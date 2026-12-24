@@ -1,0 +1,6 @@
+# Dormant
+gifted children: 2
+inheritable: no
+recruits: yes
+
+Perfectly ordinary. A stranger in grey once looked at them and wrote down "next time".

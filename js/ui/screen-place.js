@@ -1,7 +1,7 @@
 import { el, button, art, firstName, nameEl } from './dom.js';
 import { app, register, show, act } from './router.js';
 import { statusBar, crewLine, nav, messages, traitItem } from './common.js';
-import { placeActions, doAction, inTrouble, defaultRescue, PRICES, shopStock } from '../rules/travel.js';
+import { placeActions, doAction, inTrouble, defaultRescue, PRICES, sellPrice, shopStock } from '../rules/travel.js';
 import { pickEvent } from '../rules/events.js';
 import { talk } from '../rules/interactions.js';
 import { PRONOUN_LABEL } from '../rules/gender.js';
@@ -73,7 +73,7 @@ register('trade', (data) => {
     el('div', { class: 'box' }, el('h3', {}, 'Parts for sale'),
       stock.length ? stock.map((id) => { const p = c.parts[id]; return el('p', {}, button(`Buy ${p.name} (${p.price} cr)`, () => trade('buy', id)), ` ${p.slot}: ${p.description}`); }) : el('p', {}, 'Sold out.')),
     el('div', { class: 'box' }, el('h3', {}, 'Sell from the hold'),
-      st.ship?.hold.length ? st.ship.hold.map((id) => button(`Sell ${c.parts[id]?.name ?? id} (${Math.floor((c.parts[id]?.price ?? 0) / 2)} cr)`, () => trade('sell', id))) : el('p', {}, 'The hold is empty.')),
+      st.ship?.hold.length ? st.ship.hold.map((id) => button(`Sell ${c.parts[id]?.name ?? id} (${sellPrice(st, c, id)} cr)`, () => trade('sell', id))) : el('p', {}, 'The hold is empty.')),
     el('p', { class: 'hint' }, 'Each purchase takes a week.'),
     button('Back', () => show('place'), { class: 'primary' }));
 });

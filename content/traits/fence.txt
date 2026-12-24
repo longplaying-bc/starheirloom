@@ -1,0 +1,6 @@
+# Fence
+sell price: 75
+inheritable: no
+recruits: yes
+
+Used to move things for the Halden Syndicate. Still knows who isn't asking.

@@ -62,6 +62,9 @@ export function makeChild(random, content, a, b, date, dynastyName) {
   const first = pickName(random, content.names, gender).split(' ')[0];
   const family = [a, b].map((p) => surname(p.name)).find((s) => dynastyName && s === dynastyName) || surname(a.name) || surname(b.name);
   const attributes = Object.fromEntries(ATTRIBUTES.map((k) => [k, clamp(Math.round((a.attributes[k] + b.attributes[k]) / 2) + random.int(-1, 1))]));
+  // Dormant: the gift shows in the children, in two different attributes.
+  const gifts = Math.max(maxPower(a, content, 'giftedChildren'), maxPower(b, content, 'giftedChildren'));
+  if (gifts) for (const k of random.shuffle(ATTRIBUTES.filter((x) => attributes[x] < 5)).slice(0, gifts)) attributes[k] += 1;
   return {
     id: newId(random), name: family ? `${first} ${family}` : first, gender,
     born: { year: date.year, month: date.month }, died: null,
@@ -88,6 +91,50 @@ export function kill(state, id, cause) {
   if (!alive(c)) return;
   c.died = { year: state.date.year, month: state.date.month, cause };
   log(state, `${fullName(c)} ${cause}.`, 'death');
+}
+
+// Tutor: a child taught aboard for at least a year comes of age with +1 in something, and a
+// little further from their parents (relation −2).
+const LESSONS = 12; // months
+function teach(random, state, content, people, messages) {
+  const tutor = people.some((c) => hasPower(c, content, 'tutor'));
+  for (const kid of people) {
+    if (ageOf(kid, state.date) < 16) { if (tutor) kid.lessons = (kid.lessons ?? 0) + 1; continue; }
+    if (!kid.lessons) continue;
+    const ready = kid.lessons >= LESSONS;
+    delete kid.lessons;
+    if (!ready) continue;
+    const learned = random.shuffle(ATTRIBUTES.filter((a) => kid.attributes[a] < 5))[0];
+    if (learned) kid.attributes[learned] += 1;
+    for (const id of kid.parents ?? []) if (alive(state.characters[id])) adjustRelation(state, kid.id, id, -2);
+    messages.push(`${callName(kid)} is 16, and the lessons are over.${learned ? ` ${learned[0].toUpperCase()}${learned.slice(1)} +1.` : ''} ${kid.gender === 'woman' ? 'She looks' : kid.gender === 'man' ? 'He looks' : 'They look'} at the family a little differently now.`);
+  }
+}
+
+// Unraveler: once a year they try to undo someone else's trauma (traits with "trauma: yes").
+// Half the time it goes; otherwise it turns into another one, or passes to them.
+function unravel(random, state, content, people, messages) {
+  const traumas = (c) => c.traits.filter((t) => content.traits[t]?.trauma);
+  for (const c of people) {
+    if (!hasPower(c, content, 'unravels') || c.unraveledYear === state.date.year) continue;
+    const patients = people.filter((p) => p !== c && traumas(p).length);
+    if (!patients.length) continue;
+    c.unraveledYear = state.date.year;
+    const patient = random.pick(patients), trauma = random.pick(traumas(patient));
+    const others = Object.values(content.traits).filter((t) => t.trauma && !patient.traits.includes(t.id)).map((t) => t.id);
+    const name = (t) => content.traits[t].name;
+    const start = `${callName(c)} sat up all night with ${callName(patient)}, pulling at one thread.`;
+    patient.traits = patient.traits.filter((t) => t !== trauma);
+    const luck = random.int(1, 4);
+    if (luck === 3 && others.length) {
+      const next = random.pick(others);
+      patient.traits.push(next);
+      messages.push(`${start} ${name(trauma)} came loose, and something else tightened: ${name(next)}.`);
+    } else if (luck === 4) {
+      if (!c.traits.includes(trauma)) c.traits.push(trauma);
+      messages.push(`${start} ${name(trauma)} is gone from ${callName(patient)}. Now ${callName(c)} has it.`);
+    } else messages.push(`${start} In the morning ${name(trauma)} was gone.`);
+  }
 }
 
 const MOOD_DRIFT_MONTHS = 3;
@@ -130,6 +177,8 @@ function monthTick(random, state, content, messages) {
     const [a, b] = random.shuffle(people);
     adjustRelation(state, a.id, b.id, 1);
   }
+  teach(random, state, content, people, messages);
+  unravel(random, state, content, people, messages);
   // Traits that clash or get along change relations a little every month.
   for (let i = 0; i < people.length; i++) {
     for (let j = i + 1; j < people.length; j++) {

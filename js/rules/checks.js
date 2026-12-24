@@ -2,7 +2,7 @@
 // Every modifier is named so the player sees which "cards" kicked in.
 import { ageOf } from '../core/time.js';
 import { activeSides } from './sides.js';
-import { hasPower as sheetsHave } from './trait-powers.js';
+import { hasPower as sheetsHave, firstWith } from './trait-powers.js';
 import { callName } from './naming.js';
 import { fightModifiers } from './fight-traits.js';
 
@@ -23,6 +23,12 @@ function personalModifiers(state, content, args) {
   if (who.mood <= 2) mods.push({ source: `${callName(who)} (low spirits)`, value: -1 });
   if (who.mood >= 9) mods.push({ source: `${callName(who)} (high spirits)`, value: 1 });
   if (who.wounded) mods.push({ source: `${callName(who)} (wounded)`, value: -2 });
+  // Late Bloomer: slow to start, better than anyone later.
+  const late = state.date && firstWith(who, content, 'lateBloomer');
+  if (late) {
+    const age = ageOf(who, state.date), value = age <= 25 ? -1 : age > 40 ? 1 : 0;
+    if (value) mods.push({ source: `${callName(who)} (${late.name})`, value });
+  }
   if (state.date && ageOf(who, state.date) < 16) mods.push({ source: `${callName(who)} (young)`, value: -1 });
   return mods;
 }

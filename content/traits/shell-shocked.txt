@@ -3,5 +3,6 @@ bonus: toughness -1 on shoot
 bonus: toughness -1 on attack
 when chosen: violent -2
 inheritable: no
+trauma: yes
 
 Flinches at loud noises. Space is mostly quiet, which helps.

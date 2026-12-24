@@ -1,11 +1,11 @@
 // Moving between stops and the actions available at each stop.
 import { aboardCrew, alive } from '../content/conditions.js';
-import { passTime, createCharacter, aboard, log } from './characters.js';
-import { shipStats, repairHull, partRisks } from './ship.js';
+import { passTime, createCharacter, aboard, ageOf, log } from './characters.js';
+import { shipStats, repairHull, partRisks, savesSpare } from './ship.js';
 import { distanceBetween, revealClue } from './world.js';
 import { pickEvent } from './events.js';
 import { rollDesertion } from './happenings.js';
-import { hasPower, appetite } from './trait-powers.js';
+import { hasPower, appetite, maxPower } from './trait-powers.js';
 import { callName, fullName } from './naming.js';
 
 export const PRICES = { fuel: 20, supplies: 10, spares: 25, recruit: 100 };
@@ -21,6 +21,12 @@ export const mouths = (state, content) => {
 export function priceOf(state, content, base, op) {
   const pct = Math.max(0, ...aboard(state).flatMap((c) => c.traits.map((t) => content.traits[t]?.betterPrices ?? 0)));
   return op === 'sell' ? Math.floor(base * (1 + pct / 100)) : Math.ceil(base * (1 - pct / 100));
+}
+
+// What a part brings when sold: half its price, or more with a Fence aboard ("sell price: 75").
+export function sellPrice(state, content, partId) {
+  const pct = Math.max(50, ...aboard(state).map((c) => maxPower(c, content, 'sellPrice')));
+  return priceOf(state, content, Math.floor((content.parts[partId]?.price ?? 0) * pct / 100), 'sell');
 }
 
 export function destinations(state, content) {
@@ -121,7 +127,7 @@ export function doAction(random, state, content, action, args = {}) {
         const at = state.ship.hold.indexOf(args.item);
         if (at === -1) return fail('That is not in the hold.');
         state.ship.hold.splice(at, 1);
-        const price = priceOf(state, content, Math.floor((content.parts[args.item]?.price ?? 0) / 2), 'sell');
+        const price = sellPrice(state, content, args.item);
         r.credits += price;
         return { text: `Sold ${content.parts[args.item]?.name ?? args.item} for ${price} credits.`, ok: true, messages: spendWeek(random, state, content) };
       }
@@ -130,15 +136,20 @@ export function doAction(random, state, content, action, args = {}) {
     case 'repair': {
       if (!state.ship) return fail('There is no ship to repair.');
       if (state.resources.spares < 1) return fail('No spares left.');
+      const useSpare = () => {
+        const saver = savesSpare(random, content, aboard(state).filter((c) => ageOf(c, state.date) >= 16 || c.id === state.pilotId));
+        if (!saver) state.resources.spares -= 1;
+        return saver ? ` ${callName(saver)} made do without a spare.` : '';
+      };
       if (args.target === 'hull' || !args.target) {
         if (state.ship.hull >= state.ship.hullMax) return fail('The hull is already whole.');
-        state.resources.spares -= 1; repairHull(state.ship, 2);
-        return { text: ['Hull patched (+2).', ...partRisks(random, state.ship, content, 'repair')].join(' '), ok: true, messages: spendWeek(random, state, content) };
+        const saved = useSpare(); repairHull(state.ship, 2);
+        return { text: [`Hull patched (+2).${saved}`, ...partRisks(random, state.ship, content, 'repair')].join(' '), ok: true, messages: spendWeek(random, state, content) };
       }
       const item = state.ship.slots[args.target];
       if (!item || !item.broken) return fail('Nothing to fix there.');
-      state.resources.spares -= 1; item.broken = false;
-      return { text: `${content.parts[item.part]?.name ?? item.part} fixed.`, ok: true, messages: spendWeek(random, state, content) };
+      const saved = useSpare(); item.broken = false;
+      return { text: `${content.parts[item.part]?.name ?? item.part} fixed.${saved}`, ok: true, messages: spendWeek(random, state, content) };
     }
     case 'recruit': {
       if (!stop.recruits) stop.recruits = [0, 1].map(() => createCharacter(random, content, { age: random.int(18, 45) }, state.date));
