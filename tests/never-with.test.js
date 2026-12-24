@@ -8,6 +8,7 @@ import { buildIndex, contentRoot } from '../tools/build-index.js';
 import { parseEffect } from '../js/content/effects.js';
 import { createCharacter, makeChild } from '../js/rules/characters.js';
 import { applyEffect } from '../js/rules/events.js';
+import { compatible } from '../js/rules/trait-powers.js';
 import { createRandom } from '../js/core/random.js';
 import { testState, fixedRandom } from './helpers.js';
 
@@ -38,5 +39,11 @@ test('gaining one in an event takes the place of the other, whichever says it', 
     const line = applyEffect(fixedRandom(), st, all, parseEffect(`{crew} gains trait "${name}"`), { crew: kara.id });
     assert.deepEqual(kara.traits, ['lucky', id]);
     assert.match(line, new RegExp(`gains ${name} and loses`));
+  }
+});
+test('the pairs that can never be in one person', () => {
+  for (const [a, b] of [['bulky', 'frail'], ['glutton', 'light_eater'], ['cheerful', 'melancholic'], ['gentle', 'ruthless']]) {
+    assert.deepEqual(compatible(all, [a, 'lucky', b]), [a, 'lucky']);
+    assert.deepEqual(compatible(all, [b, 'lucky', a]), [b, 'lucky']);
   }
 });
